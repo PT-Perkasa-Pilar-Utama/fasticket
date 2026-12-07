@@ -40,7 +40,7 @@ Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one F
 
 | Card ID | PM Card Title | Task Description | AC | Owner | Est | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| FE-S1-00 | Build app shell and session guard (foundation) | Add the header/sidebar layout, router shell, session context, protected-route wrapper, Eden client wiring, 401 redirect, logout control, and loading/empty shell. This card is the base for every FE screen. | AC-07.01-04, AC-17.01 | Azis | 2d | ../api-specs/02-authentication.md |
+| FE-S1-00 | Build app shell and session guard (foundation) | Add the header/sidebar layout, router shell, session context, protected-route wrapper, Eden client wiring, 401 redirect, logout control, and loading/empty shell. This card is the base for every FE screen. | AC-07.01-04, AC-17.01 | Darrel | 2d | ../api-specs/02-authentication.md |
 | FE-S1-01 | Build user management screen | User table, add/edit/delete modals, duplicate and required errors, disabled self-delete; wire to BE-S1-01. | AC-01.01-16 | Darrel | 3d | ../api-specs/03-users.md |
 | FE-S1-02 | Build roles and permission matrix | Role cards, create/edit/delete modals, permission checkboxes by module; wire to BE-S1-02. | AC-02.01-12 | Darrel | 4d | ../api-specs/04-roles.md |
 | FE-S1-03 | Build division screen | Division table and modals, in-use error; wire to BE-S1-03. | AC-03.01-10 | Azis | 1d | ../api-specs/05-organization.md |

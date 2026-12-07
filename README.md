@@ -177,7 +177,7 @@ fasticket/
 
 ### 1. Pilih Card
 
-Buka `docs/task-breakdown/sprint-1.md`. Satu card = satu branch = satu PR. Card pertama yang disarankan: `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
+Buka `docs/task-breakdown/sprint-1.md`. Satu card = satu branch = satu PR. Card pertama yang disarankan: `BE-S1-01` (identity schema/session) dan `FE-S1-00` (app shell + session guard).
 
 ### 2. Branch
 
