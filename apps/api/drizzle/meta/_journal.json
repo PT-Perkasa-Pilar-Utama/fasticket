@@ -8,6 +8,13 @@
       "when": 1796617431049,
       "tag": "0000_spotty_dragon_man",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796634501201,
+      "tag": "0001_bouncy_warpath",
+      "breakpoints": true
     }
   ]
 }

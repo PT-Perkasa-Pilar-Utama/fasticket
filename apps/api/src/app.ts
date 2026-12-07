@@ -10,8 +10,22 @@ import { usersModule } from "./modules/users";
 import { workflowModule } from "./modules/workflow";
 import { queryClient } from "./shared/db/client";
 import { env } from "./shared/env";
+import { buildErrorResponse } from "./shared/error-handler";
+import { createRequestId } from "./shared/http";
 
 export const app = new Elysia({ name: "fasticket-api" })
+  .derive({ as: "global" }, ({ set }) => {
+    const requestId = createRequestId();
+    set.headers["x-request-id"] = requestId;
+    return { requestId };
+  })
+  .onError({ as: "global" }, ({ code, error, set, requestId }) => {
+    const effectiveRequestId = requestId ?? createRequestId();
+    set.headers["x-request-id"] = effectiveRequestId;
+    const mapped = buildErrorResponse(code, error, effectiveRequestId);
+    set.status = mapped.status;
+    return mapped.body;
+  })
   .use(
     cors({
       origin: env.CORS_ORIGINS,
@@ -35,16 +49,7 @@ export const app = new Elysia({ name: "fasticket-api" })
   .use(workflowModule)
   .use(notificationsModule)
   .use(auditModule)
-  .use(reportingModule)
-  .onError(({ code, error, set }) => {
-    if (code === "NOT_FOUND") {
-      set.status = 404;
-      return { error: "Not found" };
-    }
-    console.error(error);
-    set.status = 500;
-    return { error: "Internal server error" };
-  });
+  .use(reportingModule);
 
 if (env.RESET_STATE_ENABLED) {
   app.post("/__test/reset-state", () => ({
