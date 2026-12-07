@@ -6,7 +6,8 @@ Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk me
   <tr>
     <td align="center"><a href="https://github.com/aryanibos"><img src="https://avatars.githubusercontent.com/u/93307409?v=4" width="64" alt="aryanibos"/><br/><sub><b>Arya</b></sub></a><br/><sub>Tech Lead</sub></td>
     <td align="center"><a href="https://github.com/Derrr805"><img src="https://avatars.githubusercontent.com/u/202590901?v=4" width="64" alt="Derrr805"/><br/><sub><b>Darrel</b></sub></a><br/><sub>Frontend</sub></td>
-    <td align="center"><b>Azis</b><br/><sub>Frontend</sub></td>
+    <td align="center"><a href="https://github.com/InIRaden"><img src="https://avatars.githubusercontent.com/u/137896659?v=4" width="64" alt="InIRaden"/><br/><sub><b>Raden</b></sub></a><br/><sub>Frontend</sub></td>
+    <td align="center"><a href="https://github.com/NasiHangat"><img src="https://avatars.githubusercontent.com/u/167967672?v=4" width="64" alt="NasiHangat"/><br/><sub><b>Azis</b></sub></a><br/><sub>Frontend</sub></td>
     <td align="center"><b>Mahes</b><br/><sub>Backend</sub></td>
   </tr>
 </table>
