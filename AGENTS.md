@@ -37,4 +37,4 @@
 - **Scaffold:** complete — monorepo, toolchain, identity/organization schema, eight module stubs, health endpoints, CI, Docker (Gate 0.9)
 - **Verification:** `bun run check` green (typecheck, lint, tests, web build); migration and seed applied; Docker image builds
 - **Deferred:** ticket, comment, attachment, workflow, notification, and audit tables move to the Spec phase (blocking BA findings resolved in Gate 0.10b)
-- **Next:** write the technical and API specs; non-blocking findings F-05–F-09 must be tagged, never silently guessed
+- **Next:** technical and API specs are written; next is task breakdown and coding standard, with F-05–F-09 tagged, never silently guessed

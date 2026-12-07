@@ -22,6 +22,7 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 16 | 2026-12-07 | Spec NFR | Internal baseline profile | `2026-12-07-spec-nfr.md` |
 | 17 | 2026-12-07 | Spec Delete | Soft delete with archive | `2026-12-07-spec-delete-policy.md` |
 | 18 | 2026-12-07 | Spec Proxy | Nginx single-domain production proxy | `2026-12-07-spec-proxy-nginx.md` |
+| 19 | 2026-12-07 | Spec API contract | `/api/v1`, envelopes, cookie auth, action endpoints | `2026-12-07-spec-api-contract.md` |
 
 ## Open assumptions
 
