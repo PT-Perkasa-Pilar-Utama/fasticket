@@ -313,11 +313,12 @@ bun run check
 | [Task Breakdown](docs/task-breakdown/_index.md) | 48 card (24 BE + 24 FE), satu per US, urut dokumen BA |
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
+| [Glossary](docs/GLOSSARY.md) | Istilah domain, role, status, workflow, dan istilah teknis |
 | [Decision Log](docs/decisions/_index.md) | 24 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 
-Dokumen berikut belum ditulis dan tidak diklaim ada: deployment plan, security standard, troubleshooting guide, dan glossary. Semuanya masuk backlog dokumentasi setelah card pertama berjalan.
+Dokumen berikut belum ditulis dan tidak diklaim ada: deployment plan, security standard, dan troubleshooting guide. Semuanya masuk backlog dokumentasi setelah card pertama berjalan.
 
 ---
 
@@ -355,4 +356,4 @@ Agent tidak menulis kode aplikasi atau mengeksekusi card build tanpa perintah ek
 2. Invite Mahes, Darrel, dan Azis ke repo private.
 3. Mulai `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
 4. Triage kapasitas harian; backlog spillover diputuskan Tech Lead.
-5. Tulis deployment plan, security standard, troubleshooting, dan glossary sebelum release.
+5. Tulis deployment plan, security standard, dan troubleshooting sebelum release.

@@ -83,7 +83,7 @@ On session restart or compaction:
 1. Re-read this file in full.
 2. Read `docs/decisions/_index.md` and the newest decision files.
 3. Confirm the phase, the open gate, and the current card.
-4. Confirm the US/AC baseline: 24 US and 151 AC with corrected IDs.
+4. Confirm the US/AC baseline: 24 US and 151 AC with corrected IDs; use `docs/GLOSSARY.md` for domain terms.
 5. Confirm the stack decisions and their gate files.
 6. Check `docs/api-specs/_index.md`: 2 health operations `OK`, reset-state `SCAFFOLD`, 59 domain operations `TODO`.
 7. Check `docs/task-breakdown/_index.md`: 19 BE cards, 16 FE cards, one 10-day sprint, capacity gap.

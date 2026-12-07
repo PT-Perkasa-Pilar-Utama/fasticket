@@ -32,7 +32,7 @@ This set describes how FasTicket is built. It is derived from the BA document in
 | --- | --- | --- |
 | Business analysis and findings | `../business/` | Source; blocking findings resolved, non-blocking open |
 | Decision log | `../decisions/` | Complete through Gate 0.11 and spec decisions |
-| Glossary | `../GLOSSARY.md` | Not written yet |
+| Glossary | `../GLOSSARY.md` | Available |
 | API specifications | `../api-specs/` | Next step |
 | Coding standard | `../coding-standard/` | Not written yet |
 | Task breakdown | `../task-breakdown/` | Not written yet |

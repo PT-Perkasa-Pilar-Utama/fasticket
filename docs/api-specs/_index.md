@@ -139,7 +139,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | Technical specifications | `../technical-specs/` |
 | Business analysis and findings | `../business/` |
 | Decision log | `../decisions/` |
-| Glossary | `../GLOSSARY.md` (not written yet) |
+| Glossary | `../GLOSSARY.md` |
 | Coding standard | `../coding-standard/` (not written yet) |
 | Task breakdown | `../task-breakdown/` (not written yet) |
 | Deployment plan | `../deployment-plan/` (not written yet) |

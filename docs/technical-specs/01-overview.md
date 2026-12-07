@@ -12,6 +12,8 @@ FasTicket is the internal Ticketing Support System for PT. Perkasa Pilar Utama (
 
 ## 1.2 Terminology
 
+Full definitions live in [docs/GLOSSARY.md](../GLOSSARY.md).
+
 UI labels remain in Indonesian, exactly as written in the BA document. Code identifiers, database names, API fields, and commit messages are English.
 
 | Term | Meaning |
