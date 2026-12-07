@@ -162,7 +162,9 @@ fasticket/
 │  ├─ coding-standard/           # 01-11
 │  ├─ code-review-checklist/     # 01-07
 │  └─ decisions/                 # decision log
+├─ .claude/                     # skills + commands repo-local
 ├─ .github/workflows/ci.yml
+├─ CLAUDE.md
 ├─ AGENTS.md
 ├─ README.md
 ├─ package.json
@@ -312,7 +314,8 @@ bun run check
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
 | [Decision Log](docs/decisions/_index.md) | 21 keputusan bertanggal |
-| [AGENTS.md](AGENTS.md) | Governance kanonik untuk agent dan kontributor |
+| [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
+| [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 
 Dokumen berikut belum ditulis dan tidak diklaim ada: deployment plan, security standard, troubleshooting guide, dan glossary. Semuanya masuk backlog dokumentasi setelah card pertama berjalan.
 
@@ -335,14 +338,14 @@ Kontrol lengkap ada di `docs/technical-specs/07-security.md` (SEC-01 sampai SEC-
 
 ## AI Agent Usage
 
-Repositori menyediakan satu sumber instruksi:
-
-- [AGENTS.md](AGENTS.md): governance kanonik, invariant proyek, source document, status fondasi, dan aturan gate. Agent membaca ini setelah compaction.
+- [CLAUDE.md](CLAUDE.md): file kanonik. Berisi source doc, constraint, work model, routing skill, context recovery, stack, dan status.
+- [AGENTS.md](AGENTS.md): adapter tipis yang hanya menunjuk ke CLAUDE.md. Jika keduanya berbeda, CLAUDE.md menang.
+- `.claude/skills/` dan `.claude/commands/`: skill dan command repo-local untuk task harian. Wajib dipakai; skill pribadi/global dilarang.
 - `docs/decisions/`: keputusan bertanggal; keputusan terbaru menggantikan asumsi lama.
-- `docs/task-breakdown/sprint-1.md`: card yang boleh dieksekusi.
+- `docs/task-breakdown/sprint-1.md`: card yang boleh dieksekusi, dan hanya atas perintah eksplisit Tech Lead.
 - `docs/coding-standard/` dan `docs/code-review-checklist/`: aturan yang dipakai reviewer.
 
-Tidak ada adapter `CLAUDE.md` terpisah. Jika tool lain membutuhkannya, adapter hanya boleh menunjuk ke `AGENTS.md`, bukan menyalin aturan.
+Agent tidak menulis kode aplikasi atau mengeksekusi card build tanpa perintah eksplisit Tech Lead. Pipeline TL yang dulu dipakai untuk menghasilkan dokumen ini tidak wajib ada di clone; hasilnya sudah menjadi file di `docs/`.
 
 ---
 
