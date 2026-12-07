@@ -16,7 +16,7 @@
 - **File:** `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (Product ID **PRD-009**)
 - **Product:** Ticketing Support System — internal helpdesk for PT. Perkasa Pilar Utama
 - **Decision record:** `docs/decisions/2026-12-07-gate-01-source-doc.md` (Q-01)
-- **Open findings:** `docs/business/BA_FINDINGS.md` — must be resolved with the BA before the Spec phase
+- **Findings:** `docs/business/BA_FINDINGS.md` — blocking F-01–F-04 resolved (Gate 0.10b); non-blocking F-05–F-09 remain open
 
 ## Project Snapshot (from source doc)
 - **Roles:** Admin, User, Agent, Head of Division; self-registration defaults to User
@@ -37,4 +37,4 @@
 - **Scaffold:** complete — monorepo, toolchain, identity/organization schema, eight module stubs, health endpoints, CI, Docker (Gate 0.9)
 - **Verification:** `bun run check` green (typecheck, lint, tests, web build); migration and seed applied; Docker image builds
 - **Deferred:** ticket, comment, attachment, workflow, notification, and audit tables move to the Spec phase because BA findings F-02/F-03/F-04 are unresolved
-- **Next:** resolve F-01–F-04 with the BA, then Discovery/Spec; no feature card starts before its AC trace is clean
+- **Next:** write the technical and API specs; non-blocking findings F-05–F-09 must be tagged, never silently guessed

@@ -2,26 +2,32 @@
 
 Source: `docs/business/Doc_BA_Ticketing_Support_System.xlsx`
 Reviewed: 2026-12-07
-Status: open — to resolve with BA (Fahrudin) before Spec phase
+Status: blocking findings resolved by Gate 0.10b; non-blocking findings remain open
 
-## Blocking defects
+## Resolution summary
 
-| ID | Sheet / row | Finding | Impact | Needed from BA |
-| --- | --- | --- | --- | --- |
-| F-01 | Product Overview, Business Value | All business-context fields are empty (feature name, business goal, personas, problem, solution, impact, metrics). | No stated business value, success metrics, scale, or timeline to ground architecture and NFRs. | Fill the sheets or confirm the scope in a follow-up. |
-| F-02 | User Story | `US-19` is used twice: "Workflow Management" and "Memberi Komentar". There is no `US-24` row, but the AC sheet references `US-24` (reset password). | Traceability is broken from comments onward; every AC from AC-19.01 is ambiguous. | Confirm intended IDs: Workflow=US-19, Comment=US-20, Pending=US-21, Fixed=US-22, Confirm=US-23, Reset Password=US-24. |
-| F-03 | Acceptance Criteria | `AC-19.01` and `AC-19.02` are duplicated (rows for US-19 Workflow and rows for US-20 Comment). | Two different ACs share an ID; cards cannot cite them uniquely. | Renumber comment ACs to `AC-20.x` and shift the rest consistently. |
-| F-04 | Acceptance Criteria | `AC-11.05` through `AC-11.09` are missing. | Unknown whether ACs were deleted intentionally or never written. | Confirm deletion or supply the ACs. |
-
-## Non-blocking defects
-
-| ID | Location | Finding |
+| Finding | Status | Resolution |
 | --- | --- | --- |
-| F-05 | AC-22.02 | `TBD: halaman setelah "Yes" belum dijelaskan di NOTE, lihat sheet Pertanyaan Terbuka no. 1` — no numbered open-questions sheet exists. |
-| F-06 | BA Approval | Approval status is **Pending** (submitted to Andreas Octavianus). |
-| F-07 | Projects | Dates such as `04/02/2026` are ambiguous (DD/MM vs MM/DD); AC-04.11 compares end date against start date. |
-| F-08 | Whole document | No NFRs: expected users, ticket volume, concurrent usage, uptime, backup, retention, audit retention. |
-| F-09 | Whole document | No explicit security requirements beyond login and role permissions (password policy, lockout, rate limiting, email verification). |
+| F-01 Empty business context | **Resolved with assumptions** | Filled with `[ASSUMED Q-11]` (scale), `[ASSUMED Q-12]` (timeline), `[ASSUMED Q-13]` (metrics) |
+| F-02 Duplicate US-19 / missing US-24 | **Resolved** | Renumbered: Workflow 19, Comment 20, Pending 21, Fixed 22, Confirm 23, Reset 24 |
+| F-03 Duplicate AC-19.01/19.02 | **Resolved** | Comment ACs renumbered to AC-20.01/20.02; later groups shifted to match their story |
+| F-04 Missing AC-11.05–11.09 | **Resolved** | Treated as intentionally deleted; gap retained, no invented criteria |
+| F-05 Broken TBD reference | Open | Needs BA answer for the page shown after "Yes" on ticket close |
+| F-06 BA approval pending | Open | Approval by Andreas Octavianus still pending |
+| F-07 Ambiguous dates | Open | DD/MM vs MM/DD must be confirmed; UI can display an unambiguous format |
+| F-08 No NFRs | Partially covered | Assumptions Q-11/Q-12/Q-13; real NFRs still needed |
+| F-09 No security requirements | Open | Password policy, lockout, rate limits, email verification still undecided |
+
+## Corrected trace
+
+| Story | New ID | Acceptance criteria |
+| --- | --- | --- |
+| Workflow Management | US-19 | AC-19.01 – AC-19.12 |
+| Memberi Komentar pada Tiket | US-20 | AC-20.01 – AC-20.02 |
+| Pending dan Lanjutkan Pengerjaan | US-21 | AC-21.01 – AC-21.04 |
+| Menandai Tiket Fixed | US-22 | AC-22.01 – AC-22.02 |
+| Konfirmasi Penyelesaian Tiket | US-23 | AC-23.01 – AC-23.04 |
+| Lupa dan Reset Password | US-24 | AC-24.01 – AC-24.11 |
 
 ## Facts to carry into the specs
 

@@ -14,6 +14,7 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 8 | 2026-12-07 | 0.7 Deployment | Docker Compose on one VPS, staging + prod | `2026-12-07-gate-07-deployment.md` |
 | 9 | 2026-12-07 | 0.8 Repository | Bun workspaces monorepo | `2026-12-07-gate-08-folder-structure.md` |
 | 10 | 2026-12-07 | 0.9 Scaffold | Foundation scaffold built and verified | `2026-12-07-gate-09-scaffold.md` |
+| 11 | 2026-12-07 | 0.10b BA findings | Blocking F-01–F-04 resolved by renumbering + tagged assumptions | `2026-12-07-gate-10b-ba-resolution.md` |
 
 ## Open assumptions
 
