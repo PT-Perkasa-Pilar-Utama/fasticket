@@ -2,8 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   changes:
@@ -21,12 +29,14 @@ jobs:
             api:
               - 'apps/api/**'
               - 'packages/shared/**'
+              - 'packages/config/**'
               - 'package.json'
               - 'bun.lock'
               - 'biome.json'
             web:
               - 'apps/web/**'
               - 'packages/shared/**'
+              - 'packages/config/**'
               - 'package.json'
               - 'bun.lock'
               - 'biome.json'
@@ -36,6 +46,13 @@ jobs:
               - 'bun.lock'
               - 'biome.json'
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: bun run lint
+
   shared:
     needs: changes
     if: needs.changes.outputs.shared == 'true'
@@ -43,7 +60,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: bunx biome check packages
       - run: bun run --cwd packages/shared typecheck
       - run: bun run --cwd packages/shared test
 
@@ -54,7 +70,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: bunx biome check apps/api packages
       - run: bun run --cwd apps/api typecheck
       - run: bun run --cwd apps/api test
 
@@ -65,13 +80,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: bunx biome check apps/web packages
       - run: bun run --cwd apps/web typecheck
       - run: bun run --cwd apps/web test
       - run: bun run --cwd apps/web build
 
   ci-gate:
-    needs: [changes, shared, api, web]
+    needs: [changes, lint, shared, api, web]
     if: always()
     runs-on: ubuntu-latest
     steps:
