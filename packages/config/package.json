@@ -1,0 +1,5 @@
+{
+  "name": "@fasticket/config",
+  "private": true,
+  "type": "module"
+}
