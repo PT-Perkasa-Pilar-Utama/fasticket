@@ -31,13 +31,16 @@ This set describes how FasTicket is built. It is derived from the BA document in
 | Document | Location | Status |
 | --- | --- | --- |
 | Business analysis and findings | `../business/` | Source; blocking findings resolved, non-blocking open |
-| Decision log | `../decisions/` | Complete through Gate 0.11 and spec decisions |
+| Decision log | `../decisions/` | Complete through Q-34 |
 | Glossary | `../GLOSSARY.md` | Available |
-| API specifications | `../api-specs/` | Next step |
-| Coding standard | `../coding-standard/` | Not written yet |
-| Task breakdown | `../task-breakdown/` | Not written yet |
-| Deployment plan | `../deployment-plan/` | Not written yet |
-| Troubleshooting guide | `../troubleshooting/` | Not written yet |
+| API specifications | `../api-specs/` | Available |
+| Coding standard | `../coding-standard/` | Available |
+| Task breakdown | `../task-breakdown/` | Available |
+| Deployment plan | `../DEPLOYMENT_PLAN.md` | Available |
+| Onboarding guide | `../ONBOARDING_GUIDE.md` | Available |
+| Development scenarios | `../DEVELOPMENT_SCENARIO_GUIDE.md` | Available |
+| E2E testing | `../E2E_TESTING.md` | Planned; Playwright not installed |
+| Troubleshooting guide | `../TROUBLESHOOTING_GUIDE.md` | Available |
 
 ## Reading Order
 

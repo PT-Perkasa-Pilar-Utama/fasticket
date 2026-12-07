@@ -311,14 +311,19 @@ bun run check
 | [Technical Specs](docs/technical-specs/_index.md) | Arsitektur, modul, data model, security, NFR, auth, environment (01-15) |
 | [API Specs](docs/api-specs/_index.md) | 62 operasi REST + Operation Status Tracker |
 | [Task Breakdown](docs/task-breakdown/_index.md) | 48 card (24 BE + 24 FE), satu per US, urut dokumen BA |
+| [Deployment Plan](docs/DEPLOYMENT_PLAN.md) | VPS, Nginx, TLS, backup, release, rollback |
+| [Onboarding Guide](docs/ONBOARDING_GUIDE.md) | Setup lokal, repo tour, first-day checklist |
+| [Development Scenario Guide](docs/DEVELOPMENT_SCENARIO_GUIDE.md) | Skenario UAT/demo per alur |
+| [E2E Testing](docs/E2E_TESTING.md) | Rencana dan konvensi Playwright |
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
+| [Troubleshooting Guide](docs/TROUBLESHOOTING_GUIDE.md) | Gejala dan perbaikan per seam |
 | [Glossary](docs/GLOSSARY.md) | Istilah domain, role, status, workflow, dan istilah teknis |
 | [Decision Log](docs/decisions/_index.md) | 24 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 
-Dokumen berikut belum ditulis dan tidak diklaim ada: deployment plan, security standard, dan troubleshooting guide. Semuanya masuk backlog dokumentasi setelah card pertama berjalan.
+Dokumen berikut belum ditulis dan tidak diklaim ada: security standard. Dokumen itu masuk backlog dokumentasi setelah card pertama berjalan.
 
 ---
 
@@ -356,4 +361,4 @@ Agent tidak menulis kode aplikasi atau mengeksekusi card build tanpa perintah ek
 2. Invite Mahes, Darrel, dan Azis ke repo private.
 3. Mulai `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
 4. Triage kapasitas harian; backlog spillover diputuskan Tech Lead.
-5. Tulis deployment plan, security standard, dan troubleshooting sebelum release.
+5. Tulis security standard sebelum release.

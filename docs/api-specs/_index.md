@@ -140,9 +140,13 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | Business analysis and findings | `../business/` |
 | Decision log | `../decisions/` |
 | Glossary | `../GLOSSARY.md` |
-| Coding standard | `../coding-standard/` (not written yet) |
-| Task breakdown | `../task-breakdown/` (not written yet) |
-| Deployment plan | `../deployment-plan/` (not written yet) |
+| Coding standard | `../coding-standard/` |
+| Task breakdown | `../task-breakdown/` |
+| Deployment plan | `../DEPLOYMENT_PLAN.md` |
+| Onboarding guide | `../ONBOARDING_GUIDE.md` |
+| Development scenarios | `../DEVELOPMENT_SCENARIO_GUIDE.md` |
+| E2E testing | `../E2E_TESTING.md` |
+| Troubleshooting guide | `../TROUBLESHOOTING_GUIDE.md` |
 
 ## Known Gaps
 
