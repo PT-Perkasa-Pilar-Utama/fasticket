@@ -7,7 +7,7 @@ Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk me
     <td align="center"><a href="https://github.com/aryanibos"><img src="https://avatars.githubusercontent.com/u/93307409?v=4" width="64" alt="aryanibos"/><br/><sub><b>Arya</b></sub></a><br/><sub>Tech Lead</sub></td>
     <td align="center"><a href="https://github.com/Derrr805"><img src="https://avatars.githubusercontent.com/u/202590901?v=4" width="64" alt="Derrr805"/><br/><sub><b>Darrel</b></sub></a><br/><sub>Frontend</sub></td>
     <td align="center"><a href="https://github.com/NasiHangat"><img src="https://avatars.githubusercontent.com/u/167967672?v=4" width="64" alt="NasiHangat"/><br/><sub><b>Azis</b></sub></a><br/><sub>Frontend</sub></td>
-    <td align="center"><a href="https://github.com/InIRaden"><img src="https://avatars.githubusercontent.com/u/137896659?v=4" width="64" alt="InIRaden"/><br/><sub><b>Mahes</b></sub></a><br/><sub>Backend (Raden)</sub></td>
+    <td align="center"><a href="https://github.com/InIRaden"><img src="https://avatars.githubusercontent.com/u/137896659?v=4" width="64" alt="InIRaden"/><br/><sub><b>Mahes</b></sub></a><br/><sub>Backend</sub></td>
   </tr>
 </table>
 
@@ -353,12 +353,3 @@ Kontrol lengkap ada di `docs/technical-specs/07-security.md` (SEC-01 sampai SEC-
 
 Agent tidak menulis kode aplikasi atau mengeksekusi card build tanpa perintah eksplisit Tech Lead. Pipeline TL yang dulu dipakai untuk menghasilkan dokumen ini tidak wajib ada di clone; hasilnya sudah menjadi file di `docs/`.
 
----
-
-## Next Steps
-
-1. Aktifkan branch protection `main` dan `dev`: require PR, require CI, larang direct push.
-2. Invite Mahes, Darrel, dan Azis ke repo private.
-3. Mulai `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
-4. Triage kapasitas harian; backlog spillover diputuskan Tech Lead.
-5. Tulis security standard sebelum release.
