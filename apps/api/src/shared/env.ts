@@ -49,5 +49,10 @@ export const env = {
   TRUST_PROXY: Bun.env.TRUST_PROXY === "true",
   UPLOAD_DIR: Bun.env.UPLOAD_DIR ?? "./.uploads",
   RESET_STATE_TOKEN: Bun.env.RESET_STATE_TOKEN ?? "",
+  SMTP_HOST: Bun.env.SMTP_HOST ?? "localhost",
+  SMTP_PORT: readNumber("SMTP_PORT", 1025),
+  SMTP_USER: Bun.env.SMTP_USER ?? "",
+  SMTP_PASS: Bun.env.SMTP_PASS ?? "",
+  SMTP_FROM: Bun.env.SMTP_FROM ?? "no-reply@fasticket.local",
   RESET_STATE_ENABLED: appEnv !== "production",
 } as const;

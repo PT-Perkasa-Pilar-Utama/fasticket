@@ -1,97 +1,355 @@
 # FasTicket
 
-Internal **Ticketing Support System** (Product ID PRD-009) for PT. Perkasa Pilar Utama.
+Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk mengelola permintaan dukungan internal dalam satu alur tiket: pembuat mengirim tiket ke divisi tujuan, Head of Division mengakui dan menugaskan Agent, Agent memproses sampai Fixed, lalu pembuat mengonfirmasi Done. Sistem mencakup role dan permission dinamis, komentar, attachment, notifikasi in-app, workflow otomatis, dashboard, monitoring kode tiket, dan audit trail.
 
-## Status
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/aryanibos"><img src="https://avatars.githubusercontent.com/u/93307409?v=4" width="64" alt="aryanibos"/><br/><sub><b>Arya</b></sub></a><br/><sub>Tech Lead</sub></td>
+    <td align="center"><a href="https://github.com/Derrr805"><img src="https://avatars.githubusercontent.com/u/202590901?v=4" width="64" alt="Derrr805"/><br/><sub><b>Darrel</b></sub></a><br/><sub>Frontend</sub></td>
+    <td align="center"><b>Azis</b><br/><sub>Frontend</sub></td>
+    <td align="center"><b>Mahes</b><br/><sub>Backend</sub></td>
+  </tr>
+</table>
 
-Foundation scaffold. Every structural choice is recorded in <code>docs/decisions/</code>; the project is ready for the first feature cards.
+**Status Repositori:** Fondasi selesai. Monorepo Bun workspaces, API Elysia dengan `/healthz` dan `/readyz`, delapan stub modul domain, shell SolidJS + Vite, kontrak shared constants, schema identity/organization (9 tabel) + migrasi Drizzle, seeder idempoten, CI path-filtered, Docker Compose + Nginx, dan Mailpit dev. Dokumen bisnis, 15 technical spec, 12 API spec, 35 card, serta coding standard + review checklist sudah tersedia.
+
+Fitur bisnis pada modul API dan halaman frontend menunggu card `BE-*` dan `FE-*`. Board berisi 24 US dan 151 AC; 59 operasi domain masih `TODO`, dua health endpoint `OK`, dan reset-state `SCAFFOLD`. Satu sprint 10 hari dengan spillover yang disetujui (`docs/decisions/2026-12-07-plan-single-sprint.md`), karena kapasitas 30 dev-days sementara estimasi sekitar 90 dev-days.
+
+> **Privasi:** repositori ini **private**. `docs/business/Doc_BA_Ticketing_Support_System.xlsx` berisi data internal client. Jangan pindahkan ke repo public. `.env` tidak pernah di-commit.
+
+---
+
+## Quick Onboard Guide
+
+Prasyarat: **Bun 1.4.3**, **Git**, dan **Docker Desktop**. Docker dipakai untuk PostgreSQL 17 lokal (host port **5433**) dan Mailpit (SMTP **1025**, Web UI **8025**).
+
+### 1. Clone dan Install
+
+```bash
+git clone https://github.com/PT-Perkasa-Pilar-Utama/fasticket.git
+cd fasticket
+bun install
+```
+
+### 2. Environment
+
+Salin template development. Jangan commit `.env`.
+
+```bash
+cp .env.example .env
+# Windows: copy .env.example .env
+```
+
+Nilai penting:
+
+| Variable | Development |
+| --- | --- |
+| `DATABASE_URL` | `postgres://fasticket:fasticket@localhost:5433/fasticket` |
+| `APP_ENV` | `dev` |
+| `SESSION_COOKIE_SECURE` | `false` |
+| `CORS_ORIGINS` | `http://localhost:5173` |
+| `SMTP_HOST` / `SMTP_PORT` | `localhost` / `1025` (Mailpit) |
+
+### 3. Database, Migrasi, dan Seed
+
+```bash
+docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d db mailpit
+docker compose -f infra/compose.yaml -f infra/compose.dev.yaml ps
+
+bun run db:migrate
+bun run db:seed
+```
+
+Seeder membuat role, 33 permission, 6 divisi, 2 project, 4 kategori, dan admin development:
+
+| Akun | Password |
+| --- | --- |
+| `admin` | `Admin123!` |
+
+Ganti password admin sebelum staging atau production. Seeder idempoten; aman dijalankan ulang.
+
+Untuk perubahan schema, generate migrasi baru lalu review SQL-nya:
+
+```bash
+bun run db:generate
+bun run db:migrate
+```
+
+### 4. Start Development Servers
+
+Dua terminal dari root repo:
+
+```bash
+bun run dev:api     # API di http://localhost:3000
+bun run dev:web     # Web di http://localhost:5173
+```
+
+Health check:
+
+```text
+GET http://localhost:3000/healthz  -> {"status":"ok"}
+GET http://localhost:3000/readyz   -> {"status":"ready", checks:{...}}
+```
+
+Mailpit Web UI: `http://localhost:8025`. Reset password lewat email akan memakai Mailpit saat card `BE-S1-03` selesai.
+
+Vite mem-proxy `/api` ke `http://localhost:3000`, jadi browser tetap memakai satu origin saat development.
+
+### 5. Quality Checks
+
+```bash
+bun run typecheck   # tsc --noEmit untuk shared, api, web
+bun run lint        # Biome lint + format check + complexity 10
+bun run format      # Biome format write
+bun run test        # bun:test (shared/api) + Vitest (web)
+bun run build       # build web
+bun run check       # typecheck + lint + test + build
+```
+
+`bun run check` adalah gate sebelum membuka PR. CI menjalankan pemeriksaan yang sama dengan job `shared`, `api`, dan `web` yang difilter berdasarkan path.
+
+---
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Frontend | SolidJS + Vite + TypeScript |
-| Backend | ElysiaJS on Bun + TypeScript |
-| Database | PostgreSQL 17 + Drizzle ORM |
-| Architecture | Modular monolith, 8 domain modules |
-| Auth | Custom hashed server-side sessions + two-layer RBAC |
-| Deployment | Docker Compose on one VPS (app + PostgreSQL + Nginx) |
-| Repository | Bun workspaces monorepo |
+| Layer | Teknologi | Keterangan |
+| --- | --- | --- |
+| Runtime & Workspace | Bun 1.4.3 workspaces | Monorepo, satu lockfile |
+| Bahasa | TypeScript 7 strict | `strict`, `noUncheckedIndexedAccess`, tanpa `any` |
+| Backend | ElysiaJS 1.4 | REST modular monolith, TypeBox validation |
+| Frontend | SolidJS 1.9 + Vite 8 | SPA, TanStack Query, TanStack Form, Kobalte, Tailwind 4 |
+| Database | PostgreSQL 17 + Drizzle 0.45 | UUID PK, soft delete, partial unique index |
+| Auth | Hashed server-side session | Cookie HttpOnly, Argon2id, RBAC dua lapis |
+| Test | bun:test, Vitest, Playwright | Boundary, service, dan e2e per wiring card |
+| Lint & Format | Biome 2.6 | Complexity 10, no `any`, no non-null assertion |
+| Deployment | Docker Compose + Nginx | Satu VPS, satu domain, upload 15 MB |
+| Email | SMTP perusahaan + Mailpit dev | Reset password, bukan notifikasi tiket |
 
-## Quick start
+---
 
-Prerequisites: Bun 1.4+ and Docker.
+## Repository Structure
 
-~~~bash
-# 1. Environment
-cp .env.example .env            # Windows: copy .env.example .env
-
-# 2. Database
-docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d db
-
-# 3. Dependencies
-bun install
-
-# 4. Schema and seed
-bun run --cwd apps/api db:generate
-bun run --cwd apps/api db:migrate
-bun run --cwd apps/api db:seed
-
-# 5. Run
-bun run dev:api                 # http://localhost:3000
-bun run dev:web                 # http://localhost:5173
-~~~
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| <code>bun run typecheck</code> | TypeScript check across all workspaces |
-| <code>bun run lint</code> | Biome lint and format check |
-| <code>bun run format</code> | Biome format write |
-| <code>bun run test</code> | Unit tests across all workspaces |
-| <code>bun run build</code> | Build the SolidJS frontend |
-| <code>bun run check</code> | typecheck + lint + test + build |
-| <code>bun run --cwd apps/api db:generate</code> | Generate a Drizzle migration |
-| <code>bun run --cwd apps/api db:migrate</code> | Apply migrations |
-| <code>bun run --cwd apps/api db:seed</code> | Seed roles, divisions, admin, sample data |
-
-## Layout
-
-~~~text
+```text
 fasticket/
 ├─ apps/
-│  ├─ api/                 # ElysiaJS on Bun (modular monolith)
-│  │  ├─ src/modules/      # identity, users, organization, tickets, workflow, notifications, audit, reporting
-│  │  ├─ src/shared/       # env, db, events
-│  │  ├─ src/app.ts
-│  │  └─ src/server.ts
-│  └─ web/                 # SolidJS + Vite
-│     └─ src/              # routes, components, lib, styles
+│  ├─ api/                       # ElysiaJS on Bun
+│  │  ├─ src/modules/            # identity, users, organization, tickets,
+│  │  │                          # workflow, notifications, audit, reporting
+│  │  ├─ src/shared/             # env, db client, events
+│  │  ├─ drizzle/                # migrasi + metadata
+│  │  └─ tests/
+│  └─ web/                       # SolidJS + Vite
+│     └─ src/
+│        ├─ routes/              # halaman per fitur
+│        ├─ components/          # komponen UI
+│        ├─ lib/                 # Eden client, query keys, form binding
+│        └─ styles/
 ├─ packages/
-│  ├─ shared/              # constants and cross-track types
-│  └─ config/              # base tsconfig
-├─ infra/                  # compose, Dockerfile, nginx.conf, optional Caddyfile
+│  ├─ shared/                    # constants, TypeBox schema, tipe lintas track
+│  └─ config/                    # base tsconfig
+├─ infra/
+│  ├─ compose.yaml               # api + db + nginx
+│  ├─ compose.dev.yaml           # port db 5433 + Mailpit
+│  ├─ api.Dockerfile
+│  ├─ nginx.conf
+│  ├─ nginx.ssl.conf.example
+│  └─ Caddyfile                  # optional local only
 ├─ docs/
-│  ├─ business/            # BA document + findings
-│  ├─ decisions/           # one dated decision per gate
-│  ├─ technical-specs/     # written in the Spec phase
-│  └─ api-specs/           # written in the Spec phase
-└─ AGENTS.md               # canonical agent governance
-~~~
+│  ├─ business/                  # US, AC, findings, sprint breakdown
+│  ├─ technical-specs/           # 01-15
+│  ├─ api-specs/                 # 01-12 + tracker
+│  ├─ task-breakdown/            # board 35 card
+│  ├─ coding-standard/           # 01-11
+│  ├─ code-review-checklist/     # 01-07
+│  └─ decisions/                 # decision log
+├─ .github/workflows/ci.yml
+├─ AGENTS.md
+├─ README.md
+├─ package.json
+└─ bun.lock
+```
 
-## Working rules
+---
 
-- FE and BE are separate tracks: FE cards never contain backend work, BE cards never contain UI work.
-- Components consume data only through the typed Eden client in <code>apps/web/src/lib/api.ts</code>; direct <code>fetch</code> is forbidden.
-- Each module owns its tables; cross-module repository imports are forbidden. Use the module service or the domain-event bus.
-- Ticket status transitions go through one backend state machine; the API cannot jump states.
-- Every structural decision is recorded in <code>docs/decisions/</code> before code depends on it.
-- Business gaps are tracked in <code>docs/business/BA_FINDINGS.md</code>; never invent a requirement to fill a gap.
+## Developer Workflow
 
-## Source documents
+### 1. Pilih Card
 
-- BA workbook: <code>docs/business/Doc_BA_Ticketing_Support_System.xlsx</code>
-- BA findings: <code>docs/business/BA_FINDINGS.md</code>
-- Decision log: <code>docs/decisions/_index.md</code>
-- Agent governance: <code>AGENTS.md</code>
+Buka `docs/task-breakdown/sprint-1.md`. Satu card = satu branch = satu PR. Card pertama yang disarankan: `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
+
+### 2. Branch
+
+Branch dari `main` terbaru. Pola: `<type>/<CARD-ID>-<slug>`.
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feat/BE-S1-01-identity-schema
+```
+
+Branch `dev` belum dibuat. Saat kerja paralel dimulai, Tech Lead dapat membuat `dev` sebagai integration branch dan memindahkan PR harian ke sana; keputusan dicatat di `docs/decisions/`.
+
+### 3. Commit
+
+Format Conventional Commits, imperative, maksimal 80 karakter per baris. Sertakan card dan AC.
+
+```text
+feat(identity): add session schema and Argon2id helpers
+
+Refs: BE-S1-01
+AC: AC-07.01, AC-07.02
+```
+
+Tanpa trailer atribusi, tanpa `git add -A`. Stage file secara eksplisit.
+
+### 4. Implementasi dan Test
+
+- Backend: `routes.ts` tipis, `service.ts` untuk aturan, `repository.ts` satu-satunya yang menyentuh Drizzle.
+- Frontend: halaman di `routes/`, komponen di `components/`, HTTP hanya lewat `lib/api.ts`.
+- Tulis test untuk setiap error condition dan AC yang disebut card.
+- State transition diuji legal dan ilegal; ticket code diuji paralel.
+
+### 5. Quality Gate
+
+```bash
+bun run check
+```
+
+Perbaiki semua error sebelum membuka PR.
+
+### 6. Pull Request
+
+Isi setiap bagian template PR: Summary, Card, Tests, Checklist. Jalankan checklist di `docs/code-review-checklist/`, termasuk satu item per kontrol `SEC-NN`. Perbarui status operasi di `docs/api-specs/_index.md` dari `TODO`/`SCAFFOLD` menjadi `OK` untuk endpoint yang selesai.
+
+---
+
+## Menambahkan Fitur Backend
+
+Setiap modul mengikuti layering yang sama:
+
+```text
+apps/api/src/modules/<module>/
+├─ index.ts        # registrasi route ke app
+├─ routes.ts       # validasi input, guard, panggil satu service
+├─ service.ts      # aturan bisnis, state machine, row scope
+├─ repository.ts   # satu-satunya akses Drizzle
+├─ events.ts       # event domain yang dimiliki modul
+└─ service.test.ts
+```
+
+Modul resmi hanya delapan: `identity`, `users`, `organization`, `tickets`, `workflow`, `notifications`, `audit`, `reporting`. Tidak ada modul baru tanpa keputusan.
+
+Aturan penting:
+
+1. Handler tidak berisi SQL atau aturan bisnis.
+2. Modul tidak mengimpor repository atau internal modul lain.
+3. Tabel hanya ditulis oleh modul pemiliknya.
+4. Perubahan status tiket hanya lewat satu fungsi transisi.
+5. Ticket code dibuat dalam transaksi dengan counter harian.
+6. Audit dan notifikasi yang menyertai perubahan ikut transaksi yang sama.
+7. Tidak ada panggilan SMTP di dalam transaksi database.
+
+Detail ada di `docs/technical-specs/05-module-definitions.md` dan `docs/technical-specs/06-data-model.md`.
+
+---
+
+## Menambahkan Fitur Frontend
+
+```text
+apps/web/src/
+├─ routes/<Fitur>.tsx       # halaman
+├─ components/<fitur>/      # komponen UI
+└─ lib/                     # Eden client, query keys, form adapter
+```
+
+Aturan penting:
+
+1. Teks UI, pesan error, dan label tombol mengikuti AC verbatim. Teks tanpa AC ditandai `[COPY-TBD Q-NN]`.
+2. Semua HTTP lewat `apps/web/src/lib/api.ts`; `fetch` langsung di komponen dilarang.
+3. Server state di TanStack Query; local state di Solid signals.
+4. Form memakai TanStack Form + TypeBox adapter; error server dipetakan ke field.
+5. Halaman responsif untuk desktop dan mobile.
+
+Detail ada di `docs/technical-specs/05-module-definitions.md` dan `docs/coding-standard/03-structure-and-layering.md`.
+
+---
+
+## Common Commands
+
+```bash
+# Development
+bun run dev:api          # API http://localhost:3000
+bun run dev:web          # Web http://localhost:5173
+
+# Database (PostgreSQL host port 5433)
+docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d db mailpit
+bun run db:generate      # generate migrasi dari schema
+bun run db:migrate       # terapkan migrasi
+bun run db:seed          # seed development idempoten
+
+# Quality
+bun run typecheck
+bun run lint
+bun run format
+bun run test
+bun run build
+bun run check
+```
+
+---
+
+## Peta Dokumentasi
+
+| Dokumen | Deskripsi |
+| --- | --- |
+| [User Stories](docs/business/user-story.md) | 24 US dengan ID hasil koreksi Gate 0.10b |
+| [Acceptance Criteria](docs/business/acceptance-criteria.md) | 151 AC; gap yang disengaja tetap terlihat |
+| [BA Findings](docs/business/BA_FINDINGS.md) | Temuan dokumen BA dan statusnya |
+| [Sprint Breakdown](docs/business/sprint-breakdown.md) | Satu sprint 10 hari, spillover diterima |
+| [Technical Specs](docs/technical-specs/_index.md) | Arsitektur, modul, data model, security, NFR, auth, environment (01-15) |
+| [API Specs](docs/api-specs/_index.md) | 62 operasi REST + Operation Status Tracker |
+| [Task Breakdown](docs/task-breakdown/_index.md) | 35 card (19 BE + 16 FE) + wiring + E2E |
+| [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
+| [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
+| [Decision Log](docs/decisions/_index.md) | 21 keputusan bertanggal |
+| [AGENTS.md](AGENTS.md) | Governance kanonik untuk agent dan kontributor |
+
+Dokumen berikut belum ditulis dan tidak diklaim ada: deployment plan, security standard, troubleshooting guide, dan glossary. Semuanya masuk backlog dokumentasi setelah card pertama berjalan.
+
+---
+
+## Keamanan dan Privasi
+
+- Repo wajib **private**; file BA berisi data internal client.
+- `.env` di-ignore; jangan pernah commit kredensial.
+- Session memakai cookie HttpOnly, SameSite=Lax, Secure di production.
+- Password Argon2id; token session dan reset disimpan sebagai hash SHA-256.
+- Semua route terproteksi memakai permission guard dan row scope.
+- Upload hanya JPEG/PNG, total 10 MB; Nginx membatasi 15 MB.
+- Production memakai Nginx satu domain, TLS, dan header forwarding yang di-overwrite proxy.
+- Reset-state hanya terdaftar di dev/test/staging dan tidak ada di production.
+
+Kontrol lengkap ada di `docs/technical-specs/07-security.md` (SEC-01 sampai SEC-43).
+
+---
+
+## AI Agent Usage
+
+Repositori menyediakan satu sumber instruksi:
+
+- [AGENTS.md](AGENTS.md): governance kanonik, invariant proyek, source document, status fondasi, dan aturan gate. Agent membaca ini setelah compaction.
+- `docs/decisions/`: keputusan bertanggal; keputusan terbaru menggantikan asumsi lama.
+- `docs/task-breakdown/sprint-1.md`: card yang boleh dieksekusi.
+- `docs/coding-standard/` dan `docs/code-review-checklist/`: aturan yang dipakai reviewer.
+
+Tidak ada adapter `CLAUDE.md` terpisah. Jika tool lain membutuhkannya, adapter hanya boleh menunjuk ke `AGENTS.md`, bukan menyalin aturan.
+
+---
+
+## Next Steps
+
+1. Aktifkan branch protection `main`: require PR, require CI, larang direct push.
+2. Invite Mahes, Darrel, dan Azis ke repo private.
+3. Mulai `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
+4. Triage kapasitas harian; backlog spillover diputuskan Tech Lead.
+5. Tulis deployment plan, security standard, troubleshooting, dan glossary sebelum release.
