@@ -11,7 +11,7 @@
 
 The Tech Lead designated this file directly. It is the only existing business document and it contains 25 user-story rows and 152 acceptance-criteria rows, including roles, screens, validation rules, status transitions, and copy. Recommendations from this point on must cite constraints from this document.
 
-**Stored copy:** `docs/business/Doc_BA_Ticketing_Support_System.xlsx`
+**Local-only copy:** `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (gitignored; not committed).
 
 ## Constraints extracted
 

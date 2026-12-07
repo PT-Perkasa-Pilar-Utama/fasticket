@@ -1,6 +1,6 @@
 # BA Review Findings — Ticketing Support System (PRD-009)
 
-Source: `docs/business/Doc_BA_Ticketing_Support_System.xlsx`
+Source: `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (local-only, gitignored).
 Reviewed: 2026-12-07
 Status: blocking findings resolved by Gate 0.10b; non-blocking findings remain open
 

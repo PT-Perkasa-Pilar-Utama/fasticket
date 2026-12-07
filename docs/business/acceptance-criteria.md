@@ -6,7 +6,7 @@
 **Status:** Corrected numbering from Gate 0.10b  
 **Phase:** Spec
 
-Source: `Doc_BA_Ticketing_Support_System.xlsx`. The AC IDs below use the corrected US/AC mapping from `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`. The five missing criteria after AC-11.04 are intentional (finding F-04).
+Source: the local BA workbook (gitignored; not committed). The AC IDs below use the corrected US/AC mapping from `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`. The five missing criteria after AC-11.04 are intentional (finding F-04).
 
 | AC ID | US | Scenario |
 | --- | --- | --- |

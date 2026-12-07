@@ -161,7 +161,7 @@ The backend enforces this machine. The UI only renders the actions the current s
 
 ## 1.9 Traceability
 
-- Business source: `docs/business/Doc_BA_Ticketing_Support_System.xlsx`
+- Business source: `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (local-only, gitignored)
 - Findings and corrected numbering: `docs/business/BA_FINDINGS.md`
 - Decisions: `docs/decisions/_index.md`
 - API contracts: `docs/api-specs/` (written next)

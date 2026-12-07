@@ -6,7 +6,7 @@
 **Status:** Corrected numbering from Gate 0.10b  
 **Phase:** Spec
 
-Source: `Doc_BA_Ticketing_Support_System.xlsx`. IDs follow the corrected mapping in `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`.
+Source: the local BA workbook (gitignored; not committed). IDs follow the corrected mapping in `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`.
 
 | US ID | Title | Persona | Action | Business Value | FE | BE |
 | --- | --- | --- | --- | --- | --- | --- |

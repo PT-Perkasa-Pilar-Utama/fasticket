@@ -4,6 +4,7 @@ coverage/
 .env
 .env.*
 !.env.example
+docs/business/*.xlsx
 *.log
 .DS_Store
 Thumbs.db

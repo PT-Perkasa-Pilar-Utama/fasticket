@@ -6,7 +6,7 @@ This file is the single source of truth for agents and contributors. `AGENTS.md`
 
 ## Source doc (designated)
 
-BA workbook `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (Product ID PRD-009). It contains 24 User Stories and 151 Acceptance Criteria after the corrected numbering from Gate 0.10b. The workbook is committed because this repository is private; never move it to a public repository.
+BA workbook `docs/business/Doc_BA_Ticketing_Support_System.xlsx` (Product ID PRD-009). It contains 24 User Stories and 151 Acceptance Criteria after the corrected numbering from Gate 0.10b. The original workbook is **local-only and gitignored**; never commit it or move it to a public repository.
 
 Derived canonical documents:
 
@@ -120,7 +120,7 @@ On session restart or compaction:
 - **API tracker:** 2 health operations `OK`, reset-state `SCAFFOLD`, 59 domain operations `TODO`.
 - **Remote:** `origin` is `https://github.com/PT-Perkasa-Pilar-Utama/fasticket.git`. Only `main` exists; no `dev` branch yet.
 - **Inventory:** 21 decision records, 15 technical-spec topics, 12 API-spec files, 12 coding-standard files, 8 review-checklist files, 35 cards.
-- **Local-only and ignored:** `.env`, `node_modules/`, `dist/`, coverage, logs. The BA workbook is tracked in this private repo; never make the repo public.
+- **Local-only and ignored:** `.env`, `node_modules/`, `dist/`, coverage, logs, and the BA workbook (`docs/business/*.xlsx`, gitignored). Never commit the workbook or make the repo public.
 - **Open tags:** Q-08, Q-09, Q-11, Q-12, Q-13, Q-22, Q-23, Q-24, Q-25, Q-26, Q-27, Q-28 and findings F-05 to F-09.
 - **Agent boundary:** BE and FE cards are not executed by the agent unless the Tech Lead gives an explicit order for a named card.
 

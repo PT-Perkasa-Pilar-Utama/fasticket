@@ -15,7 +15,7 @@ Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk me
 
 Fitur bisnis pada modul API dan halaman frontend menunggu card `BE-*` dan `FE-*`. Board berisi 24 US dan 151 AC; 59 operasi domain masih `TODO`, dua health endpoint `OK`, dan reset-state `SCAFFOLD`. Satu sprint 10 hari dengan spillover yang disetujui (`docs/decisions/2026-12-07-plan-single-sprint.md`), karena kapasitas 30 dev-days sementara estimasi sekitar 90 dev-days.
 
-> **Privasi:** repositori ini **private**. `docs/business/Doc_BA_Ticketing_Support_System.xlsx` berisi data internal client. Jangan pindahkan ke repo public. `.env` tidak pernah di-commit.
+> **Privasi:** repositori ini **private**. File BA asli disimpan **lokal** di `docs/business/Doc_BA_Ticketing_Support_System.xlsx` dan **tidak di-commit** (gitignored); jangan pindahkan ke repo public. `.env` juga tidak pernah di-commit.
 
 ---
 
