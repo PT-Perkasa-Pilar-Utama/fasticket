@@ -33,3 +33,7 @@ A full-scope 10-day sprint is roughly three times over capacity. The likely outc
 - Daily triage is required; the Tech Lead decides what moves to the next sprint.
 - No card is marked done without its AC evidence, even under schedule pressure.
 - If spillover becomes unacceptable, the recorded alternatives are: add BE2, extend to three 10-day sprints, or cut workflow/audit.
+
+## Addendum (2026-12-07)
+
+The board was rebalanced to one BE card and one FE card per US, in the BA document order. The estimate is now 45.5 BE + 45.5 FE = 91 dev-days. The capacity gap and the accepted spillover are unchanged.

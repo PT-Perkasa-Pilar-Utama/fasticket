@@ -23,13 +23,13 @@ No fullstack cards. A card belongs to one track and one owner.
 2. Branch naming: `<card-id>-<short-slug>`, for example `be-s1-08-ticket-create`.
 3. Commits cite the card and AC: `Refs: BE-S1-08`, `AC: AC-08.01`.
 4. FE and BE cards for the same feature are joined by the API contract in `docs/api-specs/`.
-5. Wiring cards own the integration and the end-to-end proof; they are not optional.
+5. Integration is embedded in each FE card: it must call the real endpoint, remove the mock, and prove the AC end to end.
 6. The TL reviews every PR against the coding standard and the AC evidence.
 
 ## Capacity and Spillover
 
 - Capacity: 30 dev-days (3 developers x 10 days).
-- Planned: about 90 dev-days (BE 45, FE 45).
+- Planned: about 91 dev-days (BE 45.5, FE 45.5).
 - The gap is accepted by decision Q-30. Daily triage decides which cards move to the next sprint.
 - A card is never marked done without its AC evidence, tests, and review.
 
@@ -41,7 +41,7 @@ No fullstack cards. A card belongs to one track and one owner.
 4. The API operation status in `docs/api-specs/_index.md` is updated to `OK`.
 5. No secret, token, or password appears in logs or code.
 6. The PR is reviewed by the TL; findings are addressed.
-7. Wiring cards include an end-to-end flow that proves the AC against the dev server.
+7. Each FE card proves its AC against the real API, with no mock left in the flow.
 
 ## Status Markers
 
