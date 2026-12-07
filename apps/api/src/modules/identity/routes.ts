@@ -1,20 +1,56 @@
-import { RegisterInputSchema } from "@fasticket/shared";
+import { LoginInputSchema, RegisterInputSchema } from "@fasticket/shared";
 import { Elysia } from "elysia";
-import { assertCsrfOrigin, createRequestId, extractRequestMeta } from "../../shared/http";
+import {
+  assertCsrfOrigin,
+  createRequestId,
+  extractCookieValue,
+  extractRequestMeta,
+  SESSION_COOKIE_NAME,
+} from "../../shared/http";
+import { type LoginService, loginService } from "./login-service";
 import { type RegistrationService, registrationService } from "./register-service";
 
-export function createIdentityRoutes(regService: RegistrationService = registrationService) {
-  return new Elysia({ name: "identity-routes", prefix: "/api/v1/auth" }).post(
-    "/register",
-    async ({ request, body, set }) => {
-      assertCsrfOrigin(request);
-      const meta = extractRequestMeta(request, createRequestId());
-      const created = await regService.register(body, meta);
-      set.status = 201;
-      return { data: created };
-    },
-    { body: RegisterInputSchema },
-  );
+export function createIdentityRoutes(
+  regService: RegistrationService = registrationService,
+  authLoginService: LoginService = loginService,
+) {
+  return new Elysia({ name: "identity-routes", prefix: "/api/v1/auth" })
+    .post(
+      "/register",
+      async ({ request, body, set }) => {
+        assertCsrfOrigin(request);
+        const meta = extractRequestMeta(request, createRequestId());
+        const created = await regService.register(body, meta);
+        set.status = 201;
+        return { data: created };
+      },
+      { body: RegisterInputSchema },
+    )
+    .post(
+      "/login",
+      async ({ request, body, set }) => {
+        assertCsrfOrigin(request);
+        const meta = extractRequestMeta(request, createRequestId());
+        const previousToken = extractCookieValue(
+          request.headers.get("cookie"),
+          SESSION_COOKIE_NAME,
+        );
+        const result = await authLoginService.login(body, previousToken, meta);
+        set.headers["set-cookie"] = result.cookieHeader;
+        return {
+          data: {
+            user: result.user,
+            permissions: result.permissions,
+          },
+        };
+      },
+      { body: LoginInputSchema },
+    )
+    .get("/me", async ({ request }) => {
+      const rawToken = extractCookieValue(request.headers.get("cookie"), SESSION_COOKIE_NAME);
+      const actor = await authLoginService.getCurrentActor(rawToken);
+      return { data: actor };
+    });
 }
 
 export const identityRoutes = createIdentityRoutes();
