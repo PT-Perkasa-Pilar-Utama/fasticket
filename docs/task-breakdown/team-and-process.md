@@ -1,0 +1,51 @@
+# Team and Process
+
+**Version:** 1.0  
+**Date:** 2026-12-07  
+**Author:** Tech Lead  
+**Status:** Active  
+**Phase:** Breakdown
+
+## Team
+
+| Placeholder | Name | Role | Track |
+| --- | --- | --- | --- |
+| BE1 | Mahes | Backend engineer | BE |
+| FE1 | Darrel | Frontend engineer | FE |
+| FE2 | Azis | Frontend engineer | FE |
+| TL | Tech Lead (project owner) | Review, decisions, unblocking | Both |
+
+No fullstack cards. A card belongs to one track and one owner.
+
+## Work Model
+
+1. One card = one branch = one pull request.
+2. Branch naming: `<card-id>-<short-slug>`, for example `be-s1-08-ticket-create`.
+3. Commits cite the card and AC: `Refs: BE-S1-08`, `AC: AC-08.01`.
+4. FE and BE cards for the same feature are joined by the API contract in `docs/api-specs/`.
+5. Wiring cards own the integration and the end-to-end proof; they are not optional.
+6. The TL reviews every PR against the coding standard and the AC evidence.
+
+## Capacity and Spillover
+
+- Capacity: 30 dev-days (3 developers x 10 days).
+- Planned: about 90 dev-days (BE 45, FE 45).
+- The gap is accepted by decision Q-30. Daily triage decides which cards move to the next sprint.
+- A card is never marked done without its AC evidence, tests, and review.
+
+## Definition of Done (per card)
+
+1. The cited AC IDs pass against the running system, with evidence in the PR.
+2. Unit and integration tests cover the new rules and boundaries.
+3. `bun run typecheck`, `bun run lint`, and `bun run test` pass.
+4. The API operation status in `docs/api-specs/_index.md` is updated to `OK`.
+5. No secret, token, or password appears in logs or code.
+6. The PR is reviewed by the TL; findings are addressed.
+7. Wiring cards include an end-to-end flow that proves the AC against the dev server.
+
+## Status Markers
+
+The board starts with every card in `TODO`. Status changes:
+- `WIP` when a branch exists and the card is being implemented.
+- `OK` when the DoD is met and the PR is merged.
+- `SCAFFOLD` for Tech Lead stubs; none in this board.

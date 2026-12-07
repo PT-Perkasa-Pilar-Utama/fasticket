@@ -23,6 +23,7 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 17 | 2026-12-07 | Spec Delete | Soft delete with archive | `2026-12-07-spec-delete-policy.md` |
 | 18 | 2026-12-07 | Spec Proxy | Nginx single-domain production proxy | `2026-12-07-spec-proxy-nginx.md` |
 | 19 | 2026-12-07 | Spec API contract | `/api/v1`, envelopes, cookie auth, action endpoints | `2026-12-07-spec-api-contract.md` |
+| 20 | 2026-12-07 | Plan sprint | One 10-day sprint, full scope, spillover accepted | `2026-12-07-plan-single-sprint.md` |
 
 ## Open assumptions
 
