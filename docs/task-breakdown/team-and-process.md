@@ -29,7 +29,7 @@ No fullstack cards. A card belongs to one track and one owner.
 ## Capacity and Spillover
 
 - Capacity: 30 dev-days (3 developers x 10 days).
-- Planned: about 91 dev-days (BE 45.5, FE 45.5).
+- Planned: about 93 dev-days (BE 45.5, FE 47.5).
 - The gap is accepted by decision Q-30. Daily triage decides which cards move to the next sprint.
 - A card is never marked done without its AC evidence, tests, and review.
 

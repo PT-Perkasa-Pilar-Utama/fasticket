@@ -36,4 +36,4 @@ A full-scope 10-day sprint is roughly three times over capacity. The likely outc
 
 ## Addendum (2026-12-07)
 
-The board was rebalanced to one BE card and one FE card per US, in the BA document order. The estimate is now 45.5 BE + 45.5 FE = 91 dev-days. The capacity gap and the accepted spillover are unchanged.
+The board was rebalanced to one BE card and one FE card per US, in the BA document order. The estimate is now 45.5 BE + 47.5 FE = 93 dev-days after adding the `FE-S1-00` app shell foundation card. The capacity gap and the accepted spillover are unchanged.

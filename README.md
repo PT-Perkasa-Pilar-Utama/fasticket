@@ -11,7 +11,7 @@ Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk me
   </tr>
 </table>
 
-**Status Repositori:** Fondasi selesai. Monorepo Bun workspaces, API Elysia dengan `/healthz` dan `/readyz`, delapan stub modul domain, shell SolidJS + Vite, kontrak shared constants, schema identity/organization (9 tabel) + migrasi Drizzle, seeder idempoten, CI 4 job (quality, shared, api, web), Docker Compose + Nginx, dan Mailpit dev. Dokumen bisnis, 15 technical spec, 12 API spec, 48 card (satu BE + satu FE per US), serta coding standard + review checklist sudah tersedia.
+**Status Repositori:** Fondasi selesai. Monorepo Bun workspaces, API Elysia dengan `/healthz` dan `/readyz`, delapan stub modul domain, shell SolidJS + Vite, kontrak shared constants, schema identity/organization (9 tabel) + migrasi Drizzle, seeder idempoten, CI 4 job (quality, shared, api, web), Docker Compose + Nginx, dan Mailpit dev. Dokumen bisnis, 15 technical spec, 12 API spec, 49 card (satu BE + satu FE per US + app shell), serta coding standard + review checklist sudah tersedia.
 
 Fitur bisnis pada modul API dan halaman frontend menunggu card `BE-*` dan `FE-*`. Board berisi 24 US dan 151 AC; 59 operasi domain masih `TODO`, dua health endpoint `OK`, dan reset-state `SCAFFOLD`. Satu sprint 10 hari dengan spillover yang disetujui (`docs/decisions/2026-12-07-plan-single-sprint.md`), karena kapasitas 30 dev-days sementara estimasi sekitar 90 dev-days.
 
@@ -310,7 +310,7 @@ bun run check
 | [Sprint Breakdown](docs/business/sprint-breakdown.md) | Satu sprint 10 hari, spillover diterima |
 | [Technical Specs](docs/technical-specs/_index.md) | Arsitektur, modul, data model, security, NFR, auth, environment (01-15) |
 | [API Specs](docs/api-specs/_index.md) | 62 operasi REST + Operation Status Tracker |
-| [Task Breakdown](docs/task-breakdown/_index.md) | 48 card (24 BE + 24 FE), satu per US, urut dokumen BA |
+| [Task Breakdown](docs/task-breakdown/_index.md) | 49 card (24 BE + 25 FE), satu per US, urut dokumen BA + app shell |
 | [Deployment Plan](docs/DEPLOYMENT_PLAN.md) | VPS, Nginx, TLS, backup, release, rollback |
 | [Onboarding Guide](docs/ONBOARDING_GUIDE.md) | Setup lokal, repo tour, first-day checklist |
 | [Development Scenario Guide](docs/DEVELOPMENT_SCENARIO_GUIDE.md) | Skenario UAT/demo per alur |

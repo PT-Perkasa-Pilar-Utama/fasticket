@@ -117,10 +117,10 @@ On session restart or compaction:
 
 - **Phase:** Foundation, Spec, and Breakdown complete. Build not started.
 - **Scaffold:** Bun workspaces, Elysia API with `/healthz` and `/readyz`, eight module stubs, identity/organization schema (9 tables), Drizzle migration, idempotent seed, SolidJS shell, CI, Docker Compose, Nginx, and Mailpit dev. `bun run check` is green.
-- **Board:** 48 cards (24 BE, 24 FE), one card per US in BA order, one 10-day sprint. All cards are `TODO`. Capacity is 30 dev-days against about 91 planned; spillover accepted by Q-30.
+- **Board:** 49 cards (24 BE, 25 FE), one card per US in BA order plus `FE-S1-00` app shell, one 10-day sprint. All cards are `TODO`. Capacity is 30 dev-days against about 93 planned; spillover accepted by Q-30.
 - **API tracker:** 2 health operations `OK`, reset-state `SCAFFOLD`, 59 domain operations `TODO`.
 - **Remote:** `origin` is `https://github.com/PT-Perkasa-Pilar-Utama/fasticket.git`. `main` is the primary/release branch and the GitHub default; `dev` is the daily integration branch.
-- **Inventory:** 24 decision records, 15 technical-spec topics, 12 API-spec files, 12 coding-standard files, 8 review-checklist files, 48 cards.
+- **Inventory:** 24 decision records, 15 technical-spec topics, 12 API-spec files, 12 coding-standard files, 8 review-checklist files, 49 cards.
 - **Local-only and ignored:** `.env`, `node_modules/`, `dist/`, coverage, logs, and the BA workbook (`docs/business/*.xlsx`, gitignored). Never commit the workbook or make the repo public.
 - **Open tags:** Q-08, Q-09, Q-11, Q-12, Q-13, Q-22, Q-23, Q-24, Q-25, Q-26, Q-27, Q-28 and findings F-05 to F-09.
 - **Agent boundary:** BE and FE cards are not executed by the agent unless the Tech Lead gives an explicit order for a named card.

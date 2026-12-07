@@ -12,6 +12,6 @@
 
 **Stories:** US-01 to US-24.
 
-**Capacity:** 3 developers x 10 days = 30 dev-days. Planned work is about 91 dev-days (BE 45.5, FE 45.5), with one BE card and one FE card per US in BA order. The gap is recorded in `docs/decisions/2026-12-07-plan-single-sprint.md`; spillover is accepted.
+**Capacity:** 3 developers x 10 days = 30 dev-days. Planned work is about 93 dev-days (BE 45.5, FE 47.5), with one BE card and one FE card per US in BA order plus the FE-S1-00 app shell foundation card. The gap is recorded in `docs/decisions/2026-12-07-plan-single-sprint.md`; spillover is accepted.
 
 **Working rule:** every card keeps its AC evidence. A card under schedule pressure is moved, not marked done without verification.
