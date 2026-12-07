@@ -64,34 +64,40 @@ const ROLE_SEED: Record<RoleName, PermissionKey[]> = {
   ],
 };
 
-async function main(): Promise<void> {
+async function seedPermissions(): Promise<Map<string, string>> {
   for (const key of ALL_PERMISSIONS) {
-    const parts = key.split(".");
-    const module = parts[0] ?? "";
-    const action = parts[1] ?? "";
-    await db.insert(permissions).values({ key, module, action }).onConflictDoNothing();
+    const [module, action] = key.split(".");
+    await db
+      .insert(permissions)
+      .values({ key, module: module ?? "", action: action ?? "" })
+      .onConflictDoNothing();
   }
 
-  const permissionRows = await db.select().from(permissions);
-  const permissionIdByKey = new Map(permissionRows.map((row) => [row.key, row.id]));
+  const rows = await db.select().from(permissions);
+  return new Map(rows.map((row) => [row.key, row.id]));
+}
 
+async function ensureRole(name: string): Promise<string> {
+  const existing = await db.select().from(roles).where(eq(roles.name, name)).limit(1);
+  if (existing[0]) return existing[0].id;
+
+  const inserted = await db
+    .insert(roles)
+    .values({
+      name,
+      description: `${name} (seeded)`,
+      isSystem: true,
+    })
+    .returning();
+  const role = inserted[0];
+  if (!role) throw new Error(`Failed to seed role ${name}`);
+  return role.id;
+}
+
+async function seedRoles(permissionIdByKey: Map<string, string>): Promise<Map<string, string>> {
   const roleIdByName = new Map<string, string>();
   for (const roleName of ROLES) {
-    const existing = await db.select().from(roles).where(eq(roles.name, roleName)).limit(1);
-    const role =
-      existing[0] ??
-      (
-        await db
-          .insert(roles)
-          .values({
-            name: roleName,
-            description: `${roleName} (seeded)`,
-            isSystem: true,
-          })
-          .returning()
-      )[0];
-    if (!role) throw new Error(`Failed to seed role ${roleName}`);
-    roleIdByName.set(roleName, role.id);
+    roleIdByName.set(roleName, await ensureRole(roleName));
   }
 
   for (const roleName of ROLES) {
@@ -104,6 +110,10 @@ async function main(): Promise<void> {
     }
   }
 
+  return roleIdByName;
+}
+
+async function seedDivisions(): Promise<Map<string, string>> {
   const divisionIdByName = new Map<string, string>();
   for (const name of DIVISIONS) {
     const existing = await db.select().from(divisions).where(eq(divisions.name, name)).limit(1);
@@ -111,7 +121,10 @@ async function main(): Promise<void> {
     if (!division) throw new Error(`Failed to seed division ${name}`);
     divisionIdByName.set(name, division.id);
   }
+  return divisionIdByName;
+}
 
+async function seedProjects(): Promise<void> {
   for (const project of PROJECTS) {
     const existing = await db
       .select()
@@ -122,14 +135,21 @@ async function main(): Promise<void> {
       await db.insert(projects).values(project);
     }
   }
+}
 
+async function seedCategories(): Promise<void> {
   for (const name of CATEGORIES) {
     const existing = await db.select().from(categories).where(eq(categories.name, name)).limit(1);
     if (!existing[0]) {
       await db.insert(categories).values({ name });
     }
   }
+}
 
+async function seedAdmin(
+  roleIdByName: Map<string, string>,
+  divisionIdByName: Map<string, string>,
+): Promise<void> {
   const adminRoleId = roleIdByName.get("Admin");
   const hrDivisionId = divisionIdByName.get("HR");
   if (!adminRoleId || !hrDivisionId) {
@@ -137,26 +157,31 @@ async function main(): Promise<void> {
   }
 
   const adminUsername = Bun.env.SEED_ADMIN_USERNAME ?? "admin";
-  const existingAdmin = await db
-    .select()
-    .from(users)
-    .where(eq(users.username, adminUsername))
-    .limit(1);
-  if (!existingAdmin[0]) {
-    const seedPassword = Bun.env.SEED_ADMIN_PASSWORD;
-    if (!seedPassword && Bun.env.APP_ENV === "production") {
-      throw new Error("SEED_ADMIN_PASSWORD is required when seeding production");
-    }
-    await db.insert(users).values({
-      username: adminUsername,
-      email: Bun.env.SEED_ADMIN_EMAIL ?? "admin@fasticket.local",
-      name: "System Administrator",
-      passwordHash: await Bun.password.hash(seedPassword ?? "Admin123!", { algorithm: "argon2id" }),
-      divisionId: hrDivisionId,
-      roleId: adminRoleId,
-    });
+  const existing = await db.select().from(users).where(eq(users.username, adminUsername)).limit(1);
+  if (existing[0]) return;
+
+  const seedPassword = Bun.env.SEED_ADMIN_PASSWORD;
+  if (!seedPassword && Bun.env.APP_ENV === "production") {
+    throw new Error("SEED_ADMIN_PASSWORD is required when seeding production");
   }
 
+  await db.insert(users).values({
+    username: adminUsername,
+    email: Bun.env.SEED_ADMIN_EMAIL ?? "admin@fasticket.local",
+    name: "System Administrator",
+    passwordHash: await Bun.password.hash(seedPassword ?? "Admin123!", { algorithm: "argon2id" }),
+    divisionId: hrDivisionId,
+    roleId: adminRoleId,
+  });
+}
+
+async function main(): Promise<void> {
+  const permissionIdByKey = await seedPermissions();
+  const roleIdByName = await seedRoles(permissionIdByKey);
+  const divisionIdByName = await seedDivisions();
+  await seedProjects();
+  await seedCategories();
+  await seedAdmin(roleIdByName, divisionIdByName);
   console.log("Seed complete");
   await queryClient.end();
 }
