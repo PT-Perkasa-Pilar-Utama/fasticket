@@ -5,8 +5,14 @@ import {
   selectActiveDivisionById,
   selectActiveDivisionOptions,
 } from "./divisions-repository";
+import { drizzleProjectsRepository } from "./projects-repository";
 
 export type { ActiveCategoryRef, ActiveDivisionRef };
+
+export interface ActiveEntityRef {
+  id: string;
+  name: string;
+}
 
 export async function findActiveDivisionById(
   id: string,
@@ -26,4 +32,12 @@ export async function findActiveCategoryById(
   executor?: DbExecutor,
 ): Promise<ActiveCategoryRef | null> {
   return selectActiveCategoryById(id, executor);
+}
+
+export async function findActiveProjectById(
+  id: string,
+  executor?: DbExecutor,
+): Promise<ActiveEntityRef | null> {
+  const project = await drizzleProjectsRepository.findProjectById(id, executor);
+  return project ? { id: project.id, name: project.name } : null;
 }
