@@ -8,6 +8,16 @@
 
 Panduan ini membawa developer baru dari clone sampai siap mengambil card pertama.
 
+## 0. Current Implementation Status
+
+The scaffold is ready for development, but business features are still cards. After setup, verify:
+
+- `/healthz` and `/readyz`
+- the web shell at `http://localhost:5173`
+- Mailpit at `http://localhost:8025`
+
+Login, ticket screens, dashboards, and email reset are implemented by the US cards; do not expect them to work yet. The admin row exists in the seed, but the login endpoint and form arrive with US-06 and US-07.
+
 ## 1. Prerequisites
 
 - **Bun 1.4.3** atau lebih baru.
