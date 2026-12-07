@@ -15,6 +15,13 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 9 | 2026-12-07 | 0.8 Repository | Bun workspaces monorepo | `2026-12-07-gate-08-folder-structure.md` |
 | 10 | 2026-12-07 | 0.9 Scaffold | Foundation scaffold built and verified | `2026-12-07-gate-09-scaffold.md` |
 | 11 | 2026-12-07 | 0.10b BA findings | Blocking F-01–F-04 resolved by renumbering + tagged assumptions | `2026-12-07-gate-10b-ba-resolution.md` |
+| 12 | 2026-12-07 | Spec API style | REST + Eden Treaty | `2026-12-07-spec-api-style.md` |
+| 13 | 2026-12-07 | Spec Forms | TanStack Solid Form + TypeBox adapter | `2026-12-07-spec-forms.md` |
+| 14 | 2026-12-07 | Spec Email | Company SMTP + Mailpit dev | `2026-12-07-spec-email.md` |
+| 15 | 2026-12-07 | Spec Workflow | All matches, ordered, once per event | `2026-12-07-spec-workflow.md` |
+| 16 | 2026-12-07 | Spec NFR | Internal baseline profile | `2026-12-07-spec-nfr.md` |
+| 17 | 2026-12-07 | Spec Delete | Soft delete with archive | `2026-12-07-spec-delete-policy.md` |
+| 18 | 2026-12-07 | Spec Proxy | Nginx single-domain production proxy | `2026-12-07-spec-proxy-nginx.md` |
 
 ## Open assumptions
 
@@ -22,7 +29,15 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | --- | --- | --- | --- |
 | `[ASSUMED Q-08]` | VPS baseline 2 vCPU / 4 GB RAM / 40 GB SSD | Tech Lead | First deployment |
 | `[ASSUMED Q-09]` | Domain/subdomain names for staging and production | Tech Lead | Deployment gate follow-up |
+| `[ASSUMED Q-11]` | 200 users, 50 concurrent, 1,000 tickets/month, 5 GB attachments/year | Tech Lead | After 30 days of usage |
+| `[ASSUMED Q-12]` | Internal MVP target 8 weeks after spec approval | Tech Lead | Sprint planning |
+| `[ASSUMED Q-13]` | Success metrics and 24-month audit retention | Tech Lead | First monthly review |
+| `[ASSUMED Q-22]` | Notification polling every 30 seconds | Tech Lead | First notification card |
+| `[ASSUMED Q-23]` | ISO 8601 dates until BA confirms the date format | BA | Before ticket form card |
+| `[ASSUMED Q-24]` | Asia/Jakarta timezone; Admin superuser on tickets | BA | Before ticket state machine card |
+| `[ASSUMED Q-25]` | Free text covers title, description, and ticket code | BA | Before search card |
+| `[ASSUMED Q-26]` | Upload directory `/data/uploads` in staging and production | Ops | First deployment |
 
 ## Open business findings
 
-See `docs/business/BA_FINDINGS.md` (F-01 … F-09). Blocking before Spec: F-01, F-02, F-03, F-04.
+See `docs/business/BA_FINDINGS.md`. Blocking findings F-01–F-04 are resolved; non-blocking F-05–F-09 remain open.
