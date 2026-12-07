@@ -181,15 +181,15 @@ Buka `docs/task-breakdown/sprint-1.md`. Satu card = satu branch = satu PR. Card 
 
 ### 2. Branch
 
-Branch dari `main` terbaru. Pola: `<type>/<CARD-ID>-<slug>`.
+Branch dari `dev` terbaru. Pola: `<type>/<CARD-ID>-<slug>`.
 
 ```bash
-git checkout main
-git pull origin main
+git checkout dev
+git pull origin dev
 git checkout -b feat/BE-S1-01-identity-schema
 ```
 
-Branch `dev` belum dibuat. Saat kerja paralel dimulai, Tech Lead dapat membuat `dev` sebagai integration branch dan memindahkan PR harian ke sana; keputusan dicatat di `docs/decisions/`.
+`main` adalah branch utama/rilis dan tetap default branch di GitHub. `dev` adalah branch integrasi harian. Semua card masuk ke `dev` lewat PR; Tech Lead mempromosikan `dev` ke `main` setelah verifikasi.
 
 ### 3. Commit
 
@@ -221,7 +221,7 @@ Perbaiki semua error sebelum membuka PR.
 
 ### 6. Pull Request
 
-Isi setiap bagian template PR: Summary, Card, Tests, Checklist. Jalankan checklist di `docs/code-review-checklist/`, termasuk satu item per kontrol `SEC-NN`. Perbarui status operasi di `docs/api-specs/_index.md` dari `TODO`/`SCAFFOLD` menjadi `OK` untuk endpoint yang selesai.
+Ajukan PR ke `dev`, bukan langsung ke `main`. Isi setiap bagian template PR: Summary, Card, Tests, Checklist. Jalankan checklist di `docs/code-review-checklist/`, termasuk satu item per kontrol `SEC-NN`. Perbarui status operasi di `docs/api-specs/_index.md` dari `TODO`/`SCAFFOLD` menjadi `OK` untuk endpoint yang selesai.
 
 ---
 
@@ -313,7 +313,7 @@ bun run check
 | [Task Breakdown](docs/task-breakdown/_index.md) | 35 card (19 BE + 16 FE) + wiring + E2E |
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
-| [Decision Log](docs/decisions/_index.md) | 21 keputusan bertanggal |
+| [Decision Log](docs/decisions/_index.md) | 22 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 
@@ -351,7 +351,7 @@ Agent tidak menulis kode aplikasi atau mengeksekusi card build tanpa perintah ek
 
 ## Next Steps
 
-1. Aktifkan branch protection `main`: require PR, require CI, larang direct push.
+1. Aktifkan branch protection `main` dan `dev`: require PR, require CI, larang direct push.
 2. Invite Mahes, Darrel, dan Azis ke repo private.
 3. Mulai `BE-S1-01` (identity schema/session) dan `FE-S1-01` (app shell/auth pages).
 4. Triage kapasitas harian; backlog spillover diputuskan Tech Lead.

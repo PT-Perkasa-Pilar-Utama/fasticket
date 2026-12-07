@@ -38,6 +38,7 @@ Every recommendation and every card must trace to this source. Anything not in i
 - FE and BE are separate tracks. No fullstack role, card, module, or review. A change spanning both is one `FE-*` card plus one `BE-*` card joined by the API contract.
 - Layered architecture: thin route -> service (business rules) -> repository (data access). Frontend talks to the API only through the typed Eden client.
 - Business constants (statuses, permissions, limits, attachment rules) live in `packages/shared`; never in environment variables and never duplicated as literals.
+- Branch model: `main` is the primary/release branch and the GitHub default; `dev` is the daily integration branch. Cards branch from `dev` and open PRs against `dev`; the Tech Lead promotes `dev` to `main` after verification.
 - One card = one branch = one PR. Card IDs are `BE-S1-NN`, `FE-S1-NN`, `TL-S1-NN`, or `DB-S1-NN`.
 - Branch pattern: `<type>/<CARD-ID>-<slug>`, for example `feat/BE-S1-01-identity-schema`.
 - Commits use Conventional Commits and cite the card and AC. No attribution trailers. Never `git add -A`.
@@ -118,8 +119,8 @@ On session restart or compaction:
 - **Scaffold:** Bun workspaces, Elysia API with `/healthz` and `/readyz`, eight module stubs, identity/organization schema (9 tables), Drizzle migration, idempotent seed, SolidJS shell, CI, Docker Compose, Nginx, and Mailpit dev. `bun run check` is green.
 - **Board:** 35 cards (19 BE, 16 FE), one 10-day sprint. All cards are `TODO`. Capacity is 30 dev-days against about 90 planned; spillover accepted by Q-30.
 - **API tracker:** 2 health operations `OK`, reset-state `SCAFFOLD`, 59 domain operations `TODO`.
-- **Remote:** `origin` is `https://github.com/PT-Perkasa-Pilar-Utama/fasticket.git`. Only `main` exists; no `dev` branch yet.
-- **Inventory:** 21 decision records, 15 technical-spec topics, 12 API-spec files, 12 coding-standard files, 8 review-checklist files, 35 cards.
+- **Remote:** `origin` is `https://github.com/PT-Perkasa-Pilar-Utama/fasticket.git`. `main` is the primary/release branch and the GitHub default; `dev` is the daily integration branch.
+- **Inventory:** 22 decision records, 15 technical-spec topics, 12 API-spec files, 12 coding-standard files, 8 review-checklist files, 35 cards.
 - **Local-only and ignored:** `.env`, `node_modules/`, `dist/`, coverage, logs, and the BA workbook (`docs/business/*.xlsx`, gitignored). Never commit the workbook or make the repo public.
 - **Open tags:** Q-08, Q-09, Q-11, Q-12, Q-13, Q-22, Q-23, Q-24, Q-25, Q-26, Q-27, Q-28 and findings F-05 to F-09.
 - **Agent boundary:** BE and FE cards are not executed by the agent unless the Tech Lead gives an explicit order for a named card.
@@ -135,4 +136,4 @@ On session restart or compaction:
 7. No `TODO`, `FIXME`, `skip`, `only`, or commented-out code in merged work.
 8. No secret, token, password, or `.env` in Git or logs.
 9. No public repository for this project.
-10. No direct push to `main` once branch protection is enabled; use a card branch and a PR.
+10. No direct push to `main` or `dev`; cards merge through a PR to `dev`, and the TL promotes `dev` to `main` after verification.

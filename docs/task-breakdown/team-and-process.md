@@ -19,7 +19,7 @@ No fullstack cards. A card belongs to one track and one owner.
 
 ## Work Model
 
-1. One card = one branch = one pull request.
+1. One card = one branch = one pull request. Branch from `dev`; PR to `dev`. `main` is the primary/release branch and is promoted by the TL after verification.
 2. Branch naming: `<card-id>-<short-slug>`, for example `be-s1-08-ticket-create`.
 3. Commits cite the card and AC: `Refs: BE-S1-08`, `AC: AC-08.01`.
 4. FE and BE cards for the same feature are joined by the API contract in `docs/api-specs/`.
