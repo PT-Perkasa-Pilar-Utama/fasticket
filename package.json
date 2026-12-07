@@ -15,6 +15,7 @@
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
     "format": "biome format --write .",
+    "format:check": "biome format .",
     "test": "bun run --filter '*' test",
     "build": "bun run --cwd apps/web build",
     "check": "bun run typecheck && bun run lint && bun run test && bun run build"

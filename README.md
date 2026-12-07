@@ -221,7 +221,7 @@ Perbaiki semua error sebelum membuka PR.
 
 ### 6. Pull Request
 
-Ajukan PR ke `dev`, bukan langsung ke `main`. Isi setiap bagian template PR: Summary, Card, Tests, Checklist. Jalankan checklist di `docs/code-review-checklist/`, termasuk satu item per kontrol `SEC-NN`. Perbarui status operasi di `docs/api-specs/_index.md` dari `TODO`/`SCAFFOLD` menjadi `OK` untuk endpoint yang selesai.
+Ajukan PR ke `dev`, bukan langsung ke `main`. Isi setiap bagian template PR: Task Reference, Target Branch, What Changed, Why, How to Test & Verification Evidence, dan Pre-PR Checklist. Jalankan checklist di `docs/code-review-checklist/`, termasuk satu item per kontrol `SEC-NN`. Perbarui status operasi di `docs/api-specs/_index.md` dari `TODO`/`SCAFFOLD` menjadi `OK` untuk endpoint yang selesai.
 
 ---
 
