@@ -58,7 +58,7 @@ Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one F
 | FE-S1-16 | Build ticket-code search | Floating search bar, modal, code lookup, not-found and no-access messages; wire to BE-S1-16. | AC-16.01-05 | Darrel | 1.5d | ../api-specs/06-tickets.md |
 | FE-S1-17 | Build logout action | Logout control, session clear, redirect to login; wire to BE-S1-17. | AC-17.01 | Azis | 0.5d | ../api-specs/02-authentication.md |
 | FE-S1-18 | Build audit screen | Audit table, date and actor filters, pagination; wire to BE-S1-18. | AC-18.01-04 | Azis | 2d | ../api-specs/10-audit.md |
-| FE-S1-19 | Build workflow screens | Workflow cards, create/edit modal with trigger, conditions, actions, test modal; wire to BE-S1-19. | AC-19.01-12 | Darrel | 4d | ../api-specs/08-workflows.md |
+| FE-S1-19 | Build workflow screens | Workflow cards, create/edit modal with trigger, conditions, actions, test modal; wire to BE-S1-19. | AC-19.01-12 | Azis | 4d | ../api-specs/08-workflows.md |
 | FE-S1-20 | Build comments | Comment list and submit form on ticket detail; wire to BE-S1-20. | AC-20.01-02 | Darrel | 2d | ../api-specs/07-ticket-activity.md |
 | FE-S1-21 | Build pending and resume UI | Pending modal with estimate/range/reason, resume action, disabled states; wire to BE-S1-21. | AC-21.01-04 | Azis | 1.5d | ../api-specs/06-tickets.md |
 | FE-S1-22 | Build fixed action | Fixed button with pending guard and confirmation; wire to BE-S1-22. | AC-22.01-02 | Darrel | 0.5d | ../api-specs/06-tickets.md |

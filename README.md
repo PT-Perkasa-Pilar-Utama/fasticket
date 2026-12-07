@@ -313,7 +313,7 @@ bun run check
 | [Task Breakdown](docs/task-breakdown/_index.md) | 48 card (24 BE + 24 FE), satu per US, urut dokumen BA |
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
-| [Decision Log](docs/decisions/_index.md) | 22 keputusan bertanggal |
+| [Decision Log](docs/decisions/_index.md) | 23 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 

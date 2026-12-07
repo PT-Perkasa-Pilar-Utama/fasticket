@@ -18,6 +18,10 @@ Status: blocking findings resolved by Gate 0.10b; non-blocking findings remain o
 | F-08 No NFRs | Partially covered | Assumptions Q-11/Q-12/Q-13; real NFRs still needed |
 | F-09 No security requirements | Open | Password policy, lockout, rate limits, email verification still undecided |
 
+## Why the sheet shows 23 unique US
+
+The User Story sheet has 24 story rows but only 23 unique IDs: US-19 appears twice, for Workflow Management and Memberi Komentar. The AC sheet also uses US-24 for Reset Password while the story sheet labels that row US-23. The corrected numbering from Gate 0.10b resolves this to 24 unique stories. No story was added or removed; Reset Password is the 24th story, already present in the sheet.
+
 ## Corrected trace
 
 | Story | New ID | Acceptance criteria |

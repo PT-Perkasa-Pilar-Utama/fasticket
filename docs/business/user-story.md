@@ -28,7 +28,7 @@ Source: the local BA workbook (gitignored; not committed). IDs follow the correc
 | US-16 | Monitoring Ticket Status | Admin, User, Agent, Head of Division | Melihat status tiket dengan ticket code | Memantau status terbaru | Darrel | Mahes |
 | US-17 | Logout dari Sistem | Admin, User, Agent, Head of Division | Keluar dari sistem | Berganti akun dan mencegah akses | Azis | Mahes |
 | US-18 | Audit Trail System | Admin | Melihat catatan aktivitas sistem beserta pelaku, tanggal, dan jam | Memudahkan audit | Azis | Mahes |
-| US-19 | Workflow Management | Admin | Membuat, mengubah, menghapus, dan mensimulasikan workflow | Memproses tiket dengan kondisi tertentu lebih cepat | Darrel | Mahes |
+| US-19 | Workflow Management | Admin | Membuat, mengubah, menghapus, dan mensimulasikan workflow | Memproses tiket dengan kondisi tertentu lebih cepat | Azis | Mahes |
 | US-20 | Memberi Komentar pada Tiket | User, Agent, Head of Division | Mengirim komentar pada tiket yang relevan | Pembuat dan penangan bertukar informasi | Darrel | Mahes |
 | US-21 | Mengirim Informasi Pending dan Melanjutkan Pengerjaan | Agent, Head of Division | Menandai Pending dengan estimasi dan alasan, lalu melanjutkan | Pembuat tahu tiket tertunda dan tiket tidak berhenti | Azis | Mahes |
 | US-22 | Menandai Tiket Fixed | Agent, Head of Division | Menandai issue selesai dikerjakan | Pembuat tahu pekerjaan selesai | Darrel | Mahes |
