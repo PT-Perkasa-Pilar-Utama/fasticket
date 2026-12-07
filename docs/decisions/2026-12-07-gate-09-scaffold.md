@@ -1,5 +1,7 @@
 # Gate 0.9 — Foundation Scaffold
 
+> CI update: the path-filtered pipeline in this record was replaced by four always-on jobs in `2026-12-07-ci-four-jobs.md`.
+
 | Field | Content |
 | --- | --- |
 | **Decision** | Build the foundation scaffold as proposed: Bun workspaces, SolidJS web, Elysia API, Drizzle schema for identity/organization, module stubs, CI, and Docker. |

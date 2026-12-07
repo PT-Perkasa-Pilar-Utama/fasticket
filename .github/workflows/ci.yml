@@ -7,46 +7,13 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      api: ${{ steps.filter.outputs.api }}
-      web: ${{ steps.filter.outputs.web }}
-      shared: ${{ steps.filter.outputs.shared }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            api:
-              - 'apps/api/**'
-              - 'packages/shared/**'
-              - 'packages/config/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'biome.json'
-            web:
-              - 'apps/web/**'
-              - 'packages/shared/**'
-              - 'packages/config/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'biome.json'
-            shared:
-              - 'packages/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'biome.json'
-
-  lint:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,8 +21,6 @@ jobs:
       - run: bun run lint
 
   shared:
-    needs: changes
-    if: needs.changes.outputs.shared == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,8 +29,6 @@ jobs:
       - run: bun run --cwd packages/shared test
 
   api:
-    needs: changes
-    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.shared == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,8 +37,6 @@ jobs:
       - run: bun run --cwd apps/api test
 
   web:
-    needs: changes
-    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.shared == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,12 +44,3 @@ jobs:
       - run: bun run --cwd apps/web typecheck
       - run: bun run --cwd apps/web test
       - run: bun run --cwd apps/web build
-
-  ci-gate:
-    needs: [changes, lint, shared, api, web]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Fail when a required job failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1

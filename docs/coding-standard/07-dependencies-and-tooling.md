@@ -40,7 +40,7 @@ A new package requires a stated problem, a check that the platform or an existin
 
 ### 7.6 CI runs on every pull request
 
-GitHub Actions runs the same commands with path-filtered jobs. A red check blocks merge.
+GitHub Actions runs four jobs: `quality` (Biome lint and format), `shared`, `api`, and `web`. All four run on every push and pull request, and a red check blocks merge.
 
 ### 7.7 Runtime images are pinned
 

@@ -1,5 +1,7 @@
 # Gate 0.8 — Repository and Folder Structure
 
+> CI update: the path-filtered pipeline in this record was replaced by four always-on jobs in `2026-12-07-ci-four-jobs.md`.
+
 | Field | Content |
 | --- | --- |
 | **Decision** | **Bun workspaces monorepo**: `apps/api`, `apps/web`, `packages/shared`, `packages/config`, `infra`, `docs`. |

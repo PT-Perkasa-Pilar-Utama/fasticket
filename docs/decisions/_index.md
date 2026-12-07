@@ -27,6 +27,7 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 21 | 2026-12-07 | Standard | Baseline strict coding profile and review checklist | `2026-12-07-standard-coding-profile.md` |
 | 22 | 2026-12-07 | Branch model | `main` primary/release, `dev` daily integration | `2026-12-07-branch-model.md` |
 | 23 | 2026-12-07 | BA revision 2 | Copy 2 is identical; canonical count remains 24 after fixing duplicate US-19 | `2026-12-07-ba-revision-2.md` |
+| 24 | 2026-12-07 | CI | Four always-on jobs: quality, shared, api, web | `2026-12-07-ci-four-jobs.md` |
 
 ## Open assumptions
 
