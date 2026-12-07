@@ -69,3 +69,12 @@ jobs:
       - run: bun run --cwd apps/web typecheck
       - run: bun run --cwd apps/web test
       - run: bun run --cwd apps/web build
+
+  ci-gate:
+    needs: [changes, shared, api, web]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail when a required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
