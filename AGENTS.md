@@ -29,12 +29,12 @@
 - **Architecture:** Modular monolith, one Elysia app, eight domain modules with enforced boundaries (Gate 0.5)
 - **Modules:** Identity & Access, Users & Roles, Organization, Tickets, Workflow, Notifications, Audit, Reporting (Gate 0.5b)
 - **Auth:** Custom hashed server-side sessions (SHA-256 token hash), Argon2id via `Bun.password`, two-layer RBAC + row-level scope, reset tokens single-use 30 min (Gate 0.6)
-- **Deployment:** Docker Compose on one VPS (app + PostgreSQL 17 + Caddy), staging & prod as separate compose projects, off-box backups (Gate 0.7)
+- **Deployment:** Docker Compose on one VPS (app + PostgreSQL 17 + Nginx), staging & prod as separate compose projects, off-box backups (Gate 0.7; proxy superseded by Gate 0.11)
 - **Repository:** Bun workspaces monorepo — `apps/api`, `apps/web`, `packages/shared`, `packages/config`, `infra`, `docs` (Gate 0.8)
 - **Scale / NFRs / timeline:** not stated in the source doc; tracked as findings, never guessed
 
 ## Foundation Status
 - **Scaffold:** complete — monorepo, toolchain, identity/organization schema, eight module stubs, health endpoints, CI, Docker (Gate 0.9)
 - **Verification:** `bun run check` green (typecheck, lint, tests, web build); migration and seed applied; Docker image builds
-- **Deferred:** ticket, comment, attachment, workflow, notification, and audit tables move to the Spec phase because BA findings F-02/F-03/F-04 are unresolved
+- **Deferred:** ticket, comment, attachment, workflow, notification, and audit tables move to the Spec phase (blocking BA findings resolved in Gate 0.10b)
 - **Next:** write the technical and API specs; non-blocking findings F-05–F-09 must be tagged, never silently guessed

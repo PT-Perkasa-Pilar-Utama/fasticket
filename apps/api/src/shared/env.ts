@@ -46,5 +46,8 @@ export const env = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   APP_URL: Bun.env.APP_URL ?? "http://localhost:5173",
-  RESET_STATE_ENABLED: appEnv === "dev" || appEnv === "test",
+  TRUST_PROXY: Bun.env.TRUST_PROXY === "true",
+  UPLOAD_DIR: Bun.env.UPLOAD_DIR ?? "./.uploads",
+  RESET_STATE_TOKEN: Bun.env.RESET_STATE_TOKEN ?? "",
+  RESET_STATE_ENABLED: appEnv !== "production",
 } as const;

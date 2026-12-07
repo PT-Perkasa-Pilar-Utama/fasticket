@@ -1,5 +1,7 @@
 # Gate 0.7 — Deployment and Environments
 
+> Superseded in part by `2026-12-07-spec-proxy-nginx.md`: the production proxy is Nginx, not Caddy. Hosting, environments, and backups are unchanged.
+
 | Field | Content |
 | --- | --- |
 | **Decision** | **Docker Compose on a single VPS** with Caddy for TLS, separate staging and production compose projects, attachments on a backed-up volume. |

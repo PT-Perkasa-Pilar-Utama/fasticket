@@ -15,7 +15,7 @@ Foundation scaffold. Every structural choice is recorded in <code>docs/decisions
 | Database | PostgreSQL 17 + Drizzle ORM |
 | Architecture | Modular monolith, 8 domain modules |
 | Auth | Custom hashed server-side sessions + two-layer RBAC |
-| Deployment | Docker Compose on one VPS (app + PostgreSQL + Caddy) |
+| Deployment | Docker Compose on one VPS (app + PostgreSQL + Nginx) |
 | Repository | Bun workspaces monorepo |
 
 ## Quick start
@@ -71,7 +71,7 @@ fasticket/
 ├─ packages/
 │  ├─ shared/              # constants and cross-track types
 │  └─ config/              # base tsconfig
-├─ infra/                  # compose, Dockerfile, Caddyfile
+├─ infra/                  # compose, Dockerfile, nginx.conf, optional Caddyfile
 ├─ docs/
 │  ├─ business/            # BA document + findings
 │  ├─ decisions/           # one dated decision per gate
