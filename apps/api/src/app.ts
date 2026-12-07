@@ -23,6 +23,9 @@ export const app = new Elysia({ name: "fasticket-api" })
     const effectiveRequestId = requestId ?? createRequestId();
     set.headers["x-request-id"] = effectiveRequestId;
     const mapped = buildErrorResponse(code, error, effectiveRequestId);
+    if (mapped.retryAfterSeconds !== undefined) {
+      set.headers["retry-after"] = String(mapped.retryAfterSeconds);
+    }
     set.status = mapped.status;
     return mapped.body;
   })
