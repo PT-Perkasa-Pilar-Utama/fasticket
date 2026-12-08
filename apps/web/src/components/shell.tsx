@@ -1,18 +1,12 @@
-import type { RoleName } from "@fasticket/shared";
-import { A, type RouteSectionProps, useLocation, useNavigate } from "@solidjs/router";
+import { A, type RouteSectionProps, useLocation } from "@solidjs/router";
 import { createQuery } from "@tanstack/solid-query";
-import { createSignal, For, lazy, onCleanup, onMount, Show } from "solid-js";
-import { demoMode, message } from "../lib/client";
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { message } from "../lib/client";
 import { features } from "../lib/feature-routes";
 import { navigation, routeAllowed } from "../lib/navigation";
 import { queryClient, sessionEnded } from "../lib/query-client";
 import { getSession, logout } from "../lib/session";
 import { Icon } from "./icon";
-
-const DemoAccounts =
-  import.meta.env.DEV && import.meta.env.MODE === "demo"
-    ? lazy(() => import("./demo-accounts"))
-    : () => null;
 
 export function Shell(props: RouteSectionProps) {
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession, retry: false }));
@@ -21,32 +15,6 @@ export function Shell(props: RouteSectionProps) {
   const [error, setError] = createSignal("");
   const [restoring, setRestoring] = createSignal(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  const initials = () =>
-    (actor.data?.name ?? "")
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase();
-  async function changeDemoAccount(role: RoleName) {
-    if (!import.meta.env.DEV || import.meta.env.MODE !== "demo") return;
-    setRestoring(true);
-    setAccount(false);
-    setMobile(false);
-    try {
-      await queryClient.cancelQueries();
-      const demo = await import("../lib/demo-personas");
-      demo.selectDemoPersona(role);
-      navigate("/", { replace: true });
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "session" });
-      queryClient.setQueryData(["session"], demo.getDemoActor());
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setRestoring(false);
-    }
-  }
   const allowed = () => routeAllowed(location.pathname, actor.data?.permissions ?? []);
   onMount(() => {
     const hide = () => setRestoring(true);
@@ -81,17 +49,6 @@ export function Shell(props: RouteSectionProps) {
           Fasticket
         </A>
         <div class="account">
-          <Show when={demoMode}>
-            <button
-              type="button"
-              class="demo-badge"
-              aria-label="Ganti akun demo"
-              aria-expanded={account()}
-              onClick={() => setAccount(!account())}
-            >
-              Demo lokal
-            </button>
-          </Show>
           <button
             type="button"
             class="profile"
@@ -99,7 +56,7 @@ export function Shell(props: RouteSectionProps) {
             onClick={() => setAccount(!account())}
             aria-expanded={account()}
           >
-            <span class="avatar">{initials()}</span>
+            <span class="avatar">AP</span>
             <span>
               {actor.data?.name}
               <small>{actor.data?.role.name}</small>
@@ -107,25 +64,19 @@ export function Shell(props: RouteSectionProps) {
             <Icon name="chevron" />
           </button>
           <Show when={account()}>
-            <div class="account-dropdown">
-              <DemoAccounts
-                selected={actor.data?.role.name}
-                onSelect={(role: RoleName) => void changeDemoAccount(role)}
-              />
-              <button
-                type="button"
-                class="logout"
-                onClick={async () => {
-                  try {
-                    await logout();
-                  } catch (e) {
-                    setError(message(e));
-                  }
-                }}
-              >
-                Logout
-              </button>
-            </div>
+            <button
+              type="button"
+              class="logout"
+              onClick={async () => {
+                try {
+                  await logout();
+                } catch (e) {
+                  setError(message(e));
+                }
+              }}
+            >
+              Logout
+            </button>
           </Show>
         </div>
       </header>

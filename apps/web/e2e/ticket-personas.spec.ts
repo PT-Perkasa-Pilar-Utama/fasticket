@@ -1,29 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { stubAuthenticatedSession } from "./fixtures/session";
+import { stubTickets } from "./fixtures/tickets";
 
-test("only User, Agent and Head of Division create tickets across demo account changes (AC-08.01-04)", async ({
-  page,
-}) => {
-  await page.goto("/tickets");
-  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "New Ticket", exact: true })).toHaveCount(0);
-  const status = await page.evaluate(async () => {
-    const path = "/src/lib/demo.ts";
-    const { demoFetch } = await import(path);
-    return (await demoFetch("/api/v1/tickets", { method: "POST", body: new FormData() })).status;
-  });
-  expect(status).toBe(403);
-  for (const role of ["User", "Agent", "Head of Division"]) {
-    await page.getByRole("button", { name: "Ganti akun demo", exact: true }).click();
-    await page
-      .getByRole("region", { name: "Akun demo", exact: true })
-      .getByRole("button", { name: role, exact: true })
-      .click();
-    await expect(page.locator(".profile small")).toHaveText(role);
-    await expect(page.getByRole("link", { name: "Users", exact: true })).toHaveCount(0);
-    await page.getByRole("link", { name: "All Tickets", exact: true }).click();
+for (const role of ["User", "Agent", "Head of Division"] as const) {
+  test(role + " can create tickets (AC-08.01-04)", async ({ page }) => {
+    await stubAuthenticatedSession(page, role);
+    await stubTickets(page);
+    await page.goto("/tickets");
     await page.getByRole("button", { name: "New Ticket", exact: true }).click();
-    await page.getByLabel("Ticket name", { exact: true }).fill(`Ticket ${role}`);
-    await page.getByLabel("Description", { exact: true }).fill("Demo account review");
+    await page.getByLabel("Ticket name", { exact: true }).fill("Ticket " + role);
+    await page.getByLabel("Description", { exact: true }).fill("HTTP acceptance review");
     await page
       .getByRole("dialog")
       .getByLabel("Category", { exact: true })
@@ -33,18 +19,8 @@ test("only User, Agent and Head of Division create tickets across demo account c
       .selectOption({ label: "Infrastructure" });
     await page.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Ticket created", exact: true })).toBeVisible();
-    await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
-  }
-  await page.getByRole("button", { name: "Ganti akun demo", exact: true }).click();
-  await page
-    .getByRole("region", { name: "Akun demo", exact: true })
-    .getByRole("button", { name: "Admin", exact: true })
-    .click();
-  await page.getByRole("link", { name: "All Tickets", exact: true }).click();
-  for (const role of ["User", "Agent", "Head of Division"])
-    await expect(page.getByRole("row").filter({ hasText: `Ticket ${role}` })).toBeVisible();
-  await expect(page.getByRole("button", { name: "New Ticket", exact: true })).toHaveCount(0);
-});
+  });
+}
 
 test("Admin cannot create through the normal client even with ticket.create permission (AC-08.01)", async ({
   page,

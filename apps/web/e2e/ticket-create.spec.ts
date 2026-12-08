@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { stubAuthenticatedSession } from "./fixtures/session";
+import { stubTickets } from "./fixtures/tickets";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("fasticket-demo-persona", "User"));
+  await stubAuthenticatedSession(page, "User");
+  await stubTickets(page);
 });
 
 test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-08.06-07)", async ({

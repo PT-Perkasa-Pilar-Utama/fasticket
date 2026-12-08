@@ -1,5 +1,5 @@
-import type { TicketRow } from "./api";
-export function initialTickets(): TicketRow[] {
+import type { TicketRow } from "../../src/features/ticket-create/api";
+export function initialTicketFixtures(): TicketRow[] {
   const samples: Omit<TicketRow, "id" | "code">[] = [
     {
       title: "Reset kata sandi",
@@ -46,7 +46,7 @@ export function initialTickets(): TicketRow[] {
   ];
   return samples.map((ticket, index) => ({
     ...ticket,
-    id: `demo-ticket-${index + 1}`,
+    id: `fixture-ticket-${index + 1}`,
     code: `TKT-${ticket.createdAt.slice(0, 10).replaceAll("-", "")}-${String(142 - index).padStart(4, "0")}`,
   }));
 }
