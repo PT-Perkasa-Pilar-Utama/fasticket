@@ -18,6 +18,11 @@ export interface RolesRepository {
     executor?: DbExecutor,
   ): Promise<{ items: RoleDto[]; total: number }>;
   findRoleById(id: string, executor?: DbExecutor): Promise<RoleDto | null>;
+  lockActiveRoleForDelete(
+    id: string,
+    executor?: DbExecutor,
+  ): Promise<{ id: string; name: string; isSystem: boolean } | null>;
+  countActiveUsersByRoleId(roleId: string, executor?: DbExecutor): Promise<number>;
   existsActiveRoleName(
     name: string,
     excludeRoleId?: string,
@@ -153,6 +158,24 @@ export const drizzleRolesRepository: RolesRepository = {
     if (rows.length === 0) return null;
     const hydrated = await hydrateRoleDtos(rows, executor);
     return hydrated[0] ?? null;
+  },
+
+  async lockActiveRoleForDelete(id, executor = db) {
+    const rows = await executor
+      .select({ id: roles.id, name: roles.name, isSystem: roles.isSystem })
+      .from(roles)
+      .where(and(eq(roles.id, id), isNull(roles.deletedAt)))
+      .for("update")
+      .limit(1);
+    return rows[0] ?? null;
+  },
+
+  async countActiveUsersByRoleId(roleId, executor = db) {
+    const rows = await executor
+      .select({ total: count() })
+      .from(users)
+      .where(and(eq(users.roleId, roleId), isNull(users.deletedAt)));
+    return Number(rows[0]?.total ?? 0);
   },
 
   async existsActiveRoleName(name, excludeRoleId, executor = db) {

@@ -211,21 +211,22 @@ export function createRolesService(deps: RolesServiceDeps): RolesService {
     },
 
     async deleteRole(actor, id, meta) {
-      const existing = await deps.repository.findRoleById(id);
-      if (!existing) throw notFoundError("Role tidak ditemukan.");
-
-      if (existing.isSystem) {
-        throw new DomainError(ERROR_CODES.SYSTEM_ROLE, 409, "Role sistem tidak dapat dihapus.");
-      }
-      if (existing.userCount > 0) {
-        throw new DomainError(
-          ERROR_CODES.ROLE_IN_USE,
-          409,
-          "Role tidak dapat dihapus karena masih digunakan pengguna.",
-        );
-      }
-
       await deps.repository.runInTransaction(async (tx) => {
+        // Lock the role row FOR UPDATE so concurrent user role assignments
+        // (which acquire FOR SHARE) cannot commit against an archived role.
+        const existing = await deps.repository.lockActiveRoleForDelete(id, tx);
+        if (!existing) throw notFoundError("Role tidak ditemukan.");
+        if (existing.isSystem) {
+          throw new DomainError(ERROR_CODES.SYSTEM_ROLE, 409, "Role sistem tidak dapat dihapus.");
+        }
+        const activeUserCount = await deps.repository.countActiveUsersByRoleId(id, tx);
+        if (activeUserCount > 0) {
+          throw new DomainError(
+            ERROR_CODES.ROLE_IN_USE,
+            409,
+            "Role tidak dapat dihapus karena masih digunakan pengguna.",
+          );
+        }
         await deps.repository.softDeleteRole(id, new Date(), tx);
         await deps.recordAudit(
           {

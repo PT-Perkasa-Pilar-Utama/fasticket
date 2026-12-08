@@ -97,6 +97,14 @@ function createRolesTestHarness() {
       const row = rolesStore.get(id);
       return row && row.deletedAt === null ? toDto(row) : null;
     },
+    async lockActiveRoleForDelete(id) {
+      const row = rolesStore.get(id);
+      if (!row || row.deletedAt !== null) return null;
+      return { id: row.id, name: row.name, isSystem: row.isSystem };
+    },
+    async countActiveUsersByRoleId(roleId) {
+      return rolesStore.get(roleId)?.userIds.length ?? 0;
+    },
     async existsActiveRoleName(name, excludeRoleId) {
       return [...rolesStore.values()].some(
         (r) => r.deletedAt === null && r.name === name && r.id !== excludeRoleId,
