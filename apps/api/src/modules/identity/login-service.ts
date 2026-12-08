@@ -50,6 +50,7 @@ export interface LoginService {
     previousRawToken: string | null,
     meta: RequestMeta,
   ): Promise<LoginResult>;
+  logout(rawToken: string | null, meta: RequestMeta): Promise<{ cookieHeader: string }>;
   getCurrentActor(rawToken: string | null): Promise<AuthMeDto>;
 }
 
@@ -57,6 +58,14 @@ export function generateSessionToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Buffer.from(bytes).toString("base64url");
+}
+
+export function buildClearSessionCookieHeader(): string {
+  const parts = [`${SESSION_COOKIE_NAME}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
+  if (env.SESSION_COOKIE_SECURE) {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
 }
 
 export function buildSessionCookieHeader(rawToken: string, maxAgeSeconds: number): string {
@@ -158,6 +167,30 @@ export function createLoginService(deps: LoginServiceDeps): LoginService {
         permissions: credential.permissions,
         cookieHeader: buildSessionCookieHeader(rawToken, maxAgeSeconds),
       };
+    },
+
+    async logout(rawToken, meta) {
+      if (!rawToken) throw unauthenticatedError();
+      const userId = await deps.resolveSessionUserId(rawToken, deps.now());
+      if (!userId) throw unauthenticatedError();
+
+      const tokenHash = hashSessionToken(rawToken);
+      await deps.runInTransaction(async (tx) => {
+        await deps.deleteSessionByTokenHash(tokenHash, tx);
+        await deps.recordAudit(
+          {
+            actorUserId: userId,
+            action: "auth.logged_out",
+            entityType: "user",
+            entityId: userId,
+            ipAddress: meta.ipAddress,
+            userAgent: meta.userAgent,
+          },
+          tx,
+        );
+      });
+
+      return { cookieHeader: buildClearSessionCookieHeader() };
     },
 
     async getCurrentActor(rawToken) {
