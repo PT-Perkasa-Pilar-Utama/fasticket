@@ -24,7 +24,12 @@ export async function listUsers(): Promise<User[]> {
   return collectPages(async (page) => unwrap(await users.get({ query: { page, pageSize: 100 } })));
 }
 export async function saveUser(input: Input, id?: string): Promise<void> {
-  unwrap(id ? await users({ id }).patch(input) : await users.post(input));
+  if (id) {
+    unwrap(await users({ id }).patch(input));
+    return;
+  }
+  if (!input.password) throw new Error("Password is Required");
+  unwrap(await users.post({ ...input, password: input.password }));
 }
 export async function deleteUser(id: string): Promise<void> {
   const result = await users({ id }).delete();
