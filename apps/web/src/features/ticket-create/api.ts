@@ -20,6 +20,13 @@ export interface TicketRow extends CreatedTicket {
   status: TicketStatus;
   createdAt: string;
 }
+export interface TicketFilters {
+  q?: string;
+  status?: string;
+  categoryId?: string;
+  sort?: string;
+  order?: string;
+}
 type Routes = {
   api: {
     v1: {
@@ -30,9 +37,21 @@ type Routes = {
     };
   };
 };
-export async function listTickets(page: number): Promise<Collection<TicketRow>> {
+export async function listTickets(
+  page: number,
+  filters: TicketFilters = {},
+): Promise<Collection<TicketRow>> {
   const result = unwrap(
-    await contractClient<Routes>().api.v1.tickets.get({ query: { page, pageSize: 6 } }),
+    await contractClient<Routes>().api.v1.tickets.get({
+      query: {
+        page,
+        pageSize: 6,
+        ...filters,
+        status: filters.status || undefined,
+        categoryId: filters.categoryId || undefined,
+        sort: filters.sort || undefined,
+      },
+    }),
   );
   if (!result) throw new Error("Data tiket tidak tersedia.");
   return result;

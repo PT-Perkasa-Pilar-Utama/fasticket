@@ -1,7 +1,8 @@
 import { createSignal } from "solid-js";
 import { Icon } from "../../components/icon";
-import { Modal, Notice } from "../../components/ui";
+import { Notice } from "../../components/ui";
 import type { CreatedTicket } from "./api";
+import { TicketDialog } from "./dialog";
 export function TicketSuccess(props: { ticket: CreatedTicket; onClose: () => void }) {
   const [copied, setCopied] = createSignal("");
   async function copy() {
@@ -13,31 +14,33 @@ export function TicketSuccess(props: { ticket: CreatedTicket; onClose: () => voi
     }
   }
   return (
-    <Modal
-      title="Ticket Created"
-      subtitle="Your ticket has been created, here’s the ticket information:"
+    <TicketDialog
+      title="Ticket created"
+      subtitle={"Your ticket has been created, here\u2019s the ticket information:"}
+      success
       onClose={props.onClose}
     >
-      <div class="modal-body">
-        <Notice text={copied()} />
+      <Notice text={copied()} />
+      <dl class="ticket-result">
         <div>
-          <strong>Ticket Code</strong>
-          <div class="ticket-code">{props.ticket.code}</div>
+          <dt>Ticket ID</dt>
+          <dd class="ticket-code-copy">
+            <span class="ticket-code">{props.ticket.code}</span>
+            <button type="button" class="icon-button" aria-label="Copy" onClick={() => void copy()}>
+              <Icon name="copy" size={16} />
+            </button>
+          </dd>
         </div>
         <div>
-          <strong>Ticket Name</strong>
-          <p>{props.ticket.title}</p>
+          <dt>Ticket Name</dt>
+          <dd>{props.ticket.title}</dd>
         </div>
-      </div>
-      <footer class="form-footer">
-        <button type="button" class="secondary" onClick={() => void copy()}>
-          <Icon name="copy" />
-          Copy
-        </button>
-        <button type="button" class="primary" onClick={props.onClose}>
-          Close
+      </dl>
+      <footer class="ticket-dialog-footer">
+        <button type="button" class="secondary" onClick={props.onClose}>
+          Cancel
         </button>
       </footer>
-    </Modal>
+    </TicketDialog>
   );
 }

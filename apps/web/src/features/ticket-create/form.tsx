@@ -4,11 +4,12 @@ import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For, Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { Options } from "../../components/options";
-import { Field, FormFooter, Modal, Notice } from "../../components/ui";
+import { Field, FormFooter, Notice } from "../../components/ui";
 import { message } from "../../lib/client";
 import { getOptions } from "../../lib/resources";
 import { responseFields } from "../../lib/response-errors";
 import { type CreatedTicket, createTicket, TicketInput } from "./api";
+import { TicketDialog } from "./dialog";
 import { ticketErrors } from "./model";
 
 export function TicketForm(props: {
@@ -82,7 +83,7 @@ export function TicketForm(props: {
   }));
   const optionsError = () => divisions.isError || categories.isError || projects.isError;
   return (
-    <Modal
+    <TicketDialog
       title="Add Ticket"
       subtitle="Please fill information to add ticket"
       onClose={props.onClose}
@@ -112,7 +113,7 @@ export function TicketForm(props: {
           </Show>
           <form.Field name="title">
             {(field) => (
-              <Field label="Title" required error={errors().title}>
+              <Field label="Ticket name" required error={errors().title}>
                 <input
                   placeholder="Input ticket name"
                   value={field().state.value}
@@ -124,7 +125,8 @@ export function TicketForm(props: {
           <form.Field name="description">
             {(field) => (
               <Field label="Description" required error={errors().description}>
-                <textarea
+                <input
+                  type="text"
                   placeholder="Input description"
                   value={field().state.value}
                   onInput={(e) => field().handleChange(e.currentTarget.value)}
@@ -132,19 +134,19 @@ export function TicketForm(props: {
               </Field>
             )}
           </form.Field>
+          <form.Field name="categoryId">
+            {(field) => (
+              <Field label="Category" required error={errors().categoryId}>
+                <select
+                  value={field().state.value}
+                  onChange={(e) => field().handleChange(e.currentTarget.value)}
+                >
+                  <Options items={categories.data} placeholder="Select category..." />
+                </select>
+              </Field>
+            )}
+          </form.Field>
           <div class="form-grid">
-            <form.Field name="categoryId">
-              {(field) => (
-                <Field label="Category" required error={errors().categoryId}>
-                  <select
-                    value={field().state.value}
-                    onChange={(e) => field().handleChange(e.currentTarget.value)}
-                  >
-                    <Options items={categories.data} placeholder="Select category..." />
-                  </select>
-                </Field>
-              )}
-            </form.Field>
             <form.Field name="destinationDivisionId">
               {(field) => (
                 <Field label="Destination Division" required error={errors().destinationDivisionId}>
@@ -157,23 +159,37 @@ export function TicketForm(props: {
                 </Field>
               )}
             </form.Field>
+            <form.Field name="projectId">
+              {(field) => (
+                <Field label="Project">
+                  <select
+                    value={field().state.value}
+                    onChange={(e) => field().handleChange(e.currentTarget.value)}
+                  >
+                    <Options items={projects.data} placeholder="Select project" />
+                  </select>
+                </Field>
+              )}
+            </form.Field>
           </div>
-          <form.Field name="projectId">
-            {(field) => (
-              <Field label="Project">
-                <select
-                  value={field().state.value}
-                  onChange={(e) => field().handleChange(e.currentTarget.value)}
-                >
-                  <Options items={projects.data} placeholder="Select project" />
-                </select>
-              </Field>
-            )}
-          </form.Field>
           <Field label="Attachment File" error={errors().attachments}>
-            <label class="attachment-picker">
-              <Icon name="plus" />
-              Add attachment
+            <label class="ticket-upload">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v10M7 12h10" />
+              </svg>
+              <span>
+                <strong>Add attachment</strong>
+                <small>Attachment format "jpg, jpeg, png" dan max attachment size 10mb</small>
+              </span>
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,image/jpeg,image/png"
@@ -184,7 +200,6 @@ export function TicketForm(props: {
                 }}
               />
             </label>
-            <small>Attachment format "jpg, jpeg, png" dan max attachment size 10mb</small>
           </Field>
           <div class="file-list">
             <For each={files()}>
@@ -215,9 +230,9 @@ export function TicketForm(props: {
             projects.isPending
           }
           onCancel={props.onClose}
-          submit="Submit Ticket"
+          submit="Create"
         />
       </form>
-    </Modal>
+    </TicketDialog>
   );
 }
