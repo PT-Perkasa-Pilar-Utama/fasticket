@@ -16,6 +16,7 @@ export interface DivisionsRepository {
     executor?: DbExecutor,
   ): Promise<{ items: DivisionDto[]; total: number }>;
   findDivisionById(id: string, executor?: DbExecutor): Promise<DivisionDto | null>;
+  lockActiveDivisionForDelete(id: string, executor?: DbExecutor): Promise<ActiveDivisionRef | null>;
   insertDivision(name: string, executor?: DbExecutor): Promise<DivisionDto>;
   updateDivision(
     id: string,
@@ -63,10 +64,12 @@ export async function selectActiveDivisionById(
   id: string,
   executor: DbExecutor = db,
 ): Promise<ActiveDivisionRef | null> {
+  // FOR SHARE serializes user division assignment against division soft-deletion (FOR UPDATE).
   const rows = await executor
     .select({ id: divisions.id, name: divisions.name })
     .from(divisions)
     .where(and(eq(divisions.id, id), isNull(divisions.deletedAt)))
+    .for("share")
     .limit(1);
 
   return rows[0] ?? null;
@@ -108,6 +111,16 @@ export const drizzleDivisionsRepository: DivisionsRepository = {
       .limit(1);
     const row = rows[0];
     return row ? mapDivisionRow(row) : null;
+  },
+
+  async lockActiveDivisionForDelete(id, executor = db) {
+    const rows = await executor
+      .select({ id: divisions.id, name: divisions.name })
+      .from(divisions)
+      .where(and(eq(divisions.id, id), isNull(divisions.deletedAt)))
+      .for("update")
+      .limit(1);
+    return rows[0] ?? null;
   },
 
   async insertDivision(name, executor = db) {

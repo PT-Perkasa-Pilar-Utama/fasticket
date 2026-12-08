@@ -86,9 +86,10 @@ async function assertUniqueUsernameAndEmail(
 async function validateUpdateReferences(
   deps: UsersServiceDeps,
   input: UpdateUserInput,
+  executor?: DbExecutor,
 ): Promise<void> {
   if (input.divisionId) {
-    const division = await deps.findActiveDivisionById(input.divisionId);
+    const division = await deps.findActiveDivisionById(input.divisionId, executor);
     if (!division) {
       throw validationError("Divisi tidak ditemukan.", [
         { field: "divisionId", message: "Divisi tidak valid." },
@@ -96,7 +97,7 @@ async function validateUpdateReferences(
     }
   }
   if (input.roleId) {
-    await resolveRoleId(deps.repository, input.roleId);
+    await resolveRoleId(deps.repository, input.roleId, executor);
   }
 }
 
@@ -138,18 +139,17 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
     },
 
     async createUser(actor, input, meta) {
-      const division = await deps.findActiveDivisionById(input.divisionId);
-      if (!division) {
-        throw validationError("Divisi tidak ditemukan.", [
-          { field: "divisionId", message: "Divisi tidak valid." },
-        ]);
-      }
-
       await assertUniqueUsernameAndEmail(deps.repository, input.username, input.email);
       const passwordHash = await deps.hashPassword(input.password);
 
       try {
         const createdId = await deps.repository.runInTransaction(async (tx) => {
+          const division = await deps.findActiveDivisionById(input.divisionId, tx);
+          if (!division) {
+            throw validationError("Divisi tidak ditemukan.", [
+              { field: "divisionId", message: "Divisi tidak valid." },
+            ]);
+          }
           const roleId = await resolveRoleId(deps.repository, input.roleId, tx);
           const userId = await deps.repository.insertUser(
             {
@@ -200,9 +200,7 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
 
       try {
         await deps.repository.runInTransaction(async (tx) => {
-          if (input.roleId) {
-            await resolveRoleId(deps.repository, input.roleId, tx);
-          }
+          await validateUpdateReferences(deps, input, tx);
           await deps.repository.updateUser(id, { ...input, updatedAt: new Date() }, tx);
           if (shouldRevoke) {
             await deps.revokeAllSessions(id, tx);

@@ -100,14 +100,16 @@ export function createDivisionsService(deps: DivisionsServiceDeps): DivisionsSer
     },
 
     async deleteDivision(actor, id, meta) {
-      const existing = await deps.repository.findDivisionById(id);
-      if (!existing) throw notFoundError("Divisi tidak ditemukan.");
-
-      if (await deps.hasActiveUsersInDivision(id)) {
-        throw new DomainError(ERROR_CODES.DIVISION_IN_USE, 409, "Failed to Delete Division");
-      }
-
       await deps.repository.runInTransaction(async (tx) => {
+        // Lock the division row FOR UPDATE so concurrent user assignments
+        // (which acquire FOR SHARE) cannot commit against an archived division.
+        const existing = await deps.repository.lockActiveDivisionForDelete(id, tx);
+        if (!existing) throw notFoundError("Divisi tidak ditemukan.");
+
+        if (await deps.hasActiveUsersInDivision(id, tx)) {
+          throw new DomainError(ERROR_CODES.DIVISION_IN_USE, 409, "Failed to Delete Division");
+        }
+
         await deps.repository.softDeleteDivision(id, new Date(), tx);
         await deps.recordAudit(
           {
