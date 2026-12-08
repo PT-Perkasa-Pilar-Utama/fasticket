@@ -3,7 +3,7 @@ import { createForm } from "@tanstack/solid-form";
 import { createQuery } from "@tanstack/solid-query";
 import { createSignal, createUniqueId } from "solid-js";
 import { Options } from "../../components/options";
-import { getOptions, register } from "./api";
+import { listRegistrationDivisions, register } from "./api";
 import {
   AuthLayout,
   FieldShell,
@@ -27,7 +27,7 @@ export function RegisterPage() {
 
   const divisions = createQuery(() => ({
     queryKey: ["registration", "divisions"],
-    queryFn: () => getOptions("divisions"),
+    queryFn: listRegistrationDivisions,
     retry: false,
   }));
 

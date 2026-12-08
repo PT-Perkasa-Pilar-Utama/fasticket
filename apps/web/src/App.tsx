@@ -5,6 +5,7 @@ import { Shell } from "./components/shell";
 import { features } from "./lib/feature-routes";
 import { queryClient } from "./lib/query-client";
 import Login from "./routes/Login";
+import Register from "./routes/Register";
 
 function NotFound() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           </For>
         </Route>
         <Route path="/login" component={Login} />
+        <Route path="/register" component={Register} />
         <Route path="*" component={NotFound} />
       </Router>
     </QueryClientProvider>

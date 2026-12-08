@@ -1,8 +1,7 @@
 import type { LoginInput, RegisterInput } from "@fasticket/shared";
 import { contractClient, type Endpoint } from "../../lib/client";
+import type { Option } from "../../lib/resources";
 import { readError } from "../../lib/response-errors";
-
-export { getOptions } from "../../lib/resources";
 
 export interface AuthUser {
   id: string;
@@ -24,6 +23,7 @@ type AuthRoutes = {
       auth: {
         login: { post: Endpoint<LoginInput, { data: LoginResult }> };
         register: { post: Endpoint<RegisterInput, { data: AuthUser }> };
+        divisions: { get: Endpoint<unknown, { data: Option[] }> };
       };
     };
   };
@@ -45,4 +45,8 @@ export async function login(input: LoginInput): Promise<LoginResult> {
 
 export async function register(input: RegisterInput): Promise<AuthUser> {
   return payload(await auth().register.post(input)).data;
+}
+
+export async function listRegistrationDivisions(): Promise<Option[]> {
+  return payload(await auth().divisions.get()).data;
 }
