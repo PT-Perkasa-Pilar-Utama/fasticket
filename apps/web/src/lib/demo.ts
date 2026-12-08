@@ -1,4 +1,4 @@
-import { ALL_PERMISSIONS } from "@fasticket/shared";
+import { getDemoActor } from "./demo-personas";
 export type DemoHandler = (url: URL, init: RequestInit) => Promise<Response | undefined>;
 const handlers = import.meta.glob<{ default: DemoHandler }>("../features/*/demo.ts");
 export function json(data: unknown, status = 200): Response {
@@ -12,15 +12,7 @@ export async function demoFetch(
   init: RequestInit = {},
 ): Promise<Response> {
   const url = new URL(input instanceof Request ? input.url : String(input), window.location.origin);
-  if (url.pathname.endsWith("/auth/me"))
-    return json({
-      id: "USR-001",
-      username: "admin",
-      name: "Admin PPU",
-      role: { id: "admin", name: "Admin" },
-      division: { id: "hr", name: "HR" },
-      permissions: ALL_PERMISSIONS,
-    });
+  if (url.pathname.endsWith("/auth/me")) return json(getDemoActor());
   if (url.pathname.endsWith("/auth/logout")) return new Response(null, { status: 204 });
   for (const load of Object.values(handlers)) {
     const response = await (await load()).default(url, init);

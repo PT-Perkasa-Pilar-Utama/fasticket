@@ -48,15 +48,36 @@
   place-items: center;
   font-size: 12px;
 }
-.logout {
+.account-dropdown {
   position: absolute;
   right: 0;
   top: 48px;
   background: white;
   color: #111827;
   border: 1px solid #dbe3ef;
-  padding: 10px 24px;
+  padding: 8px;
   border-radius: 6px;
+  width: 220px;
+  box-shadow: 0 6px 20px #0002;
+}
+.account-dropdown button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.demo-accounts p {
+  color: #64748b;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.demo-accounts [aria-pressed="true"] {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+.account-dropdown .logout {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 4px;
 }
 .demo-badge {
   font-size: 12px;
