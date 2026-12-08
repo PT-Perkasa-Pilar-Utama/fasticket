@@ -17,3 +17,22 @@ export const RegisterInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type RegisterInput = Static<typeof RegisterInputSchema>;
+
+export const LoginInputSchema = Type.Object(
+  {
+    username: Type.String({ minLength: 1, maxLength: 60 }),
+    password: Type.String({ minLength: 1, maxLength: PASSWORD_MAX_LENGTH }),
+  },
+  { additionalProperties: false },
+);
+export type LoginInput = Static<typeof LoginInputSchema>;
+
+export interface AuthMeDto {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  role: { id: string; name: string };
+  division: { id: string; name: string };
+  permissions: string[];
+}

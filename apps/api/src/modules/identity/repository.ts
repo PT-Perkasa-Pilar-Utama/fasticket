@@ -46,6 +46,28 @@ export async function deleteSessionsByUserId(
   await executor.delete(sessions).where(eq(sessions.userId, userId));
 }
 
+export interface SessionInsertInput {
+  tokenHash: string;
+  userId: string;
+  expiresAt: Date;
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+export async function insertSession(
+  input: SessionInsertInput,
+  executor: DbExecutor = db,
+): Promise<void> {
+  await executor.insert(sessions).values(input);
+}
+
+export async function deleteSessionByTokenHash(
+  tokenHash: string,
+  executor: DbExecutor = db,
+): Promise<void> {
+  await executor.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+}
+
 export async function deleteSessionsByUserIds(
   userIds: readonly string[],
   executor: DbExecutor = db,

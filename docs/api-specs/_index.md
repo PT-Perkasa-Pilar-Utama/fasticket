@@ -17,9 +17,9 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | Operation | Status |
 | --- | --- |
 | POST /api/v1/auth/register | OK |
-| POST /api/v1/auth/login | TODO |
+| POST /api/v1/auth/login | OK |
 | POST /api/v1/auth/logout | TODO |
-| GET /api/v1/auth/me | TODO |
+| GET /api/v1/auth/me | OK |
 | POST /api/v1/auth/forgot-password | TODO |
 | POST /api/v1/auth/reset-password | TODO |
 
