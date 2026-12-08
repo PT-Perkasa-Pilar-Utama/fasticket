@@ -1,5 +1,7 @@
 # FE-S1-01: PR 12 Round 1 follow-up
 
+Historical status. The missing catalog/development-environment observations below are superseded by [Round 2 live integration](FE-S1-01-round-2.md).
+
 Review baseline: 4232b6b. Current integration baseline: dev 2ef3bbf (BE-S1-01 merged through PR 1). App-shell cleanup PR 22 remains a prerequisite; demo runtime is excluded from this feature branch.
 
 ## F1: Server-backed user collection
