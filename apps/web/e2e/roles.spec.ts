@@ -4,6 +4,17 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   await page.goto("/roles");
   await expect(page.getByRole("heading", { name: "All Roles" })).toBeVisible();
   await page.getByRole("button", { name: "Create Role", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Add Role", exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Role", exact: true })).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  expect((await dialog.boundingBox())?.width).toBe(720);
+  expect((await dialog.boundingBox())?.height).toBeLessThanOrEqual(760);
+  const ticket = dialog.getByRole("group", { name: "Ticket", exact: true });
+  const create = await ticket.getByLabel("Create", { exact: true }).boundingBox();
+  const read = await ticket.getByLabel("Read", { exact: true }).boundingBox();
+  const special = await ticket.getByLabel("assign_member", { exact: true }).boundingBox();
+  expect(read?.y).toBe(create?.y);
+  expect(special?.y).toBeGreaterThan(create?.y ?? 0);
   await page.getByLabel("Role Name").fill("Head of Sales");
   await page.getByLabel("Description", { exact: true }).fill("Head of sales");
   await page
@@ -17,20 +28,29 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
     .locator("article")
     .filter({ has: page.getByRole("heading", { name: "Head of Sales", exact: true }) });
   await card.getByRole("button", { name: "View Permissions" }).click();
-  await expect(page.getByRole("heading", { name: "Permission Details" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "View Permission" })).toBeVisible();
   await expect(page.getByRole("checkbox").first()).toBeChecked();
+  await expect(page.getByRole("checkbox").first()).toBeDisabled();
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await expect(dialog.locator("dd").first()).toHaveText("Head of Sales");
+  expect(
+    await dialog
+      .getByRole("checkbox")
+      .first()
+      .evaluate((input) => getComputedStyle(input).backgroundColor),
+  ).toBe("rgb(56, 79, 216)");
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
   await card.getByRole("button", { name: "Update", exact: true }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await card.getByRole("button", { name: "Update", exact: true }).click();
-  await page.getByLabel("Assign_member", { exact: true }).check();
+  await page.getByLabel("assign_member", { exact: true }).check();
   await page.getByRole("button", { name: "Update", exact: true }).last().click();
   await expect(page.getByRole("status")).toHaveText("Role was Updated");
   await card.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(card).toBeVisible();
   await card.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(card).toHaveCount(0);
 });
 

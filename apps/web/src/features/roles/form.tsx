@@ -1,20 +1,12 @@
 import { Value } from "@sinclair/typebox/value";
 import { createForm } from "@tanstack/solid-form";
 import { createQuery } from "@tanstack/solid-query";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { Field, FormFooter, Modal, Notice } from "../../components/ui";
 import { message } from "../../lib/client";
 import { listPermissions, type Role, RoleInput, saveRole } from "./api";
-
-const moduleNames: Record<string, string> = {
-  ticket: "Ticket",
-  workflow: "Workflow",
-  division: "Divisions",
-  project: "Project",
-  category: "Category",
-  user: "User",
-  role: "Role",
-};
+import { PermissionMatrix } from "./permission-matrix";
+import "./roles.css";
 export function RoleForm(props: {
   role?: Role;
   readonly?: boolean;
@@ -49,7 +41,7 @@ export function RoleForm(props: {
   }));
   return (
     <Modal
-      title={props.readonly ? "Permission Details" : props.role ? "Edit Role" : "Create Role"}
+      title={props.readonly ? "View Permission" : props.role ? "Edit Role" : "Add Role"}
       subtitle={
         props.readonly
           ? "View this permission of the role."
@@ -58,7 +50,7 @@ export function RoleForm(props: {
             : "Please fill information to add role"
       }
       onClose={props.onClose}
-      wide
+      class="role-dialog"
     >
       <form
         noValidate
@@ -69,30 +61,46 @@ export function RoleForm(props: {
       >
         <div class="modal-body">
           <Notice text={error()} error />
-          <form.Field name="name">
-            {(field) => (
-              <Field label="Role Name" required>
-                <input
-                  value={field().state.value}
-                  disabled={props.readonly || props.role?.isSystem}
-                  placeholder="Input role name"
-                  onInput={(e) => field().handleChange(e.currentTarget.value)}
-                />
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="description">
-            {(field) => (
-              <Field label="Description">
-                <input
-                  value={field().state.value}
-                  disabled={props.readonly}
-                  placeholder="Input description"
-                  onInput={(e) => field().handleChange(e.currentTarget.value)}
-                />
-              </Field>
-            )}
-          </form.Field>
+          <Show
+            when={!props.readonly}
+            fallback={
+              <dl class="role-details">
+                <div>
+                  <dt>Username</dt>
+                  <dd>{props.role?.name}</dd>
+                </div>
+                <div>
+                  <dt>Description</dt>
+                  <dd>{props.role?.description || "-"}</dd>
+                </div>
+              </dl>
+            }
+          >
+            <form.Field name="name">
+              {(field) => (
+                <Field label="Role Name" required>
+                  <input
+                    value={field().state.value}
+                    disabled={props.readonly || props.role?.isSystem}
+                    placeholder="Input username"
+                    onInput={(e) => field().handleChange(e.currentTarget.value)}
+                  />
+                </Field>
+              )}
+            </form.Field>
+            <form.Field name="description">
+              {(field) => (
+                <Field label="Description">
+                  <input
+                    value={field().state.value}
+                    disabled={props.readonly}
+                    placeholder="Input name"
+                    onInput={(e) => field().handleChange(e.currentTarget.value)}
+                  />
+                </Field>
+              )}
+            </form.Field>
+          </Show>
           <section>
             <h3>Permissions</h3>
             <Show
@@ -112,37 +120,12 @@ export function RoleForm(props: {
               >
                 <form.Field name="permissionKeys">
                   {(field) => (
-                    <For each={permissions.data}>
-                      {(group) => (
-                        <div class="permission-group">
-                          <strong>{moduleNames[group.module] ?? group.module}</strong>
-                          <div class="permission-options">
-                            <For each={group.actions}>
-                              {(action) => (
-                                <label>
-                                  <input
-                                    type="checkbox"
-                                    disabled={props.readonly}
-                                    checked={field().state.value.includes(
-                                      `${group.module}.${action}`,
-                                    )}
-                                    onChange={(e) => {
-                                      const key = `${group.module}.${action}`;
-                                      field().handleChange(
-                                        e.currentTarget.checked
-                                          ? [...field().state.value, key]
-                                          : field().state.value.filter((k) => k !== key),
-                                      );
-                                    }}
-                                  />
-                                  {action[0]?.toUpperCase() + action.slice(1)}
-                                </label>
-                              )}
-                            </For>
-                          </div>
-                        </div>
-                      )}
-                    </For>
+                    <PermissionMatrix
+                      groups={permissions.data ?? []}
+                      selected={field().state.value}
+                      readonly={props.readonly}
+                      onChange={(keys) => field().handleChange(keys)}
+                    />
                   )}
                 </form.Field>
               </Show>

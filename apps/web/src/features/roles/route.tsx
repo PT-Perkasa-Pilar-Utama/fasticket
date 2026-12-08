@@ -1,7 +1,15 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Icon } from "../../components/icon";
-import { Actions, Confirm, Field, Notice, PageHeading, Pagination } from "../../components/ui";
+import {
+  Actions,
+  Confirm,
+  Field,
+  Notice,
+  PageHeading,
+  Pagination,
+  Toast,
+} from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
 import { deleteRole, listRoles, type Role } from "./api";
@@ -45,9 +53,12 @@ function Roles() {
         subtitle="Administer organizational roles to establish clear responsibilities."
         action="Create Role"
         canCreate={can("create")}
-        onAction={() => setForm({})}
+        onAction={() => {
+          setNotice("");
+          setForm({});
+        }}
       />
-      <Notice text={notice()} />
+      <Toast text={notice()} />
       <form
         class="filters"
         onSubmit={(e) => {
@@ -94,9 +105,13 @@ function Roles() {
                     <Actions
                       disableEdit={!can("update")}
                       disableDelete={role.isSystem || role.userCount > 0 || !can("delete")}
-                      onEdit={() => setForm({ role })}
+                      onEdit={() => {
+                        setNotice("");
+                        setForm({ role });
+                      }}
                       onDelete={() => {
                         setError("");
+                        setNotice("");
                         setDeleting(role);
                       }}
                     />
@@ -135,7 +150,8 @@ function Roles() {
       </Show>
       <Show when={deleting()}>
         <Confirm
-          kind="role"
+          kind="Role"
+          name={deleting()?.name}
           busy={busy()}
           error={error()}
           onClose={() => setDeleting(undefined)}
