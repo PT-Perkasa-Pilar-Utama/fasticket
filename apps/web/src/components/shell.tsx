@@ -1,44 +1,40 @@
 import { A, type RouteSectionProps, useLocation } from "@solidjs/router";
 import { createQuery } from "@tanstack/solid-query";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { demoMode, message } from "../lib/client";
 import { features } from "../lib/feature-routes";
+import { navigation, routeAllowed } from "../lib/navigation";
+import { queryClient, sessionEnded } from "../lib/query-client";
 import { getSession, logout } from "../lib/session";
 import { Icon } from "./icon";
 
-const menus = [
-  {
-    title: "Tickets",
-    links: [
-      ["Dashboard", "/", "dashboard", "ticket.read"],
-      ["All Tickets", "/tickets", "ticket", "ticket.read"],
-    ],
-  },
-  {
-    title: "Admin Tools",
-    links: [
-      ["Users", "/users", "users", "user.read"],
-      ["Roles", "/roles", "role", "role.read"],
-    ],
-  },
-  { title: "Projects", links: [["Projects", "/projects", "project", "project.read"]] },
-];
 export function Shell(props: RouteSectionProps) {
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession, retry: false }));
   const [mobile, setMobile] = createSignal(false);
   const [account, setAccount] = createSignal(false);
   const [error, setError] = createSignal("");
+  const [restoring, setRestoring] = createSignal(false);
   const location = useLocation();
-  const allowed = () =>
-    location.pathname === "/" ||
-    actor.data?.role.name === "Admin" ||
-    actor.data?.permissions.includes(
-      location.pathname === "/tickets/new"
-        ? "ticket.create"
-        : `${location.pathname.split("/")[1]?.replace(/s$/, "")}.read`,
-    );
+  const allowed = () => routeAllowed(location.pathname, actor.data?.permissions ?? []);
+  onMount(() => {
+    const hide = () => setRestoring(true);
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setRestoring(true);
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "session" });
+      void queryClient
+        .resetQueries({ queryKey: ["session"], exact: true })
+        .finally(() => setRestoring(false));
+    };
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    onCleanup(() => {
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    });
+  });
   return (
-    <>
+    <Show when={!sessionEnded() && !restoring()} fallback={<p role="status">Memuat sesi...</p>}>
       <header class="topbar">
         <button
           type="button"
@@ -88,7 +84,7 @@ export function Shell(props: RouteSectionProps) {
         </div>
       </header>
       <aside classList={{ sidebar: true, open: mobile() }}>
-        <For each={menus}>
+        <For each={navigation}>
           {(group) => (
             <section>
               <h2>{group.title}</h2>
@@ -96,18 +92,13 @@ export function Shell(props: RouteSectionProps) {
                 {(link) => (
                   <Show
                     when={
-                      actor.data?.permissions.includes(link[3] ?? "") &&
-                      (link[1] === "/" || features.some((feature) => feature.path === link[1]))
+                      actor.data?.permissions.includes(link.permission) &&
+                      (link.path === "/" || features.some((feature) => feature.path === link.path))
                     }
                   >
-                    <A
-                      href={link[1] ?? "/"}
-                      activeClass="selected"
-                      end
-                      onClick={() => setMobile(false)}
-                    >
-                      <Icon name={link[2] ?? "ticket"} />
-                      {link[0]}
+                    <A href={link.path} activeClass="selected" end onClick={() => setMobile(false)}>
+                      <Icon name={link.icon} />
+                      {link.title}
                     </A>
                   </Show>
                 )}
@@ -135,6 +126,6 @@ export function Shell(props: RouteSectionProps) {
           </Show>
         </Show>
       </main>
-    </>
+    </Show>
   );
 }
