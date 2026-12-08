@@ -1,15 +1,8 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { Confirm, Toast } from "../../components/feedback";
 import { Icon } from "../../components/icon";
-import {
-  Actions,
-  Confirm,
-  Field,
-  Notice,
-  PageHeading,
-  Pagination,
-  Toast,
-} from "../../components/ui";
+import { Actions, Field, Notice, PageHeading, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
 import { deleteRole, listRoles, type Role } from "./api";

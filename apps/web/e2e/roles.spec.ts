@@ -48,6 +48,7 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   await expect(page.getByRole("status")).toHaveText("Role was Updated");
   await card.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(card.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
   await expect(card).toBeVisible();
   await card.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();

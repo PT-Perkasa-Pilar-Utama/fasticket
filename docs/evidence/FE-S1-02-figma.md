@@ -12,3 +12,5 @@ Presentation copy follows the screenshots, including Add Role, View Permission, 
 - [Mobile form](FE-S1-02-role-mobile.png)
 
 Role CRUD, cancellation, read-only behavior, matrix alignment, compact dimensions and mobile dismissal pass Playwright verification. Desktop screenshots use 1440 by 939 CSS pixels; mobile uses 390 by 844. The frontend demo does not prove backend persistence or permission enforcement.
+
+Feedback ownership: this feature PR introduces the shared presentation utilities it uses. They are absent from FE-S1-00 after Round 2 finding F4. Feature-specific tests verify its own deletion flow, including focus return after cancellation; no mixed-feature feedback fixture is included.
