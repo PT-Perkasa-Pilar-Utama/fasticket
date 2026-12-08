@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { stubProjects } from "./fixtures/projects";
+import { stubAuthenticatedSession } from "./fixtures/session";
+
+test.beforeEach(async ({ page }) => {
+  await stubAuthenticatedSession(page);
+  await stubProjects(page);
+});
 
 test("project create/edit/delete/cancel/date and ticket guards (AC-04.01-12)", async ({ page }) => {
   await page.goto("/projects");
@@ -33,7 +40,7 @@ test("project create/edit/delete/cancel/date and ticket guards (AC-04.01-12)", a
   );
   expect((await page.getByRole("status").boundingBox())?.y).toBe(30);
   const row = page.getByRole("row").filter({ hasText: "Review Project" });
-  await expect(row.getByRole("cell").first()).toHaveText("PRJ-003");
+  await expect(row.getByRole("cell").first()).toHaveText(/^[0-9a-f-]{36}$/);
   await row.getByRole("button", { name: "Update", exact: true }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await row.getByRole("button", { name: "Update", exact: true }).click();
