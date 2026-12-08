@@ -145,10 +145,20 @@ test("Figma form geometry and mobile sizing", async ({ page }) => {
   expect(project?.y).toBe(destination?.y);
   expect(project?.x).toBeGreaterThan(destination?.x ?? 0);
   expect(description?.height).toBeLessThanOrEqual(40);
+  expect(
+    await modal
+      .getByLabel("Ticket name", { exact: true })
+      .evaluate((input) => getComputedStyle(input).fontSize),
+  ).toBe("12px");
   const box = await modal.boundingBox();
   expect(box?.width).toBe(720);
   expect(box?.height).toBeLessThanOrEqual(660);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(modal.getByRole("button", { name: "Create", exact: true })).toBeVisible();
+  expect(
+    await modal
+      .getByLabel("Ticket name", { exact: true })
+      .evaluate((input) => getComputedStyle(input).fontSize),
+  ).toBe("16px");
 });

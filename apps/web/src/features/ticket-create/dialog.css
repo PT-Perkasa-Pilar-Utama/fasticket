@@ -178,3 +178,10 @@
     font-size: 13px;
   }
 }
+@media (min-width: 801px) {
+  .ticket-dialog input:not([type="file"]),
+  .ticket-dialog select {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

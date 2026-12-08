@@ -19,7 +19,7 @@ Desktop screenshots use a 1440 by 939 CSS-pixel viewport. Measured form size is 
 - [Ticket created](FE-S1-08-success.png)
 - [Mobile Add Ticket](FE-S1-08-mobile.png)
 
-The reference's sample rows are available as development-only demo fixtures. Actual counts are shown; no fabricated total of 68 is used. Pagination remains six rows per page to match the current API contract, although the Figma example contains seven. Inputs retain the repository-required 16px size for mobile accessibility.
+The reference's sample rows are available as development-only demo fixtures. Actual counts are shown; no fabricated total of 68 is used. Pagination remains six rows per page to match the current API contract, although the Figma example contains seven. Desktop controls follow the SVG reference at 12px; mobile controls retain 16px to prevent iOS input zoom.
 
 ## Verification and limits
 
