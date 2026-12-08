@@ -1,0 +1,16 @@
+import { A, useLocation, type RouteSectionProps } from "@solidjs/router";
+import { createQuery } from "@tanstack/solid-query";
+import { createSignal, For, Show } from "solid-js";
+import { demoMode, message } from "../lib/client";
+import { getSession, logout } from "../lib/session";
+import { Icon } from "./icon";
+const menus = [{ title: "Tickets", links: [["Dashboard", "/", "dashboard", "ticket.read"], ["New Ticket", "/tickets/new", "ticket", "ticket.create"]] }, { title: "Admin Tools", links: [["Users", "/users", "users", "user.read"], ["Roles", "/roles", "role", "role.read"]] }, { title: "Projects", links: [["Projects", "/projects", "project", "project.read"]] }];
+export function Shell(props: RouteSectionProps) {
+  const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession, retry: false }));
+  const [mobile, setMobile] = createSignal(false); const [account, setAccount] = createSignal(false); const [error, setError] = createSignal("");
+  const location = useLocation();
+  const allowed = () => location.pathname === "/" || actor.data?.role.name === "Admin" || actor.data?.permissions.includes(location.pathname === "/tickets/new" ? "ticket.create" : `${location.pathname.split("/")[1]?.replace(/s$/, "")}.read`);
+  return <><header class="topbar"><button class="mobile-menu" aria-label="Toggle navigation" onClick={() => setMobile(!mobile())}><Icon name="menu"/></button><A href="/" class="brand"><Icon name="ticket" size={30}/>Fasticket</A><div class="account"><Show when={demoMode}><span class="demo-badge">Demo lokal</span></Show><button class="profile" onClick={() => setAccount(!account())} aria-expanded={account()}><span class="avatar">AP</span><span>{actor.data?.name}<small>{actor.data?.role.name}</small></span><Icon name="chevron"/></button><Show when={account()}><button class="logout" onClick={async () => { try { await logout(); } catch (e) { setError(message(e)); } }}>Logout</button></Show></div></header>
+  <aside classList={{ sidebar: true, open: mobile() }}><For each={menus}>{group => <section><h2>{group.title}</h2><For each={group.links}>{link => <Show when={actor.data?.permissions.includes(link[3] ?? "")}><A href={link[1] ?? "/"} activeClass="selected" end onClick={() => setMobile(false)}><Icon name={link[2] ?? "ticket"}/>{link[0]}</A></Show>}</For></section>}</For></aside>
+  <main class="workspace"><Show when={error()}><p role="alert">{error()}</p></Show><Show when={!actor.isPending} fallback={<p role="status">Memuat sesi...</p>}><Show when={!actor.isError} fallback={<p role="alert">{message(actor.error)} <A href="/login">Login</A></p>}><Show when={allowed()} fallback={<p role="alert">Anda tidak memiliki akses.</p>}>{props.children}</Show></Show></Show></main></>;
+}
