@@ -37,24 +37,24 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| GET /api/v1/roles | TODO |
-| POST /api/v1/roles | TODO |
-| GET /api/v1/roles/:id | TODO |
-| PATCH /api/v1/roles/:id | TODO |
-| DELETE /api/v1/roles/:id | TODO |
-| PUT /api/v1/roles/:id/permissions | TODO |
-| GET /api/v1/permissions | TODO |
+| GET /api/v1/roles | OK |
+| POST /api/v1/roles | OK |
+| GET /api/v1/roles/:id | OK |
+| PATCH /api/v1/roles/:id | OK |
+| DELETE /api/v1/roles/:id | OK |
+| PUT /api/v1/roles/:id/permissions | OK |
+| GET /api/v1/permissions | OK |
 
 ### Organization
 
 | Operation | Status |
 | --- | --- |
-| GET, POST /api/v1/divisions | TODO |
-| PATCH, DELETE /api/v1/divisions/:id | TODO |
-| GET, POST /api/v1/projects | TODO |
-| PATCH, DELETE /api/v1/projects/:id | TODO |
-| GET, POST /api/v1/categories | TODO |
-| PATCH, DELETE /api/v1/categories/:id | TODO |
+| GET, POST /api/v1/divisions | OK |
+| PATCH, DELETE /api/v1/divisions/:id | OK |
+| GET, POST /api/v1/projects | OK |
+| PATCH, DELETE /api/v1/projects/:id | OK |
+| GET, POST /api/v1/categories | OK |
+| PATCH, DELETE /api/v1/categories/:id | OK |
 
 ### Tickets
 
