@@ -1,0 +1,71 @@
+@media (hover: hover) {
+  .secondary:hover {
+    background: #f1f5f9;
+  }
+  .primary:hover {
+    background: #1e40af;
+  }
+  .sidebar a:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .sidebar a.selected:hover {
+    background: #1e40af;
+    color: white;
+  }
+}
+@media (max-width: 800px) {
+  .mobile-menu {
+    display: flex;
+    background: none;
+    border: 0;
+    color: white;
+  }
+  .topbar {
+    padding: 0 16px;
+  }
+  .brand {
+    margin-right: auto;
+    margin-left: 12px;
+  }
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 30;
+    box-shadow: 8px 0 20px #0001;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .workspace {
+    margin-left: 0;
+    padding: 20px 16px;
+  }
+  .page-heading {
+    align-items: start;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters > .field:first-child {
+    flex-basis: 100%;
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagination {
+    align-items: start;
+    flex-direction: column;
+  }
+  .modal-position {
+    padding: 12px;
+  }
+  .modal {
+    max-height: calc(100dvh - 24px);
+  }
+  .profile > span:not(.avatar) {
+    display: none;
+  }
+  .demo-badge {
+    font-size: 10px;
+  }
+}

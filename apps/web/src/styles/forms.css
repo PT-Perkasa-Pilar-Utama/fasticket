@@ -1,0 +1,175 @@
+.ticket-form > h2,
+.ticket-form > p {
+  padding: 16px 24px 0;
+}
+.role-card p {
+  margin: 4px 0 12px;
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 40;
+}
+.modal-position {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 41;
+  padding: 24px;
+  pointer-events: none;
+}
+.modal {
+  pointer-events: auto;
+  background: white;
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px #0001;
+  scrollbar-gutter: stable;
+}
+.modal.wide {
+  width: min(850px, 100%);
+}
+.modal > header {
+  position: relative;
+  padding: 24px 24px 0;
+}
+.modal > header > h2 {
+  font-size: 24px;
+  font-weight: 700;
+  padding-right: 24px;
+}
+.modal > header > .icon-button {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  color: #8190a5;
+}
+.modal > header > p {
+  margin-top: 4px;
+}
+.modal-body {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid #e5e7eb;
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.role-card {
+  border: 1px solid #dedee1;
+  border-radius: 8px;
+  padding: 24px;
+  background: white;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.role-card small {
+  color: #647898;
+}
+.role-card footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.permission-group {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 0;
+}
+.permission-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+.permission-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+input[type="checkbox"] {
+  accent-color: #1d4ed8;
+  width: 16px;
+  height: 16px;
+}
+.file-list {
+  display: grid;
+  gap: 8px;
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.ticket-form {
+  max-width: 820px;
+  margin: auto;
+  background: white;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+}
+.ticket-code {
+  font-family: "JetBrains Mono", monospace;
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.password-control {
+  position: relative;
+}
+.password-control input {
+  padding-right: 40px;
+}
+.password-control button {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  color: #8190a5;
+}
+.attachment-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.attachment-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.attachment-picker:focus-within {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+}
