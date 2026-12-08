@@ -6,6 +6,7 @@ export class DomainError extends Error {
     readonly status: number,
     message: string,
     readonly fields?: ApiFieldError[],
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "DomainError";
@@ -35,6 +36,16 @@ export function csrfRejectedError(): DomainError {
     ERROR_CODES.CSRF_REJECTED,
     403,
     "Permintaan ditolak karena origin tidak valid.",
+  );
+}
+
+export function rateLimitedError(retryAfterSeconds: number): DomainError {
+  return new DomainError(
+    ERROR_CODES.RATE_LIMITED,
+    429,
+    "Terlalu banyak percobaan. Silakan coba lagi nanti.",
+    undefined,
+    retryAfterSeconds,
   );
 }
 

@@ -218,10 +218,12 @@ export const drizzleUsersRepository: UsersRepository = {
   },
 
   async findActiveRoleById(id, executor = db) {
+    // FOR SHARE serializes role assignment against role soft-deletion (FOR UPDATE).
     const rows = await executor
       .select({ id: roles.id, name: roles.name })
       .from(roles)
       .where(and(eq(roles.id, id), isNull(roles.deletedAt)))
+      .for("share")
       .limit(1);
     return rows[0] ?? null;
   },
@@ -231,6 +233,7 @@ export const drizzleUsersRepository: UsersRepository = {
       .select({ id: roles.id, name: roles.name })
       .from(roles)
       .where(and(eq(roles.name, name), isNull(roles.deletedAt)))
+      .for("share")
       .limit(1);
     return rows[0] ?? null;
   },
