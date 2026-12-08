@@ -58,12 +58,6 @@
   padding: 10px 24px;
   border-radius: 6px;
 }
-.demo-badge {
-  font-size: 12px;
-  border: 1px solid #bfdbfe;
-  padding: 3px 8px;
-  border-radius: 4px;
-}
 .sidebar {
   position: fixed;
   top: 72px;

@@ -1,7 +1,7 @@
 import { A, type RouteSectionProps, useLocation } from "@solidjs/router";
 import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { demoMode, message } from "../lib/client";
+import { message } from "../lib/client";
 import { features } from "../lib/feature-routes";
 import { navigation, routeAllowed } from "../lib/navigation";
 import { queryClient, sessionEnded } from "../lib/query-client";
@@ -49,9 +49,6 @@ export function Shell(props: RouteSectionProps) {
           Fasticket
         </A>
         <div class="account">
-          <Show when={demoMode}>
-            <span class="demo-badge">Demo lokal</span>
-          </Show>
           <button
             type="button"
             class="profile"
