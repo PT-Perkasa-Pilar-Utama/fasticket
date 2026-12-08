@@ -105,7 +105,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| GET /api/v1/audit | TODO |
+| GET /api/v1/audit | OK |
 | GET /api/v1/dashboard | OK |
 
 ### System

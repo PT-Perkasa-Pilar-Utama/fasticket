@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { roles, users } from "../../shared/db/schema";
 
@@ -62,4 +62,17 @@ export async function findUserDivisionIdById(
     .where(eq(users.id, userId))
     .limit(1);
   return rows[0]?.divisionId ?? null;
+}
+
+export async function findUsersSummaryByIds(
+  userIds: readonly string[],
+  executor: DbExecutor = db,
+): Promise<ReadonlyMap<string, ActiveAgentRef>> {
+  const uniqueIds = [...new Set(userIds)];
+  if (uniqueIds.length === 0) return new Map();
+  const rows = await executor
+    .select({ id: users.id, name: users.name, username: users.username })
+    .from(users)
+    .where(inArray(users.id, uniqueIds));
+  return new Map(rows.map((row) => [row.id, row]));
 }
