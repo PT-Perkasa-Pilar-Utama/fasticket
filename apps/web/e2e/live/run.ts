@@ -35,7 +35,7 @@ try {
     ],
     web,
   );
-  await writeResult();
+  await writeResult("FE-S1-02");
 } finally {
   await run([...compose, "down", "--remove-orphans"]);
 }
