@@ -13,10 +13,25 @@ const FIELD_LABELS: Record<string, string> = {
   permissionKeys: "Permissions",
 };
 
+const REQUIRED_FIELD_MESSAGES: Record<string, string> = {
+  divisionId: "Please select your division",
+  destinationDivisionId: "Destination Division is Required",
+};
+
 interface ElysiaValidationItem {
   path?: string;
   message?: string;
+  value?: unknown;
   schema?: { error?: string };
+}
+
+function isMissingRequiredError(item: ElysiaValidationItem, rawMessage: string): boolean {
+  if (rawMessage.includes("Expected required property")) return true;
+  if (rawMessage.includes("Expected string length greater or equal to 1")) return true;
+  if (rawMessage === "Expected string" && (item.value === undefined || item.value === null)) {
+    return true;
+  }
+  return false;
 }
 
 function formatFieldError(item: ElysiaValidationItem): ApiFieldError {
@@ -25,11 +40,9 @@ function formatFieldError(item: ElysiaValidationItem): ApiFieldError {
   const label = FIELD_LABELS[field] ?? (field || "field");
   const rawMessage = item.message ?? "Invalid value";
 
-  if (
-    rawMessage.includes("Expected required property") ||
-    rawMessage.includes("Expected string length greater or equal to 1")
-  ) {
-    return { field: field || "body", message: `${label} is Required` };
+  if (isMissingRequiredError(item, rawMessage)) {
+    const customRequired = REQUIRED_FIELD_MESSAGES[field];
+    return { field: field || "body", message: customRequired ?? `${label} is Required` };
   }
 
   return { field: field || "body", message: rawMessage };
@@ -42,11 +55,14 @@ function extractValidationFields(error: unknown): ApiFieldError[] {
   const all = (error as { all?: unknown }).all;
   if (!Array.isArray(all)) return [];
 
+  const seen = new Set<string>();
   const fields: ApiFieldError[] = [];
   for (const entry of all) {
-    if (typeof entry === "object" && entry !== null) {
-      fields.push(formatFieldError(entry as ElysiaValidationItem));
-    }
+    if (typeof entry !== "object" || entry === null) continue;
+    const formatted = formatFieldError(entry as ElysiaValidationItem);
+    if (seen.has(formatted.field)) continue;
+    seen.add(formatted.field);
+    fields.push(formatted);
   }
   return fields;
 }
@@ -55,10 +71,13 @@ export function buildErrorResponse(
   code: string | number,
   error: unknown,
   requestId: string,
-): { status: number; body: ApiErrorEnvelope } {
+): { status: number; body: ApiErrorEnvelope; retryAfterSeconds?: number } {
   if (error instanceof DomainError) {
     return {
       status: error.status,
+      ...(error.retryAfterSeconds !== undefined
+        ? { retryAfterSeconds: error.retryAfterSeconds }
+        : {}),
       body: {
         error: {
           code: error.code,
