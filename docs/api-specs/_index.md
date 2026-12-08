@@ -27,11 +27,11 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| GET /api/v1/users | TODO |
-| POST /api/v1/users | TODO |
-| GET /api/v1/users/:id | TODO |
-| PATCH /api/v1/users/:id | TODO |
-| DELETE /api/v1/users/:id | TODO |
+| GET /api/v1/users | OK |
+| POST /api/v1/users | OK |
+| GET /api/v1/users/:id | OK |
+| PATCH /api/v1/users/:id | OK |
+| DELETE /api/v1/users/:id | OK |
 
 ### Roles
 
