@@ -1,0 +1,34 @@
+interface NavigationLink {
+  title: string;
+  path: string;
+  icon: string;
+  permission: string;
+}
+
+export const navigation: { title: string; links: NavigationLink[] }[] = [
+  {
+    title: "Tickets",
+    links: [
+      { title: "Dashboard", path: "/", icon: "dashboard", permission: "ticket.read" },
+      { title: "All Tickets", path: "/tickets", icon: "ticket", permission: "ticket.read" },
+    ],
+  },
+  {
+    title: "Admin Tools",
+    links: [
+      { title: "Users", path: "/users", icon: "users", permission: "user.read" },
+      { title: "Roles", path: "/roles", icon: "role", permission: "role.read" },
+    ],
+  },
+  {
+    title: "Projects",
+    links: [{ title: "Projects", path: "/projects", icon: "project", permission: "project.read" }],
+  },
+];
+
+export function routeAllowed(path: string, permissions: readonly string[]): boolean {
+  const link = navigation
+    .flatMap((group) => group.links)
+    .find((item) => path === item.path || (item.path !== "/" && path.startsWith(`${item.path}/`)));
+  return Boolean(link && permissions.includes(link.permission));
+}
