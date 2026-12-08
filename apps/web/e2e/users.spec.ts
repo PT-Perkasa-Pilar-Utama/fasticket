@@ -29,10 +29,13 @@ test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ pa
   await page.getByRole("button", { name: "Update", exact: true }).last().click();
   await expect(row).toContainText("Test User");
   await row.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "No", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("heading")).toHaveText(
+    "Are you sure want to delete this user (abc123)?",
+  );
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(row).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveText("User was Deleted");
 });
@@ -49,9 +52,9 @@ test("user validation and deletion guards (AC-01.11-12, AC-01.14-16)", async ({ 
     .filter({ hasText: "xyz123@example.com" })
     .getByRole("button", { name: "Delete" })
     .click();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText("Failed to Delete User");
-  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Add User", exact: true }).click();
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByText("Username is Required", { exact: true })).toBeVisible();

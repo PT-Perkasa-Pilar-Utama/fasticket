@@ -1,7 +1,15 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Icon } from "../../components/icon";
-import { Actions, Confirm, Field, Notice, PageHeading, Pagination } from "../../components/ui";
+import {
+  Actions,
+  Confirm,
+  Field,
+  Notice,
+  PageHeading,
+  Pagination,
+  Toast,
+} from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
 import { deleteUser, listUsers, type User } from "./api";
@@ -64,9 +72,12 @@ function Users() {
         subtitle="Manage user accounts and maintain accurate organizational records."
         action="Add User"
         canCreate={can("create")}
-        onAction={() => setForm({})}
+        onAction={() => {
+          setNotice("");
+          setForm({});
+        }}
       />
-      <Notice text={notice()} />
+      <Toast text={notice()} />
       <form
         class="filters"
         onSubmit={(e) => {
@@ -148,9 +159,13 @@ function Users() {
                         <Actions
                           disableEdit={!can("update")}
                           disableDelete={user.id === actor.data?.id || !can("delete")}
-                          onEdit={() => setForm({ user })}
+                          onEdit={() => {
+                            setNotice("");
+                            setForm({ user });
+                          }}
                           onDelete={() => {
                             setError("");
+                            setNotice("");
                             setDeleting(user);
                           }}
                         />
@@ -183,6 +198,7 @@ function Users() {
       <Show when={deleting()}>
         <Confirm
           kind="user"
+          name={deleting()?.username}
           busy={busy()}
           error={error()}
           onClose={() => setDeleting(undefined)}
