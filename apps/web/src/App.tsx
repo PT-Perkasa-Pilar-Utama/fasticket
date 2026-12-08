@@ -1,9 +1,10 @@
-import { Route, Router } from "@solidjs/router";
-import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
-import Dashboard from "./routes/Dashboard";
+import { Navigate, Route, Router } from "@solidjs/router";
+import { QueryClientProvider } from "@tanstack/solid-query";
+import { For } from "solid-js";
+import { Shell } from "./components/shell";
+import { features } from "./lib/feature-routes";
+import { queryClient } from "./lib/query-client";
 import Login from "./routes/Login";
-
-const queryClient = new QueryClient();
 
 function NotFound() {
   return (
@@ -17,7 +18,28 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
-        <Route path="/" component={Dashboard} />
+        <Route
+          path="/tickets/new"
+          component={() => (
+            <Navigate
+              href={features.some((feature) => feature.path === "/tickets") ? "/tickets" : "/"}
+            />
+          )}
+        />
+        <Route path="/" component={Shell}>
+          <Route
+            path="/"
+            component={() => (
+              <section>
+                <h1>Fasticket</h1>
+                <p>Pilih menu untuk melanjutkan.</p>
+              </section>
+            )}
+          />
+          <For each={features}>
+            {(feature) => <Route path={feature.path} component={feature.component} />}
+          </For>
+        </Route>
         <Route path="/login" component={Login} />
         <Route path="*" component={NotFound} />
       </Router>

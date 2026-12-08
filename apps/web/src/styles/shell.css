@@ -1,0 +1,102 @@
+.mobile-menu {
+  display: none;
+}
+.topbar {
+  height: 72px;
+  background: #1d4ed8;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  border-bottom: 1px solid #bfdbfe;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  font-style: italic;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+.profile {
+  background: none;
+  border: 0;
+  color: white;
+  text-align: left;
+  gap: 8px;
+}
+.profile small {
+  display: block;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #1d4ed8;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+.logout {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  background: white;
+  color: #111827;
+  border: 1px solid #dbe3ef;
+  padding: 10px 24px;
+  border-radius: 6px;
+}
+.demo-badge {
+  font-size: 12px;
+  border: 1px solid #bfdbfe;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.sidebar {
+  position: fixed;
+  top: 72px;
+  bottom: 0;
+  width: 240px;
+  background: white;
+  border-right: 1px solid #dbe3ef;
+  padding: 24px 16px;
+}
+.sidebar section + section {
+  margin-top: 24px;
+}
+.sidebar h2 {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.sidebar a.selected {
+  background: #1d4ed8;
+  color: white;
+}
+.workspace {
+  margin: 72px 0 0 240px;
+  padding: 24px;
+  min-height: calc(100vh - 72px);
+  min-width: 0;
+}
