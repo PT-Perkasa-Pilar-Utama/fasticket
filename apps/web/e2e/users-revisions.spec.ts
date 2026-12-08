@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { stubAuthenticatedSession } from "./fixtures/session";
+import { stubUsers } from "./fixtures/users";
 
 test("Edit User preserves division while options load and submits the existing ID (AC-01.05-07)", async ({
   page,
@@ -63,6 +65,8 @@ test("Edit User preserves division while options load and submits the existing I
 test("success notification lasts three seconds and supports manual close (AC-01.07, AC-01.09)", async ({
   page,
 }) => {
+  await stubAuthenticatedSession(page);
+  await stubUsers(page);
   await page.clock.install({ time: new Date("2026-12-08T05:00:00Z") });
   await page.clock.pauseAt(new Date("2026-12-08T05:00:01Z"));
   await page.goto("/users");

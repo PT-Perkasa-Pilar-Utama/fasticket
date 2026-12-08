@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { stubAuthenticatedSession } from "./fixtures/session";
 
 test("unauthenticated routes redirect to login (AC-07.04)", async ({ page }) => {
   await page.route("**/api/v1/auth/me", (route) =>
@@ -12,6 +13,7 @@ test("unauthenticated routes redirect to login (AC-07.04)", async ({ page }) => 
   await expect(page).toHaveURL(/\/login$/);
 });
 test("mobile shell navigation and logout (AC-17.01)", async ({ page }) => {
+  await stubAuthenticatedSession(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Toggle navigation" }).click();

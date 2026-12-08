@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { stubAuthenticatedSession } from "./fixtures/session";
+import { stubUsers } from "./fixtures/users";
+
+test.beforeEach(async ({ page }) => {
+  await stubAuthenticatedSession(page);
+  await stubUsers(page);
+});
 
 test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ page }) => {
   await page.goto("/users");
@@ -19,7 +26,7 @@ test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ pa
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("New User Added");
   const row = page.getByRole("row").filter({ hasText: "abc123" });
-  await expect(row.getByRole("cell").first()).toHaveText("USR-005");
+  await expect(row.getByRole("cell").first()).toHaveText(/^[0-9a-f-]{36}$/);
   await expect(row).toContainText("User Test");
   await expect(row).toContainText("User");
   await row.getByRole("button", { name: "Update", exact: true }).click();
