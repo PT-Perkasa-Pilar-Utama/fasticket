@@ -1,0 +1,110 @@
+.modal.role-dialog {
+  scrollbar-gutter: auto;
+}
+.role-dialog input:not([type="checkbox"]) {
+  font-size: 12px;
+  height: 38px;
+}
+.role-dialog .modal-body {
+  gap: 20px;
+}
+.role-dialog .modal-body h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.permission-matrix {
+  display: grid;
+  gap: 12px;
+  padding: 0 12px;
+}
+.role-dialog .permission-group {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 328px;
+  align-items: start;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  line-height: 18px;
+}
+.role-dialog .permission-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 4px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+.role-dialog .permission-options label {
+  gap: 8px;
+  white-space: nowrap;
+}
+.permission-options .extra-permission {
+  grid-column: span 2;
+}
+.role-dialog input[type="checkbox"] {
+  appearance: none;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1px solid #090d16;
+  border-radius: 0;
+  background: white;
+}
+.role-dialog input[type="checkbox"]:checked {
+  border-color: #384fd8;
+  background:
+    #384fd8
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-8' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+.role-dialog .form-footer {
+  margin: 0 24px;
+  padding: 24px 0;
+}
+.role-dialog .form-footer button {
+  min-height: 38px;
+  padding: 8px 16px;
+  line-height: 20px;
+}
+.role-details {
+  margin: 0;
+  display: grid;
+  gap: 20px;
+}
+.role-details dt {
+  margin-bottom: 8px;
+}
+.role-details dd {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .role-dialog .permission-group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .role-dialog .permission-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .permission-matrix {
+    padding: 0;
+    gap: 20px;
+  }
+  .permission-options .extra-permission {
+    grid-column: auto;
+  }
+  .role-dialog input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .role-dialog input[type="checkbox"] {
+    appearance: auto;
+  }
+}

@@ -1,4 +1,3 @@
-name: fasticket-fe01-live
 services:
   db:
     image: postgres:17-alpine
