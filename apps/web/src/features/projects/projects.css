@@ -1,0 +1,19 @@
+.table-wrap.project-table {
+  border-radius: 0;
+}
+.project-table table {
+  table-layout: fixed;
+  min-width: 900px;
+}
+.project-table .project-actions-column {
+  width: 150px;
+}
+.project-table td {
+  padding: 8px 16px;
+  height: 51px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.project-table th {
+  height: 59px;
+}

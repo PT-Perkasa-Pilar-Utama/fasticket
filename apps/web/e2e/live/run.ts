@@ -1,9 +1,12 @@
 import { fileURLToPath } from "node:url";
-import { writeResult } from "./result";
+import { acquireRunLock, releaseRunLock } from "./ownership";
+import { writeResults } from "./result";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const web = fileURLToPath(new URL("../../", import.meta.url));
-const compose = ["docker", "compose", "-f", "apps/web/e2e/live/compose.yaml"];
+const owner = crypto.randomUUID();
+const project = `fasticket-live-${owner}`;
+const compose = ["docker", "compose", "-p", project, "-f", "apps/web/e2e/live/compose.yaml"];
 const env = {
   ...process.env,
   APP_ENV: "test",
@@ -19,8 +22,10 @@ async function run(command: string[], cwd = root) {
 }
 process.on("SIGINT", () => active?.kill());
 process.on("SIGTERM", () => active?.kill());
+const lockId = await acquireRunLock(owner);
+let started = false;
 try {
-  await run([...compose, "down", "--remove-orphans"]);
+  started = true;
   await run([...compose, "up", "-d", "--wait", "db"]);
   await run(["bun", "run", "--cwd", "apps/api", "db:migrate"]);
   await run(["bun", "apps/api/src/shared/db/seed.ts"]);
@@ -35,7 +40,11 @@ try {
     ],
     web,
   );
-  await writeResult("FE-S1-02");
+  await writeResults();
 } finally {
-  await run([...compose, "down", "--remove-orphans"]);
+  try {
+    if (started) await run([...compose, "down", "--remove-orphans"]);
+  } finally {
+    await releaseRunLock(lockId);
+  }
 }
