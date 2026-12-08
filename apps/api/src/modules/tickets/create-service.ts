@@ -57,27 +57,29 @@ export interface CreateTicketService {
 async function validateTicketReferences(
   deps: CreateTicketServiceDeps,
   input: CreateTicketCommand,
+  tx: DbExecutor,
 ): Promise<void> {
-  const [category, division, project] = await Promise.all([
-    deps.findActiveCategoryById(input.categoryId),
-    deps.findActiveDivisionById(input.destinationDivisionId),
-    input.projectId ? deps.findActiveProjectById(input.projectId) : Promise.resolve(null),
-  ]);
-
+  // Lock category, destination division, and optional project FOR SHARE inside
+  // the insert transaction so concurrent archival cannot commit first.
+  const category = await deps.findActiveCategoryById(input.categoryId, tx);
   if (!category) {
     throw validationError("Kategori tidak ditemukan.", [
-      { field: "categoryId", message: "Category is invalid" },
+      { field: "categoryId", message: "Kategori tidak valid." },
     ]);
   }
+  const division = await deps.findActiveDivisionById(input.destinationDivisionId, tx);
   if (!division) {
     throw validationError("Divisi tujuan tidak ditemukan.", [
-      { field: "destinationDivisionId", message: "Destination Division is invalid" },
+      { field: "destinationDivisionId", message: "Divisi tujuan tidak valid." },
     ]);
   }
-  if (input.projectId && !project) {
-    throw validationError("Project tidak ditemukan.", [
-      { field: "projectId", message: "Project is invalid" },
-    ]);
+  if (input.projectId) {
+    const project = await deps.findActiveProjectById(input.projectId, tx);
+    if (!project) {
+      throw validationError("Project tidak ditemukan.", [
+        { field: "projectId", message: "Project tidak valid." },
+      ]);
+    }
   }
 }
 
@@ -120,6 +122,7 @@ async function insertTicketWithCodeRetry(
 
   try {
     return await deps.repository.runInTransaction(async (tx) => {
+      await validateTicketReferences(deps, input, tx);
       const sequence = await deps.repository.nextDailyTicketNumber(isoDay, tx);
       const code = formatTicketCode(compactDay, sequence);
       const ticketId = await deps.repository.insertTicket(
@@ -190,7 +193,6 @@ async function insertTicketWithCodeRetry(
 export function createTicketCreator(deps: CreateTicketServiceDeps): CreateTicketService {
   return {
     async createTicket(actor, input, meta) {
-      await validateTicketReferences(deps, input);
       const validatedFiles = await validateUploadedAttachments(input.attachments);
 
       let created: { ticketId: string; code: string; storedKeys: string[] };

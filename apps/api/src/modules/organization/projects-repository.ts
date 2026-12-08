@@ -75,6 +75,20 @@ function resolveProjectSort(sort: ProjectSortField) {
   return projects.createdAt;
 }
 
+export async function selectActiveProjectById(
+  id: string,
+  executor: DbExecutor = db,
+): Promise<{ id: string; name: string } | null> {
+  // FOR SHARE serializes ticket creation against project soft-deletion (FOR UPDATE).
+  const rows = await executor
+    .select({ id: projects.id, name: projects.name })
+    .from(projects)
+    .where(and(eq(projects.id, id), isNull(projects.deletedAt)))
+    .for("share")
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 export const drizzleProjectsRepository: ProjectsRepository = {
   runInTransaction(fn) {
     return db.transaction((tx) => fn(tx));

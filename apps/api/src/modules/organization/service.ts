@@ -5,7 +5,7 @@ import {
   selectActiveDivisionById,
   selectActiveDivisionOptions,
 } from "./divisions-repository";
-import { drizzleProjectsRepository } from "./projects-repository";
+import { selectActiveProjectById } from "./projects-repository";
 
 export type { ActiveCategoryRef, ActiveDivisionRef };
 
@@ -38,6 +38,5 @@ export async function findActiveProjectById(
   id: string,
   executor?: DbExecutor,
 ): Promise<ActiveEntityRef | null> {
-  const project = await drizzleProjectsRepository.findProjectById(id, executor);
-  return project ? { id: project.id, name: project.name } : null;
+  return selectActiveProjectById(id, executor);
 }

@@ -144,18 +144,18 @@ export function createProjectsService(deps: ProjectsServiceDeps): ProjectsServic
     },
 
     async deleteProject(actor, id, meta) {
-      const existing = await deps.repository.findProjectById(id);
-      if (!existing) throw notFoundError("Project tidak ditemukan.");
-
-      if (await deps.hasActiveTicketsForProject(id)) {
-        throw new DomainError(
-          ERROR_CODES.PROJECT_HAS_ACTIVE_TICKETS,
-          409,
-          "This Project still has Active Ticket",
-        );
-      }
-
       await deps.repository.runInTransaction(async (tx) => {
+        const existing = await deps.repository.lockActiveProjectForUpdate(id, tx);
+        if (!existing) throw notFoundError("Project tidak ditemukan.");
+
+        if (await deps.hasActiveTicketsForProject(id, tx)) {
+          throw new DomainError(
+            ERROR_CODES.PROJECT_HAS_ACTIVE_TICKETS,
+            409,
+            "This Project still has Active Ticket",
+          );
+        }
+
         await deps.repository.softDeleteProject(id, new Date(), tx);
         await deps.recordAudit(
           {
