@@ -1,4 +1,5 @@
 import { contractClient, type Endpoint } from "./client";
+import { endSession } from "./query-client";
 export interface Actor {
   id: string;
   username: string;
@@ -26,5 +27,5 @@ export async function getSession(): Promise<Actor> {
 export async function logout(): Promise<void> {
   const result = await session.logout.post();
   if (result.error) throw new Error("Logout gagal. Silakan coba lagi.");
-  window.location.assign("/login");
+  await endSession();
 }
