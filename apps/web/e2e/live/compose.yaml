@@ -1,0 +1,17 @@
+name: fasticket-fe01-live
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fasticket
+      POSTGRES_PASSWORD: local-fe01-test
+      POSTGRES_DB: fasticket_fe01_e2e
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fasticket -d fasticket_fe01_e2e"]
+      interval: 1s
+      timeout: 5s
+      retries: 30

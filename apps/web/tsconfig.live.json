@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["e2e/live/**/*.ts", "playwright.live.config.ts"],
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  }
+}

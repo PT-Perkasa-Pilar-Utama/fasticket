@@ -65,7 +65,4 @@
   .profile > span:not(.avatar) {
     display: none;
   }
-  .demo-badge {
-    font-size: 10px;
-  }
 }
