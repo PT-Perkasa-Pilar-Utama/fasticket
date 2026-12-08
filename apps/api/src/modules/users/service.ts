@@ -55,10 +55,11 @@ function mapUserUniqueViolation(error: unknown): never {
 async function resolveRoleId(
   repository: UsersRepository,
   requestedRoleId: string | undefined,
+  executor?: DbExecutor,
 ): Promise<string> {
   const role = requestedRoleId
-    ? await repository.findActiveRoleById(requestedRoleId)
-    : await repository.findActiveRoleByName(DEFAULT_ROLE);
+    ? await repository.findActiveRoleById(requestedRoleId, executor)
+    : await repository.findActiveRoleByName(DEFAULT_ROLE, executor);
 
   if (!role) {
     throw validationError("Role tidak ditemukan atau tidak aktif.", [
@@ -144,12 +145,12 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
         ]);
       }
 
-      const roleId = await resolveRoleId(deps.repository, input.roleId);
       await assertUniqueUsernameAndEmail(deps.repository, input.username, input.email);
       const passwordHash = await deps.hashPassword(input.password);
 
       try {
         const createdId = await deps.repository.runInTransaction(async (tx) => {
+          const roleId = await resolveRoleId(deps.repository, input.roleId, tx);
           const userId = await deps.repository.insertUser(
             {
               username: input.username,
@@ -199,6 +200,9 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
 
       try {
         await deps.repository.runInTransaction(async (tx) => {
+          if (input.roleId) {
+            await resolveRoleId(deps.repository, input.roleId, tx);
+          }
           await deps.repository.updateUser(id, { ...input, updatedAt: new Date() }, tx);
           if (shouldRevoke) {
             await deps.revokeAllSessions(id, tx);

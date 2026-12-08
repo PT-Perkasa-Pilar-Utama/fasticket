@@ -37,13 +37,13 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| GET /api/v1/roles | TODO |
-| POST /api/v1/roles | TODO |
-| GET /api/v1/roles/:id | TODO |
-| PATCH /api/v1/roles/:id | TODO |
-| DELETE /api/v1/roles/:id | TODO |
-| PUT /api/v1/roles/:id/permissions | TODO |
-| GET /api/v1/permissions | TODO |
+| GET /api/v1/roles | OK |
+| POST /api/v1/roles | OK |
+| GET /api/v1/roles/:id | OK |
+| PATCH /api/v1/roles/:id | OK |
+| DELETE /api/v1/roles/:id | OK |
+| PUT /api/v1/roles/:id/permissions | OK |
+| GET /api/v1/permissions | OK |
 
 ### Organization
 
