@@ -5,6 +5,8 @@ Open http://localhost:5173. The header identifies the local demo. It uses develo
 
 The combined local branch is `demo/fe-us-01-02-04-08`. Demo state lives in memory and resets on page refresh. Use the sidebar to open Users, Roles, Projects, and All Tickets. Open All Tickets, then click New Ticket to open the creation modal. The seeded `xyz123` user and Catalog App project demonstrate blocked deletion. No backend or database is required for this demo.
 
+Click Demo lokal or the account menu to choose Admin, User, Agent or Head of Division. The selected account persists through refresh in the same tab; changing accounts without refreshing keeps the in-memory demo records. Account switching returns to Dashboard and refreshes permissions and query state. Only User, Agent and Head of Division can create tickets; Admin can use the management screens and read the ticket list. New demo user/project IDs use USR-xxx and PRJ-xxx sequences. Real API UUIDs are not reformatted by the demo generator.
+
 Normal `bun run dev:web` uses the API, session cookie, and session guard. The current dev baseline exports health routes only. Feature clients use the documented spec contract until the matching BE cards expose their typed routes. Backend integration, server permission enforcement, transactional code generation, and notifications require those BE cards and are not proven by the demo.
 
 Foundation: FE-S1-00. Feature branches each add one feature directory and depend on this foundation. Merge the foundation first. The local combined demo branch composes all feature commits for review; do not merge it as a feature PR.
@@ -15,7 +17,7 @@ Delete confirmations and success toasts belong to the owning feature PRs. The st
 
 BA behavior and validation copy take precedence over conflicting Figma labels. Visual reference: supplied PNG/SVG exports, Source Sans 3, JetBrains Mono for record identifiers, header #1D4ED8 at 72px, sidebar 240px, content padding 24px, control radius 6px, sidebar and card radius 8px. SVG text uses 14px; form inputs use 16px per repository accessibility requirements. No binary BA or design archive is committed.
 
-The BA requires Add User / Create Role / Add Project, Yes / No confirmation buttons, a role number, and no password in Edit User. These take precedence over conflicting Figma examples. All Tickets is the entry route; New Ticket opens the reference creation modal above a basic paginated list. Advanced list filters and ticket-detail actions remain in their own FE cards.
+The latest requested UI revision uses Cancel / Delete confirmations, names in user deletion prompts, role cards without sequence labels, and success notifications with a 3-second duration and close icon. Edit User retains its selected division and omits password fields. All Tickets is the entry route for the owning ticket feature. Ticket-list scope, advanced filters and full detail behavior remain in their own FE cards.
 
 ## Verification
 
