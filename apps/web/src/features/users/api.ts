@@ -1,10 +1,32 @@
-import { Type, type Static } from "@sinclair/typebox";
+import { type Static, Type } from "@sinclair/typebox";
 import { contractClient, unwrap } from "../../lib/client";
-import type { Resource } from "../../lib/resources";
-export const InputSchema = Type.Object({ username: Type.String({ minLength: 1 }), name: Type.String({ minLength: 1 }), email: Type.String({ pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" }), password: Type.Optional(Type.String({ minLength: 8, maxLength: 128 })), divisionId: Type.String({ minLength: 1 }), roleId: Type.Optional(Type.String()) });
+import { collectPages, type Resource } from "../../lib/resources";
+export const InputSchema = Type.Object({
+  username: Type.String({ minLength: 1 }),
+  name: Type.String({ minLength: 1 }),
+  email: Type.String({ pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" }),
+  password: Type.Optional(Type.String({ minLength: 8, maxLength: 128 })),
+  divisionId: Type.String({ minLength: 1 }),
+  roleId: Type.Optional(Type.String()),
+});
 export type Input = Static<typeof InputSchema>;
-export interface User { id: string; username: string; name: string; email: string; division: { id: string; name: string }; role: { id: string; name: string }; isActive: boolean }
+export interface User {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  division: { id: string; name: string };
+  role: { id: string; name: string };
+  isActive: boolean;
+}
 const users = contractClient<{ api: { v1: { users: Resource<User, Input> } } }>().api.v1.users;
-export async function listUsers(): Promise<User[]> { const data = unwrap(await users.get({ query: { pageSize: 100 } })); if (!data) throw new Error("Data pengguna tidak tersedia."); return data.data; }
-export async function saveUser(input: Input, id?: string): Promise<void> { unwrap(id ? await users({ id }).patch(input) : await users.post(input)); }
-export async function deleteUser(id: string): Promise<void> { const result = await users({ id }).delete(); if (result.error) unwrap(result); }
+export async function listUsers(): Promise<User[]> {
+  return collectPages(async (page) => unwrap(await users.get({ query: { page, pageSize: 100 } })));
+}
+export async function saveUser(input: Input, id?: string): Promise<void> {
+  unwrap(id ? await users({ id }).patch(input) : await users.post(input));
+}
+export async function deleteUser(id: string): Promise<void> {
+  const result = await users({ id }).delete();
+  if (result.error) unwrap(result);
+}
