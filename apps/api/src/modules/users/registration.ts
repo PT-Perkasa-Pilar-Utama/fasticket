@@ -30,39 +30,52 @@ function mapRegisterUniqueViolation(error: unknown): never {
   throw error;
 }
 
-async function validateRegistrationInputs(
+async function resolveRegistrationReferences(
   deps: RegisterUserDeps,
-  input: RegisterInput,
+  divisionId: string,
+  tx: DbExecutor,
 ): Promise<{ divisionId: string; roleId: string }> {
-  const division = await deps.findActiveDivisionById(input.divisionId);
+  const division = await deps.findActiveDivisionById(divisionId, tx);
   if (!division) {
     throw validationError("Please select your division", [
       { field: "divisionId", message: "Please select your division" },
     ]);
   }
 
-  const defaultRole = await deps.repository.findActiveRoleByName(DEFAULT_ROLE);
+  const defaultRole = await deps.repository.findActiveRoleByName(DEFAULT_ROLE, tx);
   if (!defaultRole) {
     throw new DomainError(ERROR_CODES.INTERNAL_ERROR, 500, "Default role tidak tersedia.");
   }
 
+  return { divisionId: division.id, roleId: defaultRole.id };
+}
+
+async function assertUniqueRegistrationIdentity(
+  deps: RegisterUserDeps,
+  input: RegisterInput,
+): Promise<void> {
   if (await deps.repository.existsActiveUsername(input.username)) {
     throw new DomainError(ERROR_CODES.DUPLICATE_USERNAME, 409, DUP_USERNAME_MSG);
   }
   if (await deps.repository.existsActiveEmail(input.email)) {
     throw new DomainError(ERROR_CODES.DUPLICATE_EMAIL, 409, DUP_EMAIL_MSG);
   }
-
-  return { divisionId: division.id, roleId: defaultRole.id };
 }
 
 export function createUserRegistrar(deps: RegisterUserDeps) {
   return async function registerUser(input: RegisterInput, meta: RequestMeta): Promise<UserDto> {
-    const { divisionId, roleId } = await validateRegistrationInputs(deps, input);
+    await assertUniqueRegistrationIdentity(deps, input);
     const passwordHash = await deps.hashPassword(input.password);
 
     try {
       const createdId = await deps.repository.runInTransaction(async (tx) => {
+        // Lock active division and default role FOR SHARE inside the insert
+        // transaction so concurrent division/role archival cannot commit first.
+        const { divisionId, roleId } = await resolveRegistrationReferences(
+          deps,
+          input.divisionId,
+          tx,
+        );
         const userId = await deps.repository.insertUser(
           {
             username: input.username,
