@@ -1,0 +1,52 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live",
+  "backendBaseline": "70a8748",
+  "database": "PostgreSQL 17 in an isolated disposable container",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-08T11:13:54.113Z",
+    "duration": 13585.845,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real Project CRUD, optional dates, cancellation and validation persist (AC-04.01-07, AC-04.09-11)",
+      "status": "passed",
+      "durationMs": 2219
+    },
+    {
+      "title": "active ticket blocks real deletion and User cannot mutate Projects (AC-04.08, AC-04.12)",
+      "status": "passed",
+      "durationMs": 1132
+    },
+    {
+      "title": "real API paginates 105 persisted users and reaches account 104 (AC-01.01)",
+      "status": "passed",
+      "durationMs": 675
+    },
+    {
+      "title": "create, reload, edit and delete persist through real Users routes with audit and revocation (AC-01.02-03, AC-01.05-06, AC-01.08-09, AC-01.13)",
+      "status": "passed",
+      "durationMs": 3801
+    },
+    {
+      "title": "required fields and cancel paths avoid writes; real duplicate errors clear only their field (AC-01.04, AC-01.07, AC-01.10-11, AC-01.15-16)",
+      "status": "passed",
+      "durationMs": 1285
+    },
+    {
+      "title": "real backend rejects self deletion and both ticket creator/assignee deletion links (AC-01.12, AC-01.14)",
+      "status": "passed",
+      "durationMs": 1109
+    },
+    {
+      "title": "persisted User session is denied by both UI and real Users permission middleware (AC-01.01)",
+      "status": "passed",
+      "durationMs": 382
+    }
+  ]
+}
