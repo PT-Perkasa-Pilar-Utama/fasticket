@@ -1,0 +1,13 @@
+import { ALL_PERMISSIONS, PERMISSION_MODULES } from "@fasticket/shared";
+import { Value } from "@sinclair/typebox/value";
+import { failure, json, type DemoHandler } from "../../lib/demo";
+import { RoleInput, type Role } from "./api";
+let roles:Role[]=[{id:"user",name:"User",description:"Accesses assigned features and resources.",permissionKeys:["ticket.create","ticket.read"],isSystem:true,userCount:1,createdAt:"2026-12-07"},{id:"admin",name:"Admin",description:"Manages users, roles, and permissions.",permissionKeys:ALL_PERMISSIONS,isSystem:true,userCount:1,createdAt:"2026-12-07"},{id:"agent",name:"Agent",description:"Handles assigned tickets and requests.",permissionKeys:["ticket.read","ticket.update"],isSystem:true,userCount:0,createdAt:"2026-12-07"},{id:"head",name:"Head of Division",description:"Oversees operations within a division.",permissionKeys:["ticket.read","ticket.assign_member"],isSystem:true,userCount:0,createdAt:"2026-12-07"}];
+const handler:DemoHandler=async(url,init)=>{
+  if(url.pathname.endsWith("/permissions")){if(init.method === "PUT"){const id=url.pathname.split("/").at(-2);const body:unknown=JSON.parse(String(init.body));if(typeof body!=="object"||!body||!("permissionKeys" in body)||!Array.isArray(body.permissionKeys)||!body.permissionKeys.every((v):v is string=>typeof v === "string"))return failure("Permission tidak valid.");const keys=body.permissionKeys;roles=roles.map(r=>r.id===id?{...r,permissionKeys:keys}:r);return json(roles.find(r=>r.id===id));}return json(Object.entries(PERMISSION_MODULES).map(([module,actions])=>({module,actions})));}
+  if(!url.pathname.includes("/roles"))return;const id=url.pathname.split("/").pop();const method=init.method??"GET";if(method === "GET")return json(roles);
+  if(method === "DELETE"){const role=roles.find(r=>r.id===id);if(role?.isSystem||role?.userCount)return failure("Role sedang digunakan atau merupakan role sistem.");roles=roles.filter(r=>r.id!==id);return new Response(null,{status:204});}
+  const raw:unknown=JSON.parse(String(init.body));if(method === "PATCH"){const existing=roles.find(r=>r.id===id);if(!existing)return failure("Role tidak ditemukan.");const merged={...existing,...(typeof raw === "object"&&raw?raw:{})};if(!Value.Check(RoleInput,merged))return failure("Role tidak valid.");roles=roles.map(r=>r.id===id?merged:r);return json(merged);}
+  if(!Value.Check(RoleInput,raw))return failure("Role tidak valid.");if(roles.some(r=>r.name===raw.name))return failure("Role name already exists");const role:Role={...raw,id:crypto.randomUUID(),isSystem:false,userCount:0,createdAt:new Date().toISOString()};roles=[...roles,role];return json(role,201);
+};
+export default handler;
