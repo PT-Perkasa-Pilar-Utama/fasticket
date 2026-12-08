@@ -64,7 +64,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | POST /api/v1/tickets | OK |
 | GET /api/v1/tickets | OK |
 | GET /api/v1/tickets/:id | OK |
-| GET /api/v1/tickets/by-code/:code | TODO |
+| GET /api/v1/tickets/by-code/:code | OK |
 | POST /api/v1/tickets/:id/acknowledge | OK |
 | POST /api/v1/tickets/:id/assign | OK |
 | POST /api/v1/tickets/:id/priority | OK |

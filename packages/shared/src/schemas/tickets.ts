@@ -111,3 +111,24 @@ export const AssignTicketInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type AssignTicketInput = Static<typeof AssignTicketInputSchema>;
+
+export const TICKET_CODE_PATTERN = "^[Tt][Kk][Tt]-\\d{8}-\\d{4}$";
+
+export const TicketCodeParamSchema = Type.Object(
+  {
+    code: Type.String({ pattern: TICKET_CODE_PATTERN }),
+  },
+  { additionalProperties: false },
+);
+export type TicketCodeParam = Static<typeof TicketCodeParamSchema>;
+
+export const TicketStatusMonitorDtoSchema = Type.Object({
+  code: Type.String(),
+  title: Type.String(),
+  status: TicketStatusSchema,
+  category: TicketEntityRefSchema,
+  fromDivision: TicketEntityRefSchema,
+  toDivision: TicketEntityRefSchema,
+  lastUpdatedAt: Type.String(),
+});
+export type TicketStatusMonitorDto = Static<typeof TicketStatusMonitorDtoSchema>;
