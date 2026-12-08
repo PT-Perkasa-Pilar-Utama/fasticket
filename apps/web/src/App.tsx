@@ -1,4 +1,4 @@
-import { Route, Router } from "@solidjs/router";
+import { Navigate, Route, Router } from "@solidjs/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import { For } from "solid-js";
 import { Shell } from "./components/shell";
@@ -19,6 +19,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
+        <Route path="/tickets/new" component={() => <Navigate href="/tickets" />} />
         <Route path="/" component={Shell}>
           <Route
             path="/"
