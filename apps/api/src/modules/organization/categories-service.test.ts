@@ -53,6 +53,11 @@ function createCategoriesHarness() {
       const row = store.get(id);
       return row && row.deletedAt === null ? toDto(row) : null;
     },
+    async lockActiveCategoryForDelete(id) {
+      const row = store.get(id);
+      if (!row || row.deletedAt !== null) return null;
+      return { id: row.id, name: row.name };
+    },
     async insertCategory(name) {
       const id = `44444444-4444-4444-8444-${String(seq++).padStart(12, "0")}`;
       const now = new Date();

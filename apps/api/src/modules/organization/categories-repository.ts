@@ -3,6 +3,11 @@ import { and, asc, count, desc, eq, ilike, isNull, type SQL } from "drizzle-orm"
 import { type DbExecutor, db } from "../../shared/db/client";
 import { categories } from "../../shared/db/schema";
 
+export interface ActiveCategoryRef {
+  id: string;
+  name: string;
+}
+
 export interface CategoriesRepository {
   runInTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T>;
   listCategories(
@@ -11,6 +16,7 @@ export interface CategoriesRepository {
     executor?: DbExecutor,
   ): Promise<{ items: CategoryDto[]; total: number }>;
   findCategoryById(id: string, executor?: DbExecutor): Promise<CategoryDto | null>;
+  lockActiveCategoryForDelete(id: string, executor?: DbExecutor): Promise<ActiveCategoryRef | null>;
   insertCategory(name: string, executor?: DbExecutor): Promise<CategoryDto>;
   updateCategory(
     id: string,
@@ -54,6 +60,20 @@ function resolveCategorySort(sort: CategorySortField) {
   return sort === "name" ? categories.name : categories.createdAt;
 }
 
+export async function selectActiveCategoryById(
+  id: string,
+  executor: DbExecutor = db,
+): Promise<ActiveCategoryRef | null> {
+  // FOR SHARE serializes ticket creation against category soft-deletion (FOR UPDATE).
+  const rows = await executor
+    .select({ id: categories.id, name: categories.name })
+    .from(categories)
+    .where(and(eq(categories.id, id), isNull(categories.deletedAt)))
+    .for("share")
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 export const drizzleCategoriesRepository: CategoriesRepository = {
   runInTransaction(fn) {
     return db.transaction((tx) => fn(tx));
@@ -90,6 +110,16 @@ export const drizzleCategoriesRepository: CategoriesRepository = {
       .limit(1);
     const row = rows[0];
     return row ? mapCategoryRow(row) : null;
+  },
+
+  async lockActiveCategoryForDelete(id, executor = db) {
+    const rows = await executor
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .where(and(eq(categories.id, id), isNull(categories.deletedAt)))
+      .for("update")
+      .limit(1);
+    return rows[0] ?? null;
   },
 
   async insertCategory(name, executor = db) {

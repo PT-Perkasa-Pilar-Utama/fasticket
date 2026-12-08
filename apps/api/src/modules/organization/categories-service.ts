@@ -100,18 +100,20 @@ export function createCategoriesService(deps: CategoriesServiceDeps): Categories
     },
 
     async deleteCategory(actor, id, meta) {
-      const existing = await deps.repository.findCategoryById(id);
-      if (!existing) throw notFoundError("Kategori tidak ditemukan.");
-
-      if (await deps.hasActiveTicketsForCategory(id)) {
-        throw new DomainError(
-          ERROR_CODES.CATEGORY_HAS_ACTIVE_TICKETS,
-          409,
-          "This Category still has Active Ticket",
-        );
-      }
-
       await deps.repository.runInTransaction(async (tx) => {
+        // Lock the category row FOR UPDATE so concurrent ticket creation
+        // (which acquires FOR SHARE) cannot commit against an archived category.
+        const existing = await deps.repository.lockActiveCategoryForDelete(id, tx);
+        if (!existing) throw notFoundError("Kategori tidak ditemukan.");
+
+        if (await deps.hasActiveTicketsForCategory(id, tx)) {
+          throw new DomainError(
+            ERROR_CODES.CATEGORY_HAS_ACTIVE_TICKETS,
+            409,
+            "This Category still has Active Ticket",
+          );
+        }
+
         await deps.repository.softDeleteCategory(id, new Date(), tx);
         await deps.recordAudit(
           {
