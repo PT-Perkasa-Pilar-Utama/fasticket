@@ -25,7 +25,7 @@ These screenshots use a 1440 by 939 CSS-pixel viewport. Feature pages remain in 
 
 ## Verification
 
-- Standalone foundation: 9 Playwright browser tests passed.
+- At Round 1 commit 565dcd1, 9 Playwright browser tests passed. Round 2 removes the feature-specific feedback test from this card; the remaining 8 foundation/session tests pass. See [Round 2 scope correction](FE-S1-00-review-r2.md).
 - Workspace typecheck, 9 unit tests and production build passed.
 - Official Biome WASM 2.6.10 with repository configuration: zero errors and zero formatting differences. Native Biome remains blocked locally by Windows Application Control.
 - git diff origin/dev --check passed after removing the trailing whitespace noted in the font license. License wording is unchanged.

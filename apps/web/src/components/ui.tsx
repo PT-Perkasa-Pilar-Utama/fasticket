@@ -2,7 +2,6 @@ import * as Dialog from "@kobalte/core/dialog";
 import { createEffect, createSignal, createUniqueId, For, type JSX, onMount, Show } from "solid-js";
 import { Icon } from "./icon";
 
-export { Confirm, Toast } from "./feedback";
 export function Modal(props: {
   title: string;
   subtitle?: string;
