@@ -24,6 +24,7 @@ export interface ProjectsRepository {
     executor?: DbExecutor,
   ): Promise<{ items: ProjectDto[]; total: number }>;
   findProjectById(id: string, executor?: DbExecutor): Promise<ProjectDto | null>;
+  lockActiveProjectForUpdate(id: string, executor?: DbExecutor): Promise<ProjectDto | null>;
   insertProject(values: ProjectInsertValues, executor?: DbExecutor): Promise<ProjectDto>;
   updateProject(
     id: string,
@@ -107,6 +108,17 @@ export const drizzleProjectsRepository: ProjectsRepository = {
       .select(PROJECT_COLUMNS)
       .from(projects)
       .where(and(eq(projects.id, id), isNull(projects.deletedAt)))
+      .limit(1);
+    const row = rows[0];
+    return row ? mapProjectRow(row) : null;
+  },
+
+  async lockActiveProjectForUpdate(id, executor = db) {
+    const rows = await executor
+      .select(PROJECT_COLUMNS)
+      .from(projects)
+      .where(and(eq(projects.id, id), isNull(projects.deletedAt)))
+      .for("update")
       .limit(1);
     const row = rows[0];
     return row ? mapProjectRow(row) : null;

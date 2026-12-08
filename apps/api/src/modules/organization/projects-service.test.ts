@@ -57,6 +57,10 @@ function createProjectsHarness() {
       const row = store.get(id);
       return row && row.deletedAt === null ? toDto(row) : null;
     },
+    async lockActiveProjectForUpdate(id) {
+      const row = store.get(id);
+      return row && row.deletedAt === null ? toDto(row) : null;
+    },
     async insertProject(values) {
       const id = `55555555-5555-4555-8555-${String(seq++).padStart(12, "0")}`;
       const now = new Date();

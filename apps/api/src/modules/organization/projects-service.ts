@@ -111,14 +111,16 @@ export function createProjectsService(deps: ProjectsServiceDeps): ProjectsServic
     },
 
     async updateProject(actor, id, input, meta) {
-      const existing = await deps.repository.findProjectById(id);
-      if (!existing) throw notFoundError("Project tidak ditemukan.");
-
-      const effectiveStart = input.startDate ?? existing.startDate;
-      const effectiveEnd = input.endDate !== undefined ? input.endDate : existing.endDate;
-      assertValidProjectDates(effectiveStart, effectiveEnd);
-
       return deps.repository.runInTransaction(async (tx) => {
+        // Lock the project row FOR UPDATE before merging partial dates so
+        // concurrent PATCHes cannot commit an endDate <= startDate range.
+        const existing = await deps.repository.lockActiveProjectForUpdate(id, tx);
+        if (!existing) throw notFoundError("Project tidak ditemukan.");
+
+        const effectiveStart = input.startDate ?? existing.startDate;
+        const effectiveEnd = input.endDate !== undefined ? input.endDate : existing.endDate;
+        assertValidProjectDates(effectiveStart, effectiveEnd);
+
         const updated = await deps.repository.updateProject(
           id,
           { ...input, updatedAt: new Date() },
