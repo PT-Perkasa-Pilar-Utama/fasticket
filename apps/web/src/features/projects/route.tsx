@@ -1,11 +1,20 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Icon } from "../../components/icon";
-import { Actions, Confirm, Field, Notice, PageHeading, Pagination } from "../../components/ui";
+import {
+  Actions,
+  Confirm,
+  Field,
+  Notice,
+  PageHeading,
+  Pagination,
+  Toast,
+} from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
 import { deleteProject, listProjects, type Project } from "./api";
 import { ProjectForm } from "./form";
+import "./projects.css";
 
 function Projects() {
   const cache = useQueryClient();
@@ -47,9 +56,12 @@ function Projects() {
         subtitle="Administer projects to support effective planning and coordination."
         action="Add Project"
         canCreate={can("create")}
-        onAction={() => setForm({})}
+        onAction={() => {
+          setNotice("");
+          setForm({});
+        }}
       />
-      <Notice text={notice()} />
+      <Toast text={notice()} />
       <form
         class="filters"
         onSubmit={(e) => {
@@ -82,20 +94,27 @@ function Projects() {
             </>
           }
         >
-          <div class="table-wrap">
+          <div class="table-wrap project-table">
             <table>
+              <colgroup>
+                <col />
+                <col />
+                <col />
+                <col />
+                <col class="project-actions-column" />
+              </colgroup>
               <thead>
                 <tr>
-                  <For each={["No", "Name", "Start Date", "End Date", "Actions"]}>
+                  <For each={["ID", "Project Name", "Start Date", "End Date", "Actions"]}>
                     {(h) => <th>{h}</th>}
                   </For>
                 </tr>
               </thead>
               <tbody>
                 <For each={rows().slice((page() - 1) * 7, page() * 7)}>
-                  {(project, index) => (
+                  {(project) => (
                     <tr>
-                      <td class="record-id">{(page() - 1) * 7 + index() + 1}</td>
+                      <td class="record-id">{project.id}</td>
                       <td>{project.name}</td>
                       <td>{date(project.startDate)}</td>
                       <td>{date(project.endDate)}</td>
@@ -103,9 +122,13 @@ function Projects() {
                         <Actions
                           disableEdit={!can("update")}
                           disableDelete={!can("delete")}
-                          onEdit={() => setForm({ project })}
+                          onEdit={() => {
+                            setNotice("");
+                            setForm({ project });
+                          }}
                           onDelete={() => {
                             setError("");
+                            setNotice("");
                             setDeleting(project);
                           }}
                         />
@@ -138,7 +161,8 @@ function Projects() {
       </Show>
       <Show when={deleting()}>
         <Confirm
-          kind="project"
+          kind="Project"
+          name={deleting()?.name}
           busy={busy()}
           error={error()}
           onClose={() => setDeleting(undefined)}
