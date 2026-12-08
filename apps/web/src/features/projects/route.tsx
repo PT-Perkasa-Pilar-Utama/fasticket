@@ -54,7 +54,7 @@ function Projects() {
           setForm({});
         }}
       />
-      <Toast text={notice()} />
+      <Toast text={notice()} onDismiss={() => setNotice("")} />
       <form
         class="filters"
         onSubmit={(e) => {

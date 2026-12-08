@@ -33,12 +33,15 @@ test("project create/edit/delete/cancel/date and ticket guards (AC-04.01-12)", a
   );
   expect((await page.getByRole("status").boundingBox())?.y).toBe(30);
   const row = page.getByRole("row").filter({ hasText: "Review Project" });
+  await expect(row.getByRole("cell").first()).toHaveText("PRJ-003");
   await row.getByRole("button", { name: "Update", exact: true }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await row.getByRole("button", { name: "Update", exact: true }).click();
   await page.getByLabel("Project Name").fill("Updated Project");
   await page.getByRole("button", { name: "Update", exact: true }).last().click();
   await expect(page.getByRole("status")).toHaveText("Project was Updated");
+  await page.getByRole("button", { name: "Close notification", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveCount(0);
   const updated = page.getByRole("row").filter({ hasText: "Updated Project" });
   await updated.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("heading")).toHaveText(
