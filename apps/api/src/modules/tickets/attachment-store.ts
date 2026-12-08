@@ -32,6 +32,7 @@ export interface AttachmentStore {
     attachment: ValidatedAttachment,
     storageKey?: string,
   ): Promise<StoredAttachmentResult>;
+  get(storageKey: string): Promise<Uint8Array | null>;
   delete(storageKey: string): Promise<void>;
 }
 
@@ -107,6 +108,13 @@ export const localAttachmentStore: AttachmentStore = {
     };
   },
 
+  async get(storageKey) {
+    const fullPath = join(env.UPLOAD_DIR, storageKey);
+    const file = Bun.file(fullPath);
+    if (!(await file.exists())) return null;
+    return new Uint8Array(await file.arrayBuffer());
+  },
+
   async delete(storageKey) {
     const fullPath = join(env.UPLOAD_DIR, storageKey);
     try {
@@ -131,6 +139,9 @@ export function createMemoryAttachmentStore(): AttachmentStore & {
         sha256: attachment.sha256,
         sizeBytes: attachment.sizeBytes,
       };
+    },
+    async get(storageKey) {
+      return files.get(storageKey) ?? null;
     },
     async delete(storageKey) {
       files.delete(storageKey);

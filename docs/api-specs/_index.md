@@ -63,9 +63,9 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | --- | --- |
 | POST /api/v1/tickets | OK |
 | GET /api/v1/tickets | OK |
-| GET /api/v1/tickets/:id | TODO |
+| GET /api/v1/tickets/:id | OK |
 | GET /api/v1/tickets/by-code/:code | TODO |
-| POST /api/v1/tickets/:id/acknowledge | TODO |
+| POST /api/v1/tickets/:id/acknowledge | OK |
 | POST /api/v1/tickets/:id/assign | TODO |
 | POST /api/v1/tickets/:id/priority | TODO |
 | POST /api/v1/tickets/:id/pending | TODO |
@@ -81,7 +81,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | GET /api/v1/tickets/:id/comments | TODO |
 | POST /api/v1/tickets/:id/comments | TODO |
 | POST /api/v1/tickets/:id/attachments | TODO |
-| GET /api/v1/attachments/:id | TODO |
+| GET /api/v1/attachments/:id | OK |
 
 ### Workflows
 
