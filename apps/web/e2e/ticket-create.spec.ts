@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+
+test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-08.06-07)", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/tickets/new");
+  await page.getByLabel("Title", { exact: true }).fill("Pembuatan Email PPU untuk Karyawan Baru");
+  await page
+    .getByLabel("Description", { exact: true })
+    .fill("Pembuatan email baru untuk karyawan baru");
+  await page.getByLabel("Category", { exact: true }).selectOption({ label: "New Email Creation" });
+  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await expect(page.getByText("Destination Division is Required", { exact: true })).toBeVisible();
+  await page
+    .getByLabel("Destination Division", { exact: true })
+    .selectOption({ label: "Infrastructure" });
+  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await expect(page.getByRole("heading", { name: "Ticket Created" })).toBeVisible();
+  const code = await page.locator(".ticket-code").textContent();
+  expect(code).toMatch(/^TKT-\d{8}-\d{4}$/);
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Ticket Code Copied to Clipboard");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+});
+test("incremental attachments, invalid type, aggregate size (AC-08.04-05, AC-08.08-09)", async ({
+  page,
+}) => {
+  await page.goto("/tickets/new");
+  await page.getByLabel("Title", { exact: true }).fill("Issue Deployment Sistem X");
+  await page
+    .getByLabel("Description", { exact: true })
+    .fill("Muncul error XXX ketika mengakses sistem");
+  await page.getByLabel("Category", { exact: true }).selectOption({ label: "Project Issue" });
+  await page
+    .getByLabel("Destination Division", { exact: true })
+    .selectOption({ label: "Infrastructure" });
+  await page.getByLabel("Project", { exact: true }).selectOption({ label: "JFAST" });
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles({
+    name: "issue.docx",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("document"),
+  });
+  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await expect(
+    page.getByText("Please Upload File in JPG, JPEG, PNG with Size Maximum 10 Mb", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Remove issue.docx" }).click();
+  const big = Buffer.alloc(11 * 1024 * 1024);
+  await input.setInputFiles({ name: "large.png", mimeType: "image/png", buffer: big });
+  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove large.png" }).click();
+  await input.setInputFiles({
+    name: "one.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([255, 216, 255, 0]),
+  });
+  await input.setInputFiles({
+    name: "two.png",
+    mimeType: "image/png",
+    buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  });
+  await expect(page.locator(".file-row")).toHaveCount(2);
+  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await expect(page.getByRole("heading", { name: "Ticket Created" })).toBeVisible();
+});
