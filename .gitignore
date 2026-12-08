@@ -10,3 +10,6 @@ docs/business/*.xlsx
 Thumbs.db
 .idea/
 .vscode/
+
+apps/web/test-results/
+apps/web/playwright-report/
