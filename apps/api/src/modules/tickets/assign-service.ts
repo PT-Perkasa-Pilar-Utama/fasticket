@@ -124,17 +124,23 @@ export function createTicketAssignService(deps: TicketAssignServiceDeps): Ticket
         "assign",
       );
 
-      const agent = await deps.findActiveAgentInDivision(assigneeId, ticket.destinationDivision.id);
-      if (!agent) {
-        throw validationError("Agent tidak ditemukan pada divisi tujuan.", [
-          {
-            field: "assigneeId",
-            message: "Assignee must be an active Agent in destination division",
-          },
-        ]);
-      }
+      const assignedAgent = await deps.repository.runInTransaction(async (tx) => {
+        // Lock the active agent row FOR SHARE inside the assignment transaction
+        // so concurrent user archival or division/role changes serialize cleanly.
+        const agent = await deps.findActiveAgentInDivision(
+          assigneeId,
+          ticket.destinationDivision.id,
+          tx,
+        );
+        if (!agent) {
+          throw validationError("Agent tidak ditemukan pada divisi tujuan.", [
+            {
+              field: "assigneeId",
+              message: "Assignee harus merupakan Agent aktif pada divisi tujuan.",
+            },
+          ]);
+        }
 
-      await deps.repository.runInTransaction(async (tx) => {
         const updated = await deps.repository.conditionalAssign(
           ticketId,
           decision.from,
@@ -176,6 +182,7 @@ export function createTicketAssignService(deps: TicketAssignServiceDeps): Ticket
             tx,
           );
         }
+        return agent;
       });
 
       const refreshed = await deps.repository.findTicketDtoById(ticketId);
@@ -183,7 +190,7 @@ export function createTicketAssignService(deps: TicketAssignServiceDeps): Ticket
 
       await deps.emitAssigned({
         ticketId,
-        assigneeId: agent.id,
+        assigneeId: assignedAgent.id,
         from: decision.from,
         to: decision.to,
         statusChanged: !decision.isNoop,

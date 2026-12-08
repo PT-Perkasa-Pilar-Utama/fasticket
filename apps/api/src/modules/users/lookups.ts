@@ -47,6 +47,7 @@ export async function findActiveAgentInDivision(
         isNull(roles.deletedAt),
       ),
     )
+    .for("share", { of: users })
     .limit(1);
   return rows[0] ?? null;
 }
