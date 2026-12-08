@@ -51,8 +51,8 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | --- | --- |
 | GET, POST /api/v1/divisions | OK |
 | PATCH, DELETE /api/v1/divisions/:id | OK |
-| GET, POST /api/v1/projects | TODO |
-| PATCH, DELETE /api/v1/projects/:id | TODO |
+| GET, POST /api/v1/projects | OK |
+| PATCH, DELETE /api/v1/projects/:id | OK |
 | GET, POST /api/v1/categories | TODO |
 | PATCH, DELETE /api/v1/categories/:id | TODO |
 
