@@ -112,6 +112,7 @@ test("direct routes allow a non-Admin with the effective navigation permission (
 test("legacy ticket entry resolves to a registered protected route (FE-S1-00)", async ({
   page,
 }) => {
+  await stubSession(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Fasticket", exact: true })).toBeVisible();
   const hasTickets = await page.getByRole("link", { name: "All Tickets", exact: true }).count();

@@ -2,7 +2,6 @@ import { treaty } from "@elysiajs/eden";
 import type { App } from "@fasticket/api";
 import { endSession } from "./query-client";
 import { readError } from "./response-errors";
-export const demoMode = import.meta.env.DEV && import.meta.env.MODE === "demo";
 export interface ApiErrorBody {
   error: { code: string; message: string; fields?: { field: string; message: string }[] };
 }
@@ -25,9 +24,7 @@ export type Endpoint<Body, Data, Query = Record<string, string | number | undefi
 };
 const fetcher = Object.assign(
   async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const response = demoMode
-      ? await (await import("./demo")).demoFetch(input, init)
-      : await globalThis.fetch(input, init);
+    const response = await globalThis.fetch(input, init);
     if (response.status === 401 && window.location.pathname !== "/login") await endSession();
     return response;
   },

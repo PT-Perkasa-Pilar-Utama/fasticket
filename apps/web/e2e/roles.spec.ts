@@ -1,4 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { stubRoles } from "./fixtures/roles";
+import { stubAuthenticatedSession } from "./fixtures/session";
+
+test.beforeEach(async ({ page }) => {
+  await stubAuthenticatedSession(page);
+  await stubRoles(page);
+});
 
 test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ page }) => {
   await page.goto("/roles");
