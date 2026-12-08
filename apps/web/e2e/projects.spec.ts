@@ -47,6 +47,7 @@ test("project create/edit/delete/cancel/date and ticket guards (AC-04.01-12)", a
   expect((await page.getByRole("dialog").boundingBox())?.width).toBe(720);
   expect((await page.getByRole("dialog").boundingBox())?.height).toBeLessThanOrEqual(210);
   await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(updated.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
   await updated.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(updated).toHaveCount(0);
