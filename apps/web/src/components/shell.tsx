@@ -11,7 +11,7 @@ const menus = [
     title: "Tickets",
     links: [
       ["Dashboard", "/", "dashboard", "ticket.read"],
-      ["New Ticket", "/tickets/new", "ticket", "ticket.create"],
+      ["All Tickets", "/tickets", "ticket", "ticket.read"],
     ],
   },
   {

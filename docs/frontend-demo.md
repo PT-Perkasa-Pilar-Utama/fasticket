@@ -3,7 +3,7 @@
 Run `bun install --frozen-lockfile`, then `bun run --cwd apps/web dev --mode demo --host 127.0.0.1`.
 Open http://localhost:5173. The header identifies the local demo. It uses development-only HTTP fixtures, not the API or database. Production builds cannot enable this adapter. Do not enter real personal data or passwords into the demo.
 
-The combined local branch is `demo/fe-us-01-02-04-08`. Demo state lives in memory and resets on page refresh. Use the sidebar to open Users, Roles, Projects, and New Ticket. The seeded `xyz123` user and Catalog App project demonstrate blocked deletion. No backend or database is required for this demo.
+The combined local branch is `demo/fe-us-01-02-04-08`. Demo state lives in memory and resets on page refresh. Use the sidebar to open Users, Roles, Projects, and All Tickets. Open All Tickets, then click New Ticket to open the creation modal. The seeded `xyz123` user and Catalog App project demonstrate blocked deletion. No backend or database is required for this demo.
 
 Normal `bun run dev:web` uses the API, session cookie, and session guard. The current dev baseline exports health routes only. Feature clients use the documented spec contract until the matching BE cards expose their typed routes. Backend integration, server permission enforcement, transactional code generation, and notifications require those BE cards and are not proven by the demo.
 
@@ -11,7 +11,7 @@ Foundation: FE-S1-00. Feature branches each add one feature directory and depend
 
 BA behavior and validation copy take precedence over conflicting Figma labels. Visual reference: supplied PNG/SVG exports, Source Sans 3, JetBrains Mono for record identifiers, header #1D4ED8 at 72px, sidebar 240px, content padding 24px, control radius 6px, sidebar and card radius 8px. SVG text uses 14px; form inputs use 16px per repository accessibility requirements. No binary BA or design archive is committed.
 
-The BA requires Add User / Create Role / Add Project, Yes / No confirmation buttons, a role number, and no password in Edit User. These take precedence over conflicting Figma examples. New Ticket is a route with the reference form fields; the supplied Figma shows the form in a modal over the ticket list. The ticket list belongs to FE-S1-09 and is not implemented here. This is a visual limitation, not a claim of pixel-perfect parity.
+The BA requires Add User / Create Role / Add Project, Yes / No confirmation buttons, a role number, and no password in Edit User. These take precedence over conflicting Figma examples. All Tickets is the entry route; New Ticket opens the reference creation modal above a basic paginated list. Advanced list filters and ticket-detail actions remain in their own FE cards.
 
 ## Verification
 
