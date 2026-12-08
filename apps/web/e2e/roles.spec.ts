@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ page }) => {
   await page.goto("/roles");
   await expect(page.getByRole("heading", { name: "All Roles" })).toBeVisible();
+  await expect(page.locator("article").getByText(/^No\.\s*\d+/)).toHaveCount(0);
   await page.getByRole("button", { name: "Create Role", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Add Role", exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Role", exact: true })).toBeVisible();
@@ -46,6 +47,8 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   await page.getByLabel("assign_member", { exact: true }).check();
   await page.getByRole("button", { name: "Update", exact: true }).last().click();
   await expect(page.getByRole("status")).toHaveText("Role was Updated");
+  await page.getByRole("button", { name: "Close notification", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveCount(0);
   await card.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(card.getByRole("button", { name: "Delete", exact: true })).toBeFocused();

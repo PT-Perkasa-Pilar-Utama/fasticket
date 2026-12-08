@@ -51,7 +51,7 @@ function Roles() {
           setForm({});
         }}
       />
-      <Toast text={notice()} />
+      <Toast text={notice()} onDismiss={() => setNotice("")} />
       <form
         class="filters"
         onSubmit={(e) => {
@@ -86,9 +86,8 @@ function Roles() {
         >
           <div class="role-grid">
             <For each={rows().slice((page() - 1) * 6, page() * 6)}>
-              {(role, index) => (
+              {(role) => (
                 <article class="role-card">
-                  <small>No. {(page() - 1) * 6 + index() + 1}</small>
                   <h2>{role.name}</h2>
                   <p>{role.description}</p>
                   <small>
