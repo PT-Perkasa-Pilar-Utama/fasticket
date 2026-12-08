@@ -33,6 +33,7 @@ test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ pa
     "Are you sure want to delete this user (abc123)?",
   );
   await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(row.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
