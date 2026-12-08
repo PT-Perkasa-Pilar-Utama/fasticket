@@ -2,6 +2,8 @@ import type { TicketStatus } from "@fasticket/shared";
 import { type Static, Type } from "@sinclair/typebox";
 import { contractClient, type Endpoint, unwrap } from "../../lib/client";
 import type { Collection } from "../../lib/resources";
+import { getSession } from "../../lib/session";
+import { canCreateTicket } from "./access";
 export const TicketInput = Type.Object({
   title: Type.String({ minLength: 3, maxLength: 200 }),
   description: Type.String({ minLength: 1, maxLength: 10000 }),
@@ -57,6 +59,8 @@ export async function listTickets(
   return result;
 }
 export async function createTicket(input: Input, attachments: File[]): Promise<CreatedTicket> {
+  if (!canCreateTicket(await getSession()))
+    throw new Error("Anda tidak memiliki akses untuk menambahkan tiket.");
   const body = new FormData();
   for (const [key, value] of Object.entries(input))
     if (value !== undefined) body.append(key, value);

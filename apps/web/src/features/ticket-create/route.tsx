@@ -4,6 +4,7 @@ import { createSignal, Show } from "solid-js";
 import { Notice, PageHeading, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
+import { canCreateTicket } from "./access";
 import { type CreatedTicket, listTickets, type TicketFilters, type TicketRow } from "./api";
 import { Filters } from "./filters";
 import { TicketForm } from "./form";
@@ -35,7 +36,7 @@ function AllTickets() {
         title="All Ticket"
         subtitle="Oversee ticket activity to support timely and consistent service delivery."
         action="New Ticket"
-        canCreate={actor.data?.permissions.includes("ticket.create")}
+        canCreate={canCreateTicket(actor.data)}
         onAction={() => setCreating(true)}
       />
       <Filters
@@ -68,7 +69,7 @@ function AllTickets() {
       <Show when={preview()}>
         {(ticket) => <TicketPreview ticket={ticket()} onClose={() => setPreview(undefined)} />}
       </Show>
-      <Show when={creating()}>
+      <Show when={creating() && canCreateTicket(actor.data)}>
         <TicketForm onClose={() => setCreating(false)} onCreated={saved} />
       </Show>
       <Show when={created()}>

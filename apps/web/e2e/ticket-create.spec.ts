@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("fasticket-demo-persona", "User"));
+});
+
 test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-08.06-07)", async ({
   page,
   context,

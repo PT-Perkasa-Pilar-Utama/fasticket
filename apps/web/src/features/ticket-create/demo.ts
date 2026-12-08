@@ -1,5 +1,7 @@
 import { TICKET_CODE_PREFIX, TICKET_STATUSES } from "@fasticket/shared";
 import { type DemoHandler, failure, json } from "../../lib/demo";
+import { getDemoActor } from "../../lib/demo-personas";
+import { canCreateTicket } from "./access";
 import type { TicketRow } from "./api";
 import { initialTickets } from "./demo-data";
 
@@ -46,6 +48,13 @@ const handler: DemoHandler = async (url, init) => {
   if (!url.pathname.endsWith("/tickets")) return;
   if (!init.method || init.method === "GET") return list(url);
   if (init.method !== "POST") return;
+  if (!canCreateTicket(getDemoActor()))
+    return Response.json(
+      {
+        error: { code: "FORBIDDEN", message: "Anda tidak memiliki akses untuk menambahkan tiket." },
+      },
+      { status: 403 },
+    );
   const body = init.body;
   if (!(body instanceof FormData)) return failure("Format tiket tidak valid.");
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" })

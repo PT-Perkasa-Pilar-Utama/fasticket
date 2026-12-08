@@ -2,6 +2,7 @@ export const ROLES = ["Admin", "User", "Agent", "Head of Division"] as const;
 export type RoleName = (typeof ROLES)[number];
 
 export const DEFAULT_ROLE: RoleName = "User";
+export const TICKET_CREATOR_ROLES: readonly RoleName[] = ["User", "Agent", "Head of Division"];
 
 export const TICKET_STATUSES = [
   "Open",
