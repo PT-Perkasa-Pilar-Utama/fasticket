@@ -1,7 +1,12 @@
 import { Elysia } from "elysia";
+import { categoriesRoutes } from "./categories-routes";
+import { divisionsRoutes } from "./divisions-routes";
+import { projectsRoutes } from "./projects-routes";
 
 /**
  * Divisions, projects, and ticket categories.
- * Feature cards add routes and services here; this module stays empty until then.
  */
-export const organizationModule = new Elysia({ name: "organization" });
+export const organizationModule = new Elysia({ name: "organization" })
+  .use(divisionsRoutes)
+  .use(projectsRoutes)
+  .use(categoriesRoutes);

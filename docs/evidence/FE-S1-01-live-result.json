@@ -1,0 +1,42 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live",
+  "backendBaseline": "1442e9e",
+  "database": "PostgreSQL 17 in an isolated disposable container",
+  "authBoundary": "Seeded real hashed sessions; test-only auth/me transport. Users, roles and divisions delegate to the production app.",
+  "stats": {
+    "startTime": "2026-12-08T08:51:09.658Z",
+    "duration": 6531.613,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real API paginates 105 persisted users and reaches account 104 (AC-01.01)",
+      "status": "passed",
+      "durationMs": 679
+    },
+    {
+      "title": "create, reload, edit and delete persist through real Users routes with audit and revocation (AC-01.02-03, AC-01.05-06, AC-01.08-09, AC-01.13)",
+      "status": "passed",
+      "durationMs": 2596
+    },
+    {
+      "title": "required fields and cancel paths avoid writes; real duplicate errors clear only their field (AC-01.04, AC-01.07, AC-01.10-11, AC-01.15-16)",
+      "status": "passed",
+      "durationMs": 861
+    },
+    {
+      "title": "real backend rejects self deletion and both ticket creator/assignee deletion links (AC-01.12, AC-01.14)",
+      "status": "passed",
+      "durationMs": 712
+    },
+    {
+      "title": "persisted User session is denied by both UI and real Users permission middleware (AC-01.01)",
+      "status": "passed",
+      "durationMs": 302
+    }
+  ]
+}
