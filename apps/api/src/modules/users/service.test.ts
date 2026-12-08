@@ -291,7 +291,7 @@ describe("US-01 User Management API", () => {
     expect(dup.status).toBe(409);
     const body = (await dup.json()) as { error: { code: string; message: string } };
     expect(body.error.code).toBe(ERROR_CODES.DUPLICATE_USERNAME);
-    expect(body.error.message).toBe("Username was already existed");
+    expect(body.error.message).toBe("Username sudah terdaftar.");
   });
 
   it("rejects duplicate email with DUPLICATE_EMAIL (AC-01.16)", async () => {
@@ -326,7 +326,7 @@ describe("US-01 User Management API", () => {
     expect(dup.status).toBe(409);
     const body = (await dup.json()) as { error: { code: string; message: string } };
     expect(body.error.code).toBe(ERROR_CODES.DUPLICATE_EMAIL);
-    expect(body.error.message).toBe("Email was already existed");
+    expect(body.error.message).toBe("Email sudah terdaftar.");
   });
 
   it("returns VALIDATION_ERROR with field message when username is missing (AC-01.15)", async () => {
@@ -465,7 +465,9 @@ describe("US-01 User Management API", () => {
     expect(response.status).toBe(409);
     const body = (await response.json()) as { error: { code: string; message: string } };
     expect(body.error.code).toBe(ERROR_CODES.USER_HAS_TICKETS);
-    expect(body.error.message).toBe("Failed to Delete User");
+    expect(body.error.message).toBe(
+      "Pengguna tidak dapat dihapus karena masih terkait dengan tiket.",
+    );
   });
 
   it("enforces authentication, permission guard, and CSRF origin checks (AC-01.01)", async () => {

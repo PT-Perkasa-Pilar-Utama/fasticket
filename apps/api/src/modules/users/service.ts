@@ -43,10 +43,10 @@ function mapUserUniqueViolation(error: unknown): never {
   const pgInfo = getPgErrorInfo(error);
   if (pgInfo?.code === PG_UNIQUE_VIOLATION) {
     if (pgInfo.constraint?.includes("username")) {
-      throw new DomainError(ERROR_CODES.DUPLICATE_USERNAME, 409, "Username was already existed");
+      throw new DomainError(ERROR_CODES.DUPLICATE_USERNAME, 409, "Username sudah terdaftar.");
     }
     if (pgInfo.constraint?.includes("email")) {
-      throw new DomainError(ERROR_CODES.DUPLICATE_EMAIL, 409, "Email was already existed");
+      throw new DomainError(ERROR_CODES.DUPLICATE_EMAIL, 409, "Email sudah terdaftar.");
     }
   }
   throw error;
@@ -62,7 +62,7 @@ async function resolveRoleId(
 
   if (!role) {
     throw validationError("Role tidak ditemukan atau tidak aktif.", [
-      { field: "roleId", message: "Role is invalid" },
+      { field: "roleId", message: "Role tidak valid." },
     ]);
   }
   return role.id;
@@ -75,10 +75,10 @@ async function assertUniqueUsernameAndEmail(
   excludeUserId?: string,
 ): Promise<void> {
   if (username && (await repository.existsActiveUsername(username, excludeUserId))) {
-    throw new DomainError(ERROR_CODES.DUPLICATE_USERNAME, 409, "Username was already existed");
+    throw new DomainError(ERROR_CODES.DUPLICATE_USERNAME, 409, "Username sudah terdaftar.");
   }
   if (email && (await repository.existsActiveEmail(email, excludeUserId))) {
-    throw new DomainError(ERROR_CODES.DUPLICATE_EMAIL, 409, "Email was already existed");
+    throw new DomainError(ERROR_CODES.DUPLICATE_EMAIL, 409, "Email sudah terdaftar.");
   }
 }
 
@@ -90,7 +90,7 @@ async function validateUpdateReferences(
     const division = await deps.findActiveDivisionById(input.divisionId);
     if (!division) {
       throw validationError("Divisi tidak ditemukan.", [
-        { field: "divisionId", message: "Division is invalid" },
+        { field: "divisionId", message: "Divisi tidak valid." },
       ]);
     }
   }
@@ -140,7 +140,7 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
       const division = await deps.findActiveDivisionById(input.divisionId);
       if (!division) {
         throw validationError("Divisi tidak ditemukan.", [
-          { field: "divisionId", message: "Division is invalid" },
+          { field: "divisionId", message: "Divisi tidak valid." },
         ]);
       }
 
@@ -238,7 +238,11 @@ export function createUsersService(deps: UsersServiceDeps): UsersService {
       if (!existing) throw notFoundError("Pengguna tidak ditemukan.");
 
       if (await deps.hasTicketsForUser(id)) {
-        throw new DomainError(ERROR_CODES.USER_HAS_TICKETS, 409, "Failed to Delete User");
+        throw new DomainError(
+          ERROR_CODES.USER_HAS_TICKETS,
+          409,
+          "Pengguna tidak dapat dihapus karena masih terkait dengan tiket.",
+        );
       }
 
       await deps.repository.runInTransaction(async (tx) => {
