@@ -1,5 +1,6 @@
 import * as Dialog from "@kobalte/core/dialog";
-import { Show } from "solid-js";
+import { createEffect, onCleanup, Show } from "solid-js";
+import { Icon } from "./icon";
 import "../styles/feedback.css";
 
 function FeedbackIcon(props: { warning?: boolean }) {
@@ -26,12 +27,25 @@ function FeedbackIcon(props: { warning?: boolean }) {
   );
 }
 
-export function Toast(props: { text: string }) {
+export function Toast(props: { text: string; onDismiss: () => void }) {
+  createEffect(() => {
+    if (!props.text) return;
+    const timer = window.setTimeout(props.onDismiss, 3000);
+    onCleanup(() => window.clearTimeout(timer));
+  });
   return (
     <Show when={props.text}>
       <div class="success-toast" role="status">
         <FeedbackIcon />
         <span>{props.text}</span>
+        <button
+          type="button"
+          class="icon-button toast-close"
+          aria-label="Close notification"
+          onClick={props.onDismiss}
+        >
+          <Icon name="close" size={16} />
+        </button>
       </div>
     </Show>
   );

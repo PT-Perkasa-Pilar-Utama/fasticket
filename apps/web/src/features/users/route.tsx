@@ -70,7 +70,7 @@ function Users() {
           setForm({});
         }}
       />
-      <Toast text={notice()} />
+      <Toast text={notice()} onDismiss={() => setNotice("")} />
       <form
         class="filters"
         onSubmit={(e) => {
@@ -191,7 +191,7 @@ function Users() {
       <Show when={deleting()}>
         <Confirm
           kind="user"
-          name={deleting()?.username}
+          name={deleting()?.name}
           busy={busy()}
           error={error()}
           onClose={() => setDeleting(undefined)}

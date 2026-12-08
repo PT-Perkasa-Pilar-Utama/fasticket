@@ -1,27 +1,10 @@
 import { Value } from "@sinclair/typebox/value";
 import { type DemoHandler, failure, json } from "../../lib/demo";
+import { demoAccounts } from "../../lib/demo-personas";
 import { InputSchema, type User } from "./api";
 
-let users: User[] = [
-  {
-    id: "USR-001",
-    username: "admin",
-    name: "Admin PPU",
-    email: "admin@ppu.test",
-    division: { id: "HR", name: "HR" },
-    role: { id: "admin", name: "Admin" },
-    isActive: true,
-  },
-  {
-    id: "USR-002",
-    username: "xyz123",
-    name: "User with Ticket",
-    email: "xyz123@example.com",
-    division: { id: "Infrastructure", name: "Infrastructure" },
-    role: { id: "user", name: "User" },
-    isActive: true,
-  },
-];
+let users: User[] = demoAccounts.map((account) => ({ ...account, isActive: true }));
+let nextUserId = users.length + 1;
 const roles = [
   { id: "admin", name: "Admin" },
   { id: "user", name: "User" },
@@ -42,7 +25,7 @@ function save(raw: unknown, id: string | undefined, create: boolean): Response {
   if (users.some((u) => u.email === raw.email && u.id !== id))
     return failure("Email was already existed");
   const user: User = {
-    id: create ? crypto.randomUUID() : (id ?? ""),
+    id: create ? `USR-${String(nextUserId++).padStart(3, "0")}` : (id ?? ""),
     username: raw.username,
     name: raw.name,
     email: raw.email,

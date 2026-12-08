@@ -19,9 +19,11 @@ test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ pa
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("New User Added");
   const row = page.getByRole("row").filter({ hasText: "abc123" });
+  await expect(row.getByRole("cell").first()).toHaveText("USR-005");
   await expect(row).toContainText("User Test");
   await expect(row).toContainText("User");
   await row.getByRole("button", { name: "Update", exact: true }).click();
+  await expect(page.getByLabel("Division", { exact: true }).last()).toHaveValue("Business Analyst");
   await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await row.getByRole("button", { name: "Update", exact: true }).click();
@@ -30,7 +32,7 @@ test("user create, edit, cancel and delete (AC-01.01-10, AC-01.13)", async ({ pa
   await expect(row).toContainText("Test User");
   await row.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("heading")).toHaveText(
-    "Are you sure want to delete this user (abc123)?",
+    "Are you sure want to delete this user (Test User)?",
   );
   await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(row.getByRole("button", { name: "Delete", exact: true })).toBeFocused();

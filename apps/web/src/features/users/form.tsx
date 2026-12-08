@@ -143,7 +143,12 @@ export function UserForm(props: {
                     value={field().state.value}
                     onChange={(e) => field().handleChange(e.currentTarget.value)}
                   >
-                    <Options items={divisions.data} placeholder="Select Division" />
+                    <Options
+                      items={divisions.data}
+                      current={props.user?.division}
+                      value={field().state.value}
+                      placeholder="Select Division"
+                    />
                   </select>
                 </Field>
               )}
@@ -155,7 +160,12 @@ export function UserForm(props: {
                     value={field().state.value}
                     onChange={(e) => field().handleChange(e.currentTarget.value)}
                   >
-                    <Options items={roles.data} placeholder="User" />
+                    <Options
+                      items={roles.data}
+                      current={props.user?.role}
+                      value={field().state.value}
+                      placeholder="User"
+                    />
                   </select>
                 </Field>
               )}
