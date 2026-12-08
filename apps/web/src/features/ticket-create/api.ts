@@ -1,5 +1,7 @@
+import type { TicketStatus } from "@fasticket/shared";
 import { type Static, Type } from "@sinclair/typebox";
 import { contractClient, type Endpoint, unwrap } from "../../lib/client";
+import type { Collection } from "../../lib/resources";
 export const TicketInput = Type.Object({
   title: Type.String({ minLength: 3, maxLength: 200 }),
   description: Type.String({ minLength: 1, maxLength: 10000 }),
@@ -13,11 +15,28 @@ export interface CreatedTicket {
   code: string;
   title: string;
 }
+export interface TicketRow extends CreatedTicket {
+  category: { id: string; name: string };
+  status: TicketStatus;
+  createdAt: string;
+}
 type Routes = {
   api: {
-    v1: { tickets: { post: Endpoint<Input & { attachments: File[] }, { data: CreatedTicket }> } };
+    v1: {
+      tickets: {
+        get: Endpoint<unknown, Collection<TicketRow>>;
+        post: Endpoint<Input & { attachments: File[] }, { data: CreatedTicket }>;
+      };
+    };
   };
 };
+export async function listTickets(page: number): Promise<Collection<TicketRow>> {
+  const result = unwrap(
+    await contractClient<Routes>().api.v1.tickets.get({ query: { page, pageSize: 6 } }),
+  );
+  if (!result) throw new Error("Data tiket tidak tersedia.");
+  return result;
+}
 export async function createTicket(input: Input, attachments: File[]): Promise<CreatedTicket> {
   const body = new FormData();
   for (const [key, value] of Object.entries(input))

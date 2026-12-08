@@ -5,7 +5,11 @@ test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-0
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/tickets/new");
+  await page.goto("/tickets");
+  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "New Ticket", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel("Title", { exact: true }).fill("Pembuatan Email PPU untuk Karyawan Baru");
   await page
     .getByLabel("Description", { exact: true })
@@ -23,11 +27,19 @@ test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-0
   await page.getByRole("button", { name: "Copy", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Ticket Code Copied to Clipboard");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+  await page.getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(
+    page.getByRole("row").filter({ hasText: "Pembuatan Email PPU untuk Karyawan Baru" }),
+  ).toBeVisible();
 });
 test("incremental attachments, invalid type, aggregate size (AC-08.04-05, AC-08.08-09)", async ({
   page,
 }) => {
-  await page.goto("/tickets/new");
+  await page.goto("/tickets");
+  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "New Ticket", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel("Title", { exact: true }).fill("Issue Deployment Sistem X");
   await page
     .getByLabel("Description", { exact: true })
@@ -51,7 +63,8 @@ test("incremental attachments, invalid type, aggregate size (AC-08.04-05, AC-08.
   const big = Buffer.alloc(11 * 1024 * 1024);
   await input.setInputFiles({ name: "large.png", mimeType: "image/png", buffer: big });
   await page.getByRole("button", { name: "Submit Ticket" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ticket Created" })).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(1);
   await page.getByRole("button", { name: "Remove large.png" }).click();
   await input.setInputFiles({
     name: "one.jpg",
@@ -66,4 +79,23 @@ test("incremental attachments, invalid type, aggregate size (AC-08.04-05, AC-08.
   await expect(page.locator(".file-row")).toHaveCount(2);
   await page.getByRole("button", { name: "Submit Ticket" }).click();
   await expect(page.getByRole("heading", { name: "Ticket Created" })).toBeVisible();
+});
+
+test("All Tickets navigation opens list and cancel closes form", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "All Tickets", exact: true }).click();
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "New Ticket", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
+});
+
+test("legacy New Ticket URL redirects to list without opening form", async ({ page }) => {
+  await page.goto("/tickets/new");
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expect(page.getByRole("heading", { name: "All Ticket", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
