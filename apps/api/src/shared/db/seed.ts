@@ -1,5 +1,5 @@
 import { ALL_PERMISSIONS, type PermissionKey, ROLES, type RoleName } from "@fasticket/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db, queryClient } from "./client";
 import {
   categories,
@@ -78,7 +78,11 @@ async function seedPermissions(): Promise<Map<string, string>> {
 }
 
 async function ensureRole(name: string): Promise<string> {
-  const existing = await db.select().from(roles).where(eq(roles.name, name)).limit(1);
+  const existing = await db
+    .select()
+    .from(roles)
+    .where(and(eq(roles.name, name), isNull(roles.deletedAt)))
+    .limit(1);
   if (existing[0]) return existing[0].id;
 
   const inserted = await db
@@ -116,7 +120,11 @@ async function seedRoles(permissionIdByKey: Map<string, string>): Promise<Map<st
 async function seedDivisions(): Promise<Map<string, string>> {
   const divisionIdByName = new Map<string, string>();
   for (const name of DIVISIONS) {
-    const existing = await db.select().from(divisions).where(eq(divisions.name, name)).limit(1);
+    const existing = await db
+      .select()
+      .from(divisions)
+      .where(and(eq(divisions.name, name), isNull(divisions.deletedAt)))
+      .limit(1);
     const division = existing[0] ?? (await db.insert(divisions).values({ name }).returning())[0];
     if (!division) throw new Error(`Failed to seed division ${name}`);
     divisionIdByName.set(name, division.id);
@@ -129,7 +137,7 @@ async function seedProjects(): Promise<void> {
     const existing = await db
       .select()
       .from(projects)
-      .where(eq(projects.name, project.name))
+      .where(and(eq(projects.name, project.name), isNull(projects.deletedAt)))
       .limit(1);
     if (!existing[0]) {
       await db.insert(projects).values(project);
@@ -139,7 +147,11 @@ async function seedProjects(): Promise<void> {
 
 async function seedCategories(): Promise<void> {
   for (const name of CATEGORIES) {
-    const existing = await db.select().from(categories).where(eq(categories.name, name)).limit(1);
+    const existing = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.name, name), isNull(categories.deletedAt)))
+      .limit(1);
     if (!existing[0]) {
       await db.insert(categories).values({ name });
     }
@@ -157,7 +169,11 @@ async function seedAdmin(
   }
 
   const adminUsername = Bun.env.SEED_ADMIN_USERNAME ?? "admin";
-  const existing = await db.select().from(users).where(eq(users.username, adminUsername)).limit(1);
+  const existing = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.username, adminUsername), isNull(users.deletedAt)))
+    .limit(1);
   if (existing[0]) return;
 
   const seedPassword = Bun.env.SEED_ADMIN_PASSWORD;
