@@ -18,22 +18,22 @@ function collect(suite: Suite): { title: string; status?: string; durationMs?: n
   );
   return [...specs, ...(suite.suites ?? []).flatMap(collect)];
 }
-export async function writeResult() {
+export async function writeResult(card = "FE-S1-01") {
   const report: Report = await Bun.file(
     new URL("../../test-results/live-results.json", import.meta.url),
   ).json();
   const summary = {
     command: "bun run --cwd apps/web test:e2e:live",
-    backendBaseline: "1442e9e",
+    backendBaseline: "70a8748",
     database: "PostgreSQL 17 in an isolated disposable container",
     authBoundary:
-      "Seeded real hashed sessions; test-only auth/me transport. Users, roles and divisions delegate to the production app.",
+      "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
     stats: report.stats,
     errors: report.errors.map((error) => error.message),
     tests: report.suites.flatMap(collect),
   };
   await Bun.write(
-    new URL("../../../../docs/evidence/FE-S1-01-live-result.json", import.meta.url),
+    new URL(`../../../../docs/evidence/${card}-live-result.json`, import.meta.url),
     JSON.stringify(summary, null, 2) + "\n",
   );
 }
