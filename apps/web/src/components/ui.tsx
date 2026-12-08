@@ -1,12 +1,15 @@
 import * as Dialog from "@kobalte/core/dialog";
 import { createEffect, createSignal, createUniqueId, For, type JSX, onMount, Show } from "solid-js";
 import { Icon } from "./icon";
+
+export { Confirm, Toast } from "./feedback";
 export function Modal(props: {
   title: string;
   subtitle?: string;
   onClose: () => void;
   children: JSX.Element;
   wide?: boolean;
+  class?: string;
 }) {
   return (
     <Dialog.Root
@@ -18,7 +21,7 @@ export function Modal(props: {
       <Dialog.Portal>
         <Dialog.Overlay class="modal-overlay" />
         <div class="modal-position">
-          <Dialog.Content classList={{ modal: true, wide: props.wide }}>
+          <Dialog.Content class={props.class} classList={{ modal: true, wide: props.wide }}>
             <header>
               <Dialog.Title>{props.title}</Dialog.Title>
               <Dialog.CloseButton class="icon-button" aria-label="Close">
@@ -136,30 +139,6 @@ export function FormFooter(props: { busy?: boolean; onCancel: () => void; submit
         {props.busy ? "Menyimpan..." : props.submit}
       </button>
     </footer>
-  );
-}
-export function Confirm(props: {
-  kind: string;
-  busy: boolean;
-  error: string;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
-  return (
-    <Modal title={`Are you sure want to delete this ${props.kind}?`} onClose={props.onClose}>
-      <div class="modal-body">
-        <p>This action cannot be undone and irreversible</p>
-        <Notice text={props.error} error />
-      </div>
-      <footer class="form-footer">
-        <button type="button" class="secondary" disabled={props.busy} onClick={props.onClose}>
-          No
-        </button>
-        <button type="button" class="destructive" disabled={props.busy} onClick={props.onConfirm}>
-          Yes
-        </button>
-      </footer>
-    </Modal>
   );
 }
 export function Pagination(props: {
