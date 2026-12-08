@@ -1,6 +1,6 @@
+import type { ApiCollection, ListUsersQuery } from "@fasticket/shared";
 import { type Static, Type } from "@sinclair/typebox";
 import { contractClient, unwrap } from "../../lib/client";
-import { collectPages, type Resource } from "../../lib/resources";
 export const InputSchema = Type.Object({
   username: Type.String({ minLength: 1 }),
   name: Type.String({ minLength: 1 }),
@@ -19,9 +19,11 @@ export interface User {
   role: { id: string; name: string };
   isActive: boolean;
 }
-const users = contractClient<{ api: { v1: { users: Resource<User, Input> } } }>().api.v1.users;
-export async function listUsers(): Promise<User[]> {
-  return collectPages(async (page) => unwrap(await users.get({ query: { page, pageSize: 100 } })));
+const users = contractClient<unknown>().api.v1.users;
+export async function listUsers(query: ListUsersQuery): Promise<ApiCollection<User>> {
+  const result = unwrap(await users.get({ query }));
+  if (!result?.meta) throw new Error("Metadata daftar pengguna tidak tersedia.");
+  return { data: result.data, meta: result.meta };
 }
 export async function saveUser(input: Input, id?: string): Promise<void> {
   if (id) {

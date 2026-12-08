@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { stubAuthenticatedSession } from "./fixtures/session";
+import { userCollection } from "./fixtures/user-collection";
 import { stubUsers } from "./fixtures/users";
 
 test("Edit User preserves division while options load and submits the existing ID (AC-01.05-07)", async ({
@@ -31,7 +32,7 @@ test("Edit User preserves division while options load and submits the existing I
       },
     }),
   );
-  await page.route("**/api/v1/users?*", (route) => route.fulfill({ json: { data: [user] } }));
+  await page.route("**/api/v1/users?*", (route) => userCollection(route, [user]));
   await page.route("**/api/v1/divisions?*", async (route) => {
     await optionsReady;
     await route.fulfill({ json: { data: [{ id: "division-hr", name: "HR" }, user.division] } });

@@ -1,3 +1,4 @@
+import { ERROR_CODES } from "@fasticket/shared";
 import { Value } from "@sinclair/typebox/value";
 import { createForm } from "@tanstack/solid-form";
 import { createQuery } from "@tanstack/solid-query";
@@ -6,7 +7,7 @@ import { Options } from "../../components/options";
 import { Field, FormFooter, Modal, Notice } from "../../components/ui";
 import { message } from "../../lib/client";
 import { getOptions } from "../../lib/resources";
-import { responseFields } from "../../lib/response-errors";
+import { RequestError, responseFields } from "../../lib/response-errors";
 import { type Input, InputSchema, saveUser, type User } from "./api";
 import { initialUser, userErrors, userInput, type Values } from "./model";
 import { PasswordInput } from "./password-input";
@@ -47,14 +48,15 @@ export function UserForm(props: {
       setErrors(responseFields(e));
       const text = message(e);
       setError(text);
-      clearDuplicate(text);
+      clearDuplicate(e);
     } finally {
       setBusy(false);
     }
   }
-  function clearDuplicate(text: string) {
-    if (text === "Username was already existed") form.setFieldValue("username", "");
-    if (text === "Email was already existed") form.setFieldValue("email", "");
+  function clearDuplicate(error: unknown) {
+    if (!(error instanceof RequestError)) return;
+    if (error.code === ERROR_CODES.DUPLICATE_USERNAME) form.setFieldValue("username", "");
+    if (error.code === ERROR_CODES.DUPLICATE_EMAIL) form.setFieldValue("email", "");
   }
   const form = createForm(() => ({
     defaultValues: initialUser(props.user),

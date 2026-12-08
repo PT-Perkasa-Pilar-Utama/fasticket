@@ -1,22 +1,17 @@
+import type { ListUsersQuery } from "@fasticket/shared";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { batch, createEffect, createSignal, For, Show } from "solid-js";
 import { Confirm, Toast } from "../../components/feedback";
 import { Icon } from "../../components/icon";
 import { Actions, Field, Notice, PageHeading, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
+import { getOptions } from "../../lib/resources";
 import { getSession } from "../../lib/session";
 import { deleteUser, listUsers, type User } from "./api";
 import { UserForm } from "./form";
 
-function compareUsers(a: User, b: User, key: string, order: string): number {
-  if (!key) return 0;
-  const left = key === "name" ? a.name : a.username;
-  const right = key === "name" ? b.name : b.username;
-  return left.localeCompare(right) * (order === "asc" ? 1 : -1);
-}
 function Users() {
   const cache = useQueryClient();
-  const data = createQuery(() => ({ queryKey: ["users"], queryFn: listUsers }));
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
   const [form, setForm] = createSignal<{ user?: User }>();
   const [deleting, setDeleting] = createSignal<User>();
@@ -24,23 +19,24 @@ function Users() {
   const [error, setError] = createSignal("");
   const [notice, setNotice] = createSignal("");
   const [q, setQ] = createSignal("");
-  const [filter, setFilter] = createSignal("");
   const [division, setDivision] = createSignal("");
-  const [selectedDivision, setSelectedDivision] = createSignal("");
-  const [sort, setSort] = createSignal("");
-  const [order, setOrder] = createSignal("desc");
+  const [sort, setSort] = createSignal<"" | "username" | "name">("");
+  const [order, setOrder] = createSignal<"asc" | "desc">("desc");
+  const [filters, setFilters] = createSignal<ListUsersQuery>({ sort: "createdAt", order: "desc" });
   const [page, setPage] = createSignal(1);
-  const rows = createMemo(() =>
-    (data.data ?? [])
-      .filter(
-        (user) =>
-          `${user.username} ${user.name} ${user.email}`
-            .toLowerCase()
-            .includes(filter().toLowerCase()) &&
-          (!selectedDivision() || user.division.id === selectedDivision()),
-      )
-      .sort((a, b) => compareUsers(a, b, sort(), order())),
-  );
+  const data = createQuery(() => {
+    const query = { ...filters(), page: page(), pageSize: 7 };
+    return { queryKey: ["users", query], queryFn: () => listUsers(query) };
+  });
+  const divisions = createQuery(() => ({
+    queryKey: ["divisions"],
+    queryFn: () => getOptions("divisions"),
+  }));
+  createEffect(() => {
+    if (!data.isSuccess) return;
+    const lastPage = Math.max(1, data.data.meta.totalPages);
+    if (page() > lastPage) setPage(lastPage);
+  });
   const can = (action: string) => actor.data?.permissions.includes(`user.${action}`);
   async function removed() {
     const user = deleting();
@@ -75,14 +71,21 @@ function Users() {
         class="filters"
         onSubmit={(e) => {
           e.preventDefault();
-          setFilter(q());
-          setSelectedDivision(division());
-          setPage(1);
+          batch(() => {
+            setFilters({
+              q: q().trim() || undefined,
+              divisionId: division() || undefined,
+              sort: sort() || "createdAt",
+              order: order(),
+            });
+            setPage(1);
+          });
         }}
       >
         <Field label="Search">
           <input
             placeholder="Search keywords"
+            maxLength={120}
             value={q()}
             onInput={(e) => setQ(e.currentTarget.value)}
           />
@@ -90,24 +93,24 @@ function Users() {
         <Field label="Division">
           <select value={division()} onChange={(e) => setDivision(e.currentTarget.value)}>
             <option value="">All Division</option>
-            <For
-              each={[
-                ...new Map((data.data ?? []).map((u) => [u.division.id, u.division])).values(),
-              ]}
-            >
-              {(d) => <option value={d.id}>{d.name}</option>}
-            </For>
+            <For each={divisions.data}>{(d) => <option value={d.id}>{d.name}</option>}</For>
           </select>
         </Field>
         <Field label="Sort by">
-          <select value={sort()} onChange={(e) => setSort(e.currentTarget.value)}>
+          <select
+            value={sort()}
+            onChange={(e) => setSort(e.currentTarget.value as "" | "username" | "name")}
+          >
             <option value="">No sort</option>
             <option value="username">Username</option>
             <option value="name">Name</option>
           </select>
         </Field>
         <Field label="Order">
-          <select value={order()} onChange={(e) => setOrder(e.currentTarget.value)}>
+          <select
+            value={order()}
+            onChange={(e) => setOrder(e.currentTarget.value as "asc" | "desc")}
+          >
             <option value="desc">Newest First</option>
             <option value="asc">Ascending</option>
           </select>
@@ -139,7 +142,7 @@ function Users() {
                 </tr>
               </thead>
               <tbody>
-                <For each={rows().slice((page() - 1) * 7, page() * 7)}>
+                <For each={data.data?.data}>
                   {(user) => (
                     <tr>
                       <td class="record-id">{user.id}</td>
@@ -168,11 +171,16 @@ function Users() {
                 </For>
               </tbody>
             </table>
-            <Show when={!rows().length}>
+            <Show when={!data.data?.data.length}>
               <p class="empty">Tidak ada data untuk ditampilkan.</p>
             </Show>
           </div>
-          <Pagination page={page()} total={rows().length} size={7} onPage={setPage} />
+          <Pagination
+            page={data.data?.meta.page ?? page()}
+            total={data.data?.meta.total ?? 0}
+            size={data.data?.meta.pageSize ?? 7}
+            onPage={setPage}
+          />
         </Show>
       </Show>
       <Show when={form()}>

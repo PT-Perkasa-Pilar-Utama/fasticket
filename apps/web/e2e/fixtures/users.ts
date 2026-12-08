@@ -1,20 +1,22 @@
+import { ERROR_CODES } from "@fasticket/shared";
 import type { Page, Route } from "@playwright/test";
 import type { Input, User } from "../../src/features/users/api";
+import { userCollection } from "./user-collection";
 
 const roles = [
   { id: "admin", name: "Admin" },
   { id: "user", name: "User" },
 ];
 type State = { users: User[] };
-const reject = (route: Route, message: string) =>
-  route.fulfill({ status: 422, json: { error: { code: "VALIDATION_ERROR", message } } });
+const reject = (route: Route, message: string, code: string = ERROR_CODES.VALIDATION_ERROR) =>
+  route.fulfill({ status: 409, json: { error: { code, message } } });
 function save(route: Route, state: State, id: string) {
   const body: Input = route.request().postDataJSON();
   const others = state.users.filter((user) => user.id !== id);
   if (others.some((user) => user.username === body.username))
-    return reject(route, "Username was already existed");
+    return reject(route, "Username sudah terdaftar.", ERROR_CODES.DUPLICATE_USERNAME);
   if (others.some((user) => user.email === body.email))
-    return reject(route, "Email was already existed");
+    return reject(route, "Email sudah terdaftar.", ERROR_CODES.DUPLICATE_EMAIL);
   const user: User = {
     id,
     username: body.username,
@@ -33,7 +35,7 @@ function save(route: Route, state: State, id: string) {
 function handle(route: Route, state: State) {
   const method = route.request().method();
   const id = new URL(route.request().url()).pathname.split("/").pop() ?? "";
-  if (method === "GET") return route.fulfill({ json: { data: state.users } });
+  if (method === "GET") return userCollection(route, state.users);
   if (method === "DELETE") {
     if (id === "USR-002") return reject(route, "Failed to Delete User");
     state.users = state.users.filter((user) => user.id !== id);
