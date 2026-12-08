@@ -1,4 +1,5 @@
 import { Elysia } from "elysia";
+import { categoriesRoutes } from "./categories-routes";
 import { divisionsRoutes } from "./divisions-routes";
 import { projectsRoutes } from "./projects-routes";
 
@@ -7,4 +8,5 @@ import { projectsRoutes } from "./projects-routes";
  */
 export const organizationModule = new Elysia({ name: "organization" })
   .use(divisionsRoutes)
-  .use(projectsRoutes);
+  .use(projectsRoutes)
+  .use(categoriesRoutes);

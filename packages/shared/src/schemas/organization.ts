@@ -95,3 +95,47 @@ export const UpdateProjectInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type UpdateProjectInput = Static<typeof UpdateProjectInputSchema>;
+
+export const CATEGORY_SORT_FIELDS = ["name", "createdAt"] as const;
+export type CategorySortField = (typeof CATEGORY_SORT_FIELDS)[number];
+
+export const CategorySortFieldSchema = Type.Union([
+  Type.Literal("name"),
+  Type.Literal("createdAt"),
+]);
+
+export const CategoryDtoSchema = Type.Object({
+  id: UuidStringSchema,
+  name: Type.String(),
+  createdAt: Type.String(),
+  updatedAt: Type.String(),
+});
+export type CategoryDto = Static<typeof CategoryDtoSchema>;
+
+export const ListCategoriesQuerySchema = Type.Object(
+  {
+    q: Type.Optional(Type.String({ minLength: 1, maxLength: 160 })),
+    page: Type.Optional(Type.Integer({ minimum: 1 })),
+    pageSize: Type.Optional(Type.Integer({ minimum: 1, maximum: MAX_PAGE_SIZE })),
+    sort: Type.Optional(CategorySortFieldSchema),
+    order: Type.Optional(SortOrderSchema),
+  },
+  { additionalProperties: false },
+);
+export type ListCategoriesQuery = Static<typeof ListCategoriesQuerySchema>;
+
+export const CreateCategoryInputSchema = Type.Object(
+  {
+    name: Type.String({ minLength: 2, maxLength: 160 }),
+  },
+  { additionalProperties: false },
+);
+export type CreateCategoryInput = Static<typeof CreateCategoryInputSchema>;
+
+export const UpdateCategoryInputSchema = Type.Object(
+  {
+    name: Type.String({ minLength: 2, maxLength: 160 }),
+  },
+  { additionalProperties: false },
+);
+export type UpdateCategoryInput = Static<typeof UpdateCategoryInputSchema>;
