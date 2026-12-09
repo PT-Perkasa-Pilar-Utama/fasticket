@@ -57,13 +57,18 @@ test("duplicate username is shown on its field (AC-06.05)", async ({ page }) => 
       status: 409,
       contentType: "application/json",
       body: JSON.stringify({
-        error: { code: "DUPLICATE_USERNAME", message: "Username already existed. Please Input Different Username" },
+        error: {
+          code: "DUPLICATE_USERNAME",
+          message: "Username already existed. Please Input Different Username",
+        },
       }),
     }),
   );
   await fillForm(page, "budi");
   await page.getByRole("button", { name: "Register" }).click();
-  await expect(page.getByText("Username already existed. Please Input Different Username")).toBeVisible();
+  await expect(
+    page.getByText("Username already existed. Please Input Different Username"),
+  ).toBeVisible();
   await expect(page).toHaveURL(`${ORIGIN}/register`);
 });
 
