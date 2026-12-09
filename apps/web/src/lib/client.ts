@@ -31,13 +31,17 @@ const fetcher = Object.assign(
   { preconnect: globalThis.fetch.preconnect },
 );
 // Extend the health-only scaffold with spec contracts until the BE cards export their routes.
-export function contractClient<Routes>(multipart?: FormData) {
+export function contractClient<Routes>(
+  multipart?: FormData,
+  onResponse?: (response: Response) => Promise<unknown>,
+) {
   return treaty<App & { "~Routes": Routes }>(
     import.meta.env.VITE_API_URL ?? window.location.origin,
     {
       fetch: { credentials: "include" },
       fetcher,
       parseDate: false,
+      onResponse,
       onRequest: (_path, request) => {
         if (!multipart) return;
         request.body = multipart;
