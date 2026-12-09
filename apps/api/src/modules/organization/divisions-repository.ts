@@ -75,6 +75,16 @@ export async function selectActiveDivisionById(
   return rows[0] ?? null;
 }
 
+export async function selectActiveDivisionOptions(
+  executor: DbExecutor = db,
+): Promise<ActiveDivisionRef[]> {
+  return executor
+    .select({ id: divisions.id, name: divisions.name })
+    .from(divisions)
+    .where(isNull(divisions.deletedAt))
+    .orderBy(asc(divisions.name));
+}
+
 export const drizzleDivisionsRepository: DivisionsRepository = {
   runInTransaction(fn) {
     return db.transaction((tx) => fn(tx));

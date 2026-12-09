@@ -100,6 +100,7 @@ function createRegisterHarness() {
 
   const service = createRegistrationService({
     registerUser,
+    listActiveDivisionOptions: async () => [...divisionsMap.values()],
     rateLimiter: createMemoryRateLimiter(),
   });
 
