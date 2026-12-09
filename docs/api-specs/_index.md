@@ -96,10 +96,10 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| GET /api/v1/notifications | TODO |
-| GET /api/v1/notifications/unread-count | TODO |
-| POST /api/v1/notifications/read-all | TODO |
-| POST /api/v1/notifications/:id/read | TODO |
+| GET /api/v1/notifications | OK |
+| GET /api/v1/notifications/unread-count | OK |
+| POST /api/v1/notifications/read-all | OK |
+| POST /api/v1/notifications/:id/read | OK |
 
 ### Audit and Reporting
 

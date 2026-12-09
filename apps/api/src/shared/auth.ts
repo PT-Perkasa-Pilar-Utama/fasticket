@@ -12,10 +12,8 @@ export interface Actor {
 
 export type SessionResolver = (rawToken: string) => Promise<Actor | null>;
 
-export async function authorizeRequest(
+export async function authenticateRequest(
   request: Request,
-  module: PermissionModule,
-  action: string,
   resolveSession: SessionResolver,
 ): Promise<Actor> {
   assertCsrfOrigin(request);
@@ -27,6 +25,16 @@ export async function authorizeRequest(
   if (!actor) {
     throw unauthenticatedError();
   }
+  return actor;
+}
+
+export async function authorizeRequest(
+  request: Request,
+  module: PermissionModule,
+  action: string,
+  resolveSession: SessionResolver,
+): Promise<Actor> {
+  const actor = await authenticateRequest(request, resolveSession);
   const requiredKey = `${module}.${action}`;
   if (!actor.permissions.has(requiredKey)) {
     throw forbiddenError();
