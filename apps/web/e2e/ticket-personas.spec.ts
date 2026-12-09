@@ -3,12 +3,12 @@ import { stubAuthenticatedSession } from "./fixtures/session";
 import { stubTickets } from "./fixtures/tickets";
 
 for (const role of ["User", "Agent", "Head of Division"] as const) {
-  test(role + " can create tickets (AC-08.01-04)", async ({ page }) => {
+  test("${role} can create tickets (AC-08.01-04)", async ({ page }) => {
     await stubAuthenticatedSession(page, role);
     await stubTickets(page);
     await page.goto("/tickets");
     await page.getByRole("button", { name: "New Ticket", exact: true }).click();
-    await page.getByLabel("Ticket name", { exact: true }).fill("Ticket " + role);
+    await page.getByLabel("Ticket name", { exact: true }).fill(`Ticket·${role}`);
     await page.getByLabel("Description", { exact: true }).fill("HTTP acceptance review");
     await page
       .getByRole("dialog")
