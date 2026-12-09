@@ -15,6 +15,11 @@ export function createIdentityRoutes(
   authLoginService: LoginService = loginService,
 ) {
   return new Elysia({ name: "identity-routes", prefix: "/api/v1/auth" })
+    .get("/divisions", async ({ request }) => {
+      const meta = extractRequestMeta(request, createRequestId());
+      const items = await regService.listDivisions(meta);
+      return { data: items };
+    })
     .post(
       "/register",
       async ({ request, body, set }) => {

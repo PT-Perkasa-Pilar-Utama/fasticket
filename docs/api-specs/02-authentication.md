@@ -140,3 +140,23 @@ All endpoints are under `/api/v1/auth`. See `01-conventions.md` for envelopes an
 **Errors:** `INVALID_OR_EXPIRED_TOKEN`, `VALIDATION_ERROR`, `RATE_LIMITED`.
 
 **Traceability:** US-24, AC-24.05 to AC-24.11.
+
+## 2.7 `GET /api/v1/auth/divisions`
+
+**Purpose:** list active divisions for the anonymous registration form.
+
+**Access:** anonymous.
+
+**Input:** none.
+
+**Behavior:**
+
+1. Rate limit by IP.
+2. Select active divisions (`deleted_at IS NULL`), ordered by `name` ascending.
+3. Return only `id` and `name` for each division.
+
+**Output:** `200` with `{ data: [{ id, name }] }`.
+
+**Errors:** `RATE_LIMITED`.
+
+**Traceability:** US-06, AC-06.01.
