@@ -1,0 +1,187 @@
+.ticket-result {
+  display: grid;
+  gap: 10px;
+  padding: 28px 48px 24px;
+  margin: 0;
+  line-height: 20px;
+}
+.ticket-result > div {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.ticket-result dt {
+  font-size: 12px;
+  color: #87919e;
+  font-weight: 400;
+}
+.ticket-result dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.ticket-code-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ticket-code-copy .ticket-code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ticket-code-copy .icon-button {
+  padding: 0;
+  color: #87919e;
+}
+.ticket-dialog {
+  pointer-events: auto;
+  background: white;
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px #0001;
+}
+.ticket-dialog > header {
+  position: relative;
+  display: flex;
+  align-items: start;
+  gap: 24px;
+  padding: 24px 24px 0;
+}
+.ticket-dialog > header > div {
+  min-width: 0;
+  flex: 1;
+}
+.ticket-dialog h2 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding-right: 24px;
+}
+.ticket-dialog header p {
+  margin-top: 4px;
+  line-height: 20px;
+}
+.ticket-dialog header > .icon-button {
+  position: absolute;
+  right: 20px;
+  top: 24px;
+  color: #87919e;
+}
+.ticket-dialog .modal-body {
+  padding: 32px 24px 24px;
+  gap: 18px;
+}
+.ticket-dialog .field {
+  gap: 8px;
+  line-height: 20px;
+}
+.ticket-dialog .ticket-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 66px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ticket-upload > svg {
+  flex: none;
+}
+.ticket-upload strong {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.ticket-upload small {
+  display: block;
+  line-height: 18px;
+}
+.ticket-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ticket-upload:focus-within {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.ticket-dialog .file-list:empty {
+  display: none;
+}
+.ticket-dialog .form-footer,
+.ticket-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0 24px;
+  padding: 24px 0;
+  border-top: 1px solid #e5e7eb;
+}
+.ticket-dialog .primary,
+.ticket-dialog .secondary {
+  min-height: 38px;
+  padding: 8px 16px;
+  line-height: 20px;
+}
+.ticket-dialog--success > header {
+  padding-top: 24px;
+}
+.ticket-dialog--success h2 {
+  font-size: 20px;
+  line-height: 25px;
+  letter-spacing: -0.01em;
+  padding: 0;
+}
+.ticket-success-icon {
+  flex: none;
+  margin-top: 2px;
+}
+.ticket-dialog--success .notice {
+  margin: 16px 24px 0;
+}
+@media (max-width: 800px) {
+  .ticket-dialog {
+    max-height: calc(100dvh - 24px);
+  }
+  .ticket-dialog .modal-body {
+    padding-top: 24px;
+  }
+  .ticket-dialog .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ticket-result {
+    padding: 24px;
+  }
+  .ticket-result > div {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+  .ticket-dialog > header {
+    gap: 12px;
+  }
+  .ticket-success-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .ticket-dialog--success header p {
+    font-size: 13px;
+  }
+}
+@media (min-width: 801px) {
+  .ticket-dialog input:not([type="file"]),
+  .ticket-dialog select {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

@@ -33,7 +33,9 @@ The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-convent
 
 **Purpose:** create a ticket with optional attachments.
 
-**Access:** `ticket.create`; roles User, Agent, Head of Division, Admin.
+**Access:** both `ticket.create` and a role in User, Agent, Head of Division. Admin must receive `403 FORBIDDEN` even when its permission set contains `ticket.create`.
+
+This create-only restriction follows the user-relayed Tech Lead revision for US-08. It does not alter the access policy for other ticket operations. Backend enforcement and acceptance evidence are required from BE-S1-08 before FE-S1-08 is ready to merge.
 
 **Content type:** `multipart/form-data`.
 
