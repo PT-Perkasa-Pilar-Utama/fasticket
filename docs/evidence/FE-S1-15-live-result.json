@@ -1,0 +1,43 @@
+{
+  "card": "FE-S1-15",
+  "verifiedOn": "2026-12-09",
+  "backendBaseline": "eb0ab91",
+  "devBaseline": "dd9b6c8",
+  "command": "bun run --cwd apps/web test:e2e:live fe-15.live.ts",
+  "checkout": {
+    "head": "04e2e23526117bcf16e1cce9bdc5ff7edd3db0c7",
+    "workingTree": "M apps/web/e2e/live/result.ts\n M apps/web/e2e/live/run.ts\n M apps/web/e2e/session-security.spec.ts\n M apps/web/src/App.tsx\n M apps/web/src/components/shell.tsx\n M apps/web/src/lib/client.ts\n M apps/web/src/routes/Dashboard.tsx\n?? apps/web/e2e/fe-11.spec.ts\n?? apps/web/e2e/fe-12.spec.ts\n?? apps/web/e2e/fe-14.spec.ts\n?? apps/web/e2e/fe-15.spec.ts\n?? apps/web/e2e/live/fe-11.live.ts\n?? apps/web/e2e/live/fe-11.repository.ts\n?? apps/web/e2e/live/fe-12.live.ts\n?? apps/web/e2e/live/fe-12.repository.ts\n?? apps/web/e2e/live/fe-14.live.ts\n?? apps/web/e2e/live/fe-14.repository.ts\n?? apps/web/e2e/live/fe-15.live.ts\n?? apps/web/e2e/live/fe-15.repository.ts\n?? apps/web/src/features/dashboard/\n?? apps/web/src/features/notifications/\n?? apps/web/src/features/ticket-detail/\n?? apps/web/src/features/ticket-priority/\n?? docs/api-specs/FE-S1-11-attachment-contract.md\n?? docs/evidence/FE-S1-11-implementation.md\n?? docs/evidence/FE-S1-11-live-result.json\n?? docs/evidence/FE-S1-11-live.png\n?? docs/evidence/FE-S1-12-implementation.md\n?? docs/evidence/FE-S1-12-live-result.json\n?? docs/evidence/FE-S1-12-live.png\n?? docs/evidence/FE-S1-14-implementation.md\n?? docs/evidence/FE-S1-14-live-result.json\n?? docs/evidence/FE-S1-14-live.png\n?? docs/evidence/FE-S1-15-implementation.md\n?? docs/evidence/FE-S1-15-live-result.json\n?? docs/evidence/FE-S1-15-live.png"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-09T02:03:25.133Z",
+    "duration": 4435.6,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real User dashboard aggregates match API scope and detail modal (AC-15.01-04)",
+      "status": "passed",
+      "durationMs": 1763
+    }
+  ],
+  "sourceFilesSha256": {
+    "apps/web/src/features/dashboard/api.ts": "1244675d6c2e2e187c934c4629bd78979ad249dd5468ed4836c2517cf7421691",
+    "apps/web/src/features/dashboard/dashboard.css": "69b76ac33399b62006ebb4483b3863afd99bcd7d463de150b28b468a21583621",
+    "apps/web/src/features/dashboard/heading.tsx": "597bcdab948e5e483b4fdec73f1057f86e5088b711b2201503c16f01b921d744",
+    "apps/web/src/features/dashboard/icons.tsx": "35c190e32d299d2761f15a6a85746b3810c852f354a2bedd9ad50cfef1ed76df",
+    "apps/web/src/features/dashboard/preview.tsx": "8f76951bb9c89b3c542062ae970b729e702f7e5c1dd911d4a8ae731497d95a0f",
+    "apps/web/src/features/dashboard/recent.tsx": "ee7cff8b70fec6f19c668297c15f285a0cdd9d9ed00a63eb84fe7f34c545f450",
+    "apps/web/src/features/dashboard/state.ts": "8eb1724419d754718675a7ac634cd365deee54d02a1b880f7566a68edf0a7fd3",
+    "apps/web/src/features/dashboard/summary.tsx": "bc7c25037595c9e7b49e2306b24eeeb1e9fa1daa7acd373729766a9e5973352f",
+    "apps/web/src/features/dashboard/view.tsx": "12e69b0bea8a3ee4467b188ebaa5c3df1d53b2cc0823b9d445736c3a601589f4",
+    "apps/web/src/App.tsx": "cae0cdd11bf85deec632b4d7a9ea3c1e8aec0e5bce74aba48040e4198a388503",
+    "apps/web/src/routes/Dashboard.tsx": "2ba176ae5f0d76d28a8baa38eda13126090510c7ddaa34e9b2601fda93fbc5cf"
+  },
+  "sourceHashEncoding": "UTF-8 with LF line endings"
+}
