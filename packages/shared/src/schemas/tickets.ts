@@ -2,6 +2,7 @@ import { type Static, Type } from "@sinclair/typebox";
 import { SortOrderSchema, UuidStringSchema } from "./common";
 
 export const TICKET_LIST_PAGE_SIZE = 6;
+export const TICKET_SEARCH_MAX_LENGTH = 120;
 
 export const PENDING_RANGES = ["Hours", "Days", "Weeks"] as const;
 export type PendingRange = (typeof PENDING_RANGES)[number];
@@ -81,7 +82,7 @@ export type TicketDto = Static<typeof TicketDtoSchema>;
 
 export const ListTicketsQuerySchema = Type.Object(
   {
-    q: Type.Optional(Type.String({ maxLength: 120 })),
+    q: Type.Optional(Type.String({ maxLength: TICKET_SEARCH_MAX_LENGTH })),
     status: Type.Optional(TicketStatusSchema),
     categoryId: Type.Optional(UuidStringSchema),
     divisionId: Type.Optional(UuidStringSchema),

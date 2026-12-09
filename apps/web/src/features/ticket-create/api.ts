@@ -4,6 +4,7 @@ import { contractClient, type Endpoint, unwrap } from "../../lib/client";
 import type { Collection } from "../../lib/resources";
 import { getSession } from "../../lib/session";
 import { canCreateTicket } from "./access";
+import { buildTicketQuery } from "./query";
 export const TicketInput = Type.Object({
   title: Type.String({ minLength: 3, maxLength: 200 }),
   description: Type.String({ minLength: 1, maxLength: 10000 }),
@@ -45,14 +46,7 @@ export async function listTickets(
 ): Promise<Collection<TicketRow>> {
   const result = unwrap(
     await contractClient<Routes>().api.v1.tickets.get({
-      query: {
-        page,
-        pageSize: 6,
-        ...filters,
-        status: filters.status || undefined,
-        categoryId: filters.categoryId || undefined,
-        sort: filters.sort || undefined,
-      },
+      query: buildTicketQuery(page, filters),
     }),
   );
   if (!result) throw new Error("Data tiket tidak tersedia.");

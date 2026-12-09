@@ -1,4 +1,4 @@
-import { TICKET_STATUSES } from "@fasticket/shared";
+import { TICKET_SEARCH_MAX_LENGTH, TICKET_STATUSES } from "@fasticket/shared";
 import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For } from "solid-js";
 import { Icon } from "../../components/icon";
@@ -30,6 +30,7 @@ export function Filters(props: { onApply: (filters: TicketFilters) => void }) {
         <Field label="Search">
           <input
             placeholder="Search keywords"
+            maxLength={TICKET_SEARCH_MAX_LENGTH}
             value={draft().q}
             onInput={(e) => setDraft({ ...draft(), q: e.currentTarget.value })}
           />

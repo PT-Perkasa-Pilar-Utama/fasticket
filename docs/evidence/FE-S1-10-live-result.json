@@ -1,0 +1,45 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live ticket-list",
+  "checkout": {
+    "head": "9e6b60f7b36745e876adfe7ff793e99fdb7fde64",
+    "workingTree": "M apps/web/src/features/ticket-create/access.ts\n M apps/web/src/features/ticket-create/api.ts\n M apps/web/src/features/ticket-create/filters.tsx\n M apps/web/src/features/ticket-create/route.tsx\n M apps/web/src/features/ticket-create/table.tsx\n M packages/shared/src/constants.ts\n M packages/shared/src/schemas/tickets.ts\n?? apps/web/e2e/live/ticket-list.live.ts\n?? apps/web/e2e/ticket-list.spec.ts\n?? apps/web/src/features/ticket-create/detail-access.test.ts\n?? apps/web/src/features/ticket-create/list-query.test.ts\n?? apps/web/src/features/ticket-create/query.ts\n?? docs/evidence/FE-S1-09-10-live.png\n?? docs/evidence/FE-S1-09-live-result.json\n?? docs/evidence/FE-S1-10-live-result.json"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-09T08:23:12.610Z",
+    "duration": 8566.256,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "AC-09.03, AC-09.06 (API nyata): User melihat tiket buatannya, pengguna tanpa tiket melihat empty state",
+      "status": "passed",
+      "durationMs": 1652
+    },
+    {
+      "title": "AC-09.02 (API nyata): Agent hanya melihat tiket yang ditugaskan kepadanya",
+      "status": "passed",
+      "durationMs": 793
+    },
+    {
+      "title": "AC-09.07 (API nyata): Head of Division melihat tiket yang ditujukan ke divisinya",
+      "status": "passed",
+      "durationMs": 1014
+    },
+    {
+      "title": "AC-09.04, AC-10.05 (API nyata): Admin melihat tiket lintas divisi tanpa aksi detail, Apply tanpa kata kunci tidak error",
+      "status": "passed",
+      "durationMs": 1024
+    },
+    {
+      "title": "AC-11.01 (API nyata): Head of Division membuka halaman detail dari tombol mata",
+      "status": "passed",
+      "durationMs": 949
+    }
+  ]
+}
