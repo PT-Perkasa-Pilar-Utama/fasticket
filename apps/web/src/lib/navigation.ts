@@ -18,6 +18,12 @@ export const navigation: { title: string; links: NavigationLink[] }[] = [
     links: [
       { title: "Users", path: "/users", icon: "users", permission: "user.read" },
       { title: "Roles", path: "/roles", icon: "role", permission: "role.read" },
+      {
+        title: "Division Management",
+        path: "/divisions",
+        icon: "division",
+        permission: "division.read",
+      },
     ],
   },
   {

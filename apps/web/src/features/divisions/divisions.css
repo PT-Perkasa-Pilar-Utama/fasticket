@@ -1,0 +1,4 @@
+.division-table td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
