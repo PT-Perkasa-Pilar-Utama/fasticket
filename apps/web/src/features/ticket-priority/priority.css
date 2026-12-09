@@ -1,0 +1,23 @@
+.priority-panel {
+  min-width: 0;
+  border: 1px solid #dbe2ef;
+  padding: 24px;
+  border-radius: 8px;
+  background: white;
+}
+.priority-panel h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+.priority-panel form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.priority-panel .field {
+  width: min(100%, 260px);
+}
+.priority-panel select {
+  width: 100%;
+}

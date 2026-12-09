@@ -47,3 +47,7 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 ## Open business findings
 
 See `docs/business/BA_FINDINGS.md`. Blocking findings F-01–F-04 are resolved; non-blocking F-05–F-09 remain open.
+
+## US-12 priority copy
+
+See [the recorded owner decision](2026-12-09-us12-priority-copy.md) for retained Figma action and success wording in PR #26.
