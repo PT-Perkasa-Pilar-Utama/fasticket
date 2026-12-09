@@ -57,6 +57,9 @@ function buildGuardHarness(options: {
         preallocatedKey ?? allocateAttachmentStorageKey(ticketId, attachment.ext),
       );
     },
+    async get(storageKey) {
+      return baseStore.get(storageKey);
+    },
     async delete(storageKey) {
       await baseStore.delete(storageKey);
     },
