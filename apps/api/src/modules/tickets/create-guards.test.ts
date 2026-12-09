@@ -5,7 +5,10 @@ import type { Actor } from "../../shared/auth";
 import { buildErrorResponse } from "../../shared/error-handler";
 import { createRequestId, SESSION_COOKIE_NAME } from "../../shared/http";
 import type { RecordAuditInput } from "../audit/service";
-import { cleanupOrphanAttachmentFiles } from "./attachment-cleanup";
+import {
+  cleanupOrphanAttachmentFiles,
+  startOrphanAttachmentCleanupSchedule,
+} from "./attachment-cleanup";
 import {
   type AttachmentStore,
   allocateAttachmentStorageKey,
@@ -271,5 +274,35 @@ describe("POST /api/v1/tickets guards, storage isolation, and orphan cleanup (BE
     expect(result.scannedCount).toBe(3);
     expect(result.deletedKeys).toEqual(["t1/orphan-old.png"]);
     expect(deleted).toEqual(["t1/orphan-old.png"]);
+  });
+
+  it("invokes orphan attachment cleanup on schedule, logs failures safely, and stops cleanly (AC-08.05)", async () => {
+    const observedMinAges: number[] = [];
+    const loggedErrors: unknown[] = [];
+
+    const handle = startOrphanAttachmentCleanupSchedule({
+      intervalMs: 15,
+      minAgeMs: 30_000,
+      runCleanup: async (minAgeMs) => {
+        observedMinAges.push(minAgeMs);
+        if (observedMinAges.length === 1) {
+          throw new Error("Transient DB error");
+        }
+        return { scannedCount: 1, deletedKeys: [] };
+      },
+      onError: (error) => {
+        loggedErrors.push(error);
+      },
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 65));
+    handle.stop();
+    const countAtStop = observedMinAges.length;
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    expect(countAtStop).toBeGreaterThanOrEqual(2);
+    expect(observedMinAges.every((age) => age === 30_000)).toBe(true);
+    expect(loggedErrors).toHaveLength(1);
+    expect(observedMinAges.length).toBe(countAtStop);
   });
 });

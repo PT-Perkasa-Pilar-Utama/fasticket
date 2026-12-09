@@ -5,6 +5,7 @@ import { type AttachmentStore, localAttachmentStore } from "./attachment-store";
 import { drizzleTicketsRepository } from "./repository";
 
 const DEFAULT_ORPHAN_MIN_AGE_MS = 60 * 60 * 1000;
+export const DEFAULT_ORPHAN_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export interface StoredFileEntry {
   storageKey: string;
@@ -97,4 +98,38 @@ export function createOrphanCleanupRunner(attachmentStore: AttachmentStore = loc
       deleteStoredFile: (key) => attachmentStore.delete(key),
       nowMs: () => Date.now(),
     });
+}
+
+export interface OrphanCleanupScheduleOptions {
+  intervalMs?: number;
+  minAgeMs?: number;
+  runCleanup?: (minAgeMs: number) => Promise<OrphanCleanupResult>;
+  onError?: (error: unknown) => void;
+}
+
+export function startOrphanAttachmentCleanupSchedule(options: OrphanCleanupScheduleOptions = {}): {
+  stop: () => void;
+} {
+  const intervalMs = options.intervalMs ?? DEFAULT_ORPHAN_CLEANUP_INTERVAL_MS;
+  const minAgeMs = options.minAgeMs ?? DEFAULT_ORPHAN_MIN_AGE_MS;
+  const runCleanup = options.runCleanup ?? createOrphanCleanupRunner();
+  const onError =
+    options.onError ??
+    ((error: unknown) => {
+      console.error({ event: "orphan_attachment_cleanup_failed", error });
+    });
+
+  let running = false;
+  const timer = setInterval(() => {
+    if (running) return;
+    running = true;
+    void runCleanup(minAgeMs)
+      .catch(onError)
+      .finally(() => {
+        running = false;
+      });
+  }, intervalMs);
+
+  timer.unref?.();
+  return { stop: () => clearInterval(timer) };
 }
