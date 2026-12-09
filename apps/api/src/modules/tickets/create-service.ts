@@ -89,74 +89,52 @@ async function validateTicketReferences(
   }
 }
 
-interface PendingAttachmentWrite {
-  storageKey: string;
-  attachment: ValidatedAttachment;
-}
-
-interface CreatedTicketCommit {
-  ticketId: string;
-  code: string;
-  pendingFiles: PendingAttachmentWrite[];
-}
-
-function buildPendingAttachments(
+async function writeAttachmentsBeforeTransaction(
+  deps: CreateTicketServiceDeps,
   ticketId: string,
   uploadedById: string,
   validated: readonly ValidatedAttachment[],
-): { rows: AttachmentInsertRow[]; pendingFiles: PendingAttachmentWrite[] } {
-  const rows: AttachmentInsertRow[] = [];
-  const pendingFiles: PendingAttachmentWrite[] = [];
-  for (const item of validated) {
-    const storageKey = allocateAttachmentStorageKey(ticketId, item.ext);
-    rows.push({
-      ticketId,
-      uploadedById,
-      originalName: item.originalName,
-      mimeType: item.mimeType,
-      sizeBytes: item.sizeBytes,
-      storageKey,
-      sha256: item.sha256,
-    });
-    pendingFiles.push({ storageKey, attachment: item });
-  }
-  return { rows, pendingFiles };
-}
-
-async function writeAttachmentsAfterCommit(
-  deps: CreateTicketServiceDeps,
-  ticketId: string,
-  pendingFiles: readonly PendingAttachmentWrite[],
-): Promise<void> {
-  if (pendingFiles.length === 0) return;
-  const writtenKeys: string[] = [];
+): Promise<AttachmentInsertRow[]> {
+  if (validated.length === 0) return [];
+  const stored: AttachmentInsertRow[] = [];
   try {
-    for (const item of pendingFiles) {
-      await deps.attachmentStore.put(ticketId, item.attachment, item.storageKey);
-      writtenKeys.push(item.storageKey);
+    for (const item of validated) {
+      const storageKey = allocateAttachmentStorageKey(ticketId, item.ext);
+      const saved = await deps.attachmentStore.put(ticketId, item, storageKey);
+      stored.push({
+        ticketId,
+        uploadedById,
+        originalName: item.originalName,
+        mimeType: item.mimeType,
+        sizeBytes: saved.sizeBytes,
+        storageKey: saved.storageKey,
+        sha256: saved.sha256,
+      });
     }
+    return stored;
   } catch (error) {
-    await Promise.all(writtenKeys.map((key) => deps.attachmentStore.delete(key)));
-    await deps.repository.deleteTicketById(ticketId);
+    await Promise.all(stored.map((row) => deps.attachmentStore.delete(row.storageKey)));
     throw error;
   }
 }
 
-async function insertTicketWithCodeRetry(
+async function insertTicketTransaction(
   deps: CreateTicketServiceDeps,
   actor: Actor,
+  ticketId: string,
   input: CreateTicketCommand,
-  validatedFiles: readonly ValidatedAttachment[],
+  attachmentRows: readonly AttachmentInsertRow[],
   meta: RequestMeta,
-): Promise<CreatedTicketCommit> {
+): Promise<{ ticketId: string; code: string }> {
   const { isoDay, compactDay } = getJakartaDayParts(deps.now());
 
   return deps.repository.runInTransaction(async (tx) => {
     await validateTicketReferences(deps, input, tx);
     const sequence = await deps.repository.nextDailyTicketNumber(isoDay, tx);
     const code = formatTicketCode(compactDay, sequence);
-    const ticketId = await deps.repository.insertTicket(
+    const insertedId = await deps.repository.insertTicket(
       {
+        id: ticketId,
         ticketCode: code,
         title: input.title,
         description: input.description,
@@ -170,11 +148,6 @@ async function insertTicketWithCodeRetry(
       tx,
     );
 
-    const { rows: attachmentRows, pendingFiles } = buildPendingAttachments(
-      ticketId,
-      actor.userId,
-      validatedFiles,
-    );
     if (attachmentRows.length > 0) {
       await deps.repository.insertAttachments(attachmentRows, tx);
     }
@@ -183,7 +156,7 @@ async function insertTicketWithCodeRetry(
     await deps.notifyUsers(
       headIds.map((userId) => ({
         userId,
-        ticketId,
+        ticketId: insertedId,
         type: "ticket_created",
         title: `Tiket baru ${code}`,
         body: input.title,
@@ -196,13 +169,13 @@ async function insertTicketWithCodeRetry(
         actorUserId: actor.userId,
         action: "ticket.created",
         entityType: "ticket",
-        entityId: ticketId,
+        entityId: insertedId,
         metadata: {
           ticketCode: code,
           categoryId: input.categoryId,
           destinationDivisionId: input.destinationDivisionId,
           projectId: input.projectId,
-          attachmentCount: validatedFiles.length,
+          attachmentCount: attachmentRows.length,
         },
         ipAddress: meta.ipAddress,
         userAgent: meta.userAgent,
@@ -210,8 +183,27 @@ async function insertTicketWithCodeRetry(
       tx,
     );
 
-    return { ticketId, code, pendingFiles };
+    return { ticketId: insertedId, code };
   });
+}
+
+async function commitTicketWithCodeRetry(
+  deps: CreateTicketServiceDeps,
+  actor: Actor,
+  ticketId: string,
+  input: CreateTicketCommand,
+  attachmentRows: readonly AttachmentInsertRow[],
+  meta: RequestMeta,
+): Promise<{ ticketId: string; code: string }> {
+  try {
+    return await insertTicketTransaction(deps, actor, ticketId, input, attachmentRows, meta);
+  } catch (error) {
+    const pgInfo = getPgErrorInfo(error);
+    if (pgInfo?.code === PG_UNIQUE_VIOLATION) {
+      return insertTicketTransaction(deps, actor, ticketId, input, attachmentRows, meta);
+    }
+    throw error;
+  }
 }
 
 export function createTicketCreator(deps: CreateTicketServiceDeps): CreateTicketService {
@@ -222,21 +214,33 @@ export function createTicketCreator(deps: CreateTicketServiceDeps): CreateTicket
       }
 
       const validatedFiles = await validateUploadedAttachments(input.attachments);
+      const ticketId = crypto.randomUUID();
 
-      let created: CreatedTicketCommit;
+      // Write attachment files before opening the DB transaction so external disk I/O
+      // never holds DB locks (06-concurrency-and-transactions.md 6.4) and failures never
+      // require hard-deleting a committed ticket. Orphan files are cleaned on DB failure
+      // and by cleanupOrphanAttachmentFiles (14-attachment-storage.md 14.2-14.3).
+      const attachmentRows = await writeAttachmentsBeforeTransaction(
+        deps,
+        ticketId,
+        actor.userId,
+        validatedFiles,
+      );
+
+      let created: { ticketId: string; code: string };
       try {
-        created = await insertTicketWithCodeRetry(deps, actor, input, validatedFiles, meta);
+        created = await commitTicketWithCodeRetry(
+          deps,
+          actor,
+          ticketId,
+          input,
+          attachmentRows,
+          meta,
+        );
       } catch (error) {
-        const pgInfo = getPgErrorInfo(error);
-        if (pgInfo?.code === PG_UNIQUE_VIOLATION) {
-          created = await insertTicketWithCodeRetry(deps, actor, input, validatedFiles, meta);
-        } else {
-          throw error;
-        }
+        await Promise.all(attachmentRows.map((row) => deps.attachmentStore.delete(row.storageKey)));
+        throw error;
       }
-
-      // Write attachment files strictly after DB commit (06-concurrency-and-transactions.md 6.4).
-      await writeAttachmentsAfterCommit(deps, created.ticketId, created.pendingFiles);
 
       const dto = await deps.repository.findTicketDtoById(created.ticketId);
       if (!dto) throw notFoundError("Tiket tidak ditemukan.");

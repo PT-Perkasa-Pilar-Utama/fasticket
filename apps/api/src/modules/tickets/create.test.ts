@@ -58,7 +58,7 @@ function createTicketHarness() {
       return next;
     },
     async insertTicket(values: TicketInsertValues) {
-      const id = `77777777-7777-4777-8777-${String(idSeq++).padStart(12, "0")}`;
+      const id = values.id ?? `77777777-7777-4777-8777-${String(idSeq++).padStart(12, "0")}`;
       const now = "2026-02-05T03:00:00.000Z";
       ticketsStore.set(id, {
         id,
@@ -88,15 +88,16 @@ function createTicketHarness() {
       });
       return id;
     },
-    async deleteTicketById(id) {
-      ticketsStore.delete(id);
-    },
     async insertAttachments(rows) {
       attachmentsStore.push(...rows);
       for (const row of rows) {
         const ticket = ticketsStore.get(row.ticketId);
         if (ticket) ticket.attachmentCount += 1;
       }
+    },
+    async listReferencedAttachmentKeys(keys) {
+      const set = new Set(attachmentsStore.map((row) => row.storageKey));
+      return new Set(keys.filter((k) => set.has(k)));
     },
     async findTicketDtoById(id) {
       return ticketsStore.get(id) ?? null;

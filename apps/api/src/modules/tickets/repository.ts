@@ -13,6 +13,7 @@ import {
 } from "../../shared/db/schema";
 
 export interface TicketInsertValues {
+  id?: string;
   ticketCode: string;
   title: string;
   description: string;
@@ -61,8 +62,11 @@ export interface TicketsRepository {
   runInTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T>;
   nextDailyTicketNumber(isoDay: string, executor?: DbExecutor): Promise<number>;
   insertTicket(values: TicketInsertValues, executor?: DbExecutor): Promise<string>;
-  deleteTicketById(id: string, executor?: DbExecutor): Promise<void>;
   insertAttachments(rows: readonly AttachmentInsertRow[], executor?: DbExecutor): Promise<void>;
+  listReferencedAttachmentKeys(
+    storageKeys: readonly string[],
+    executor?: DbExecutor,
+  ): Promise<Set<string>>;
   findTicketDtoById(id: string, executor?: DbExecutor): Promise<TicketDto | null>;
   hasTicketsForUser(userId: string, executor?: DbExecutor): Promise<boolean>;
   hasActiveTicketsForProject(projectId: string, executor?: DbExecutor): Promise<boolean>;
@@ -252,13 +256,18 @@ export const drizzleTicketsRepository: TicketsRepository = {
     return created.id;
   },
 
-  async deleteTicketById(id, executor = db) {
-    await executor.delete(tickets).where(eq(tickets.id, id));
-  },
-
   async insertAttachments(rows, executor = db) {
     if (rows.length === 0) return;
     await executor.insert(ticketAttachments).values([...rows]);
+  },
+
+  async listReferencedAttachmentKeys(storageKeys, executor = db) {
+    if (storageKeys.length === 0) return new Set<string>();
+    const rows = await executor
+      .select({ storageKey: ticketAttachments.storageKey })
+      .from(ticketAttachments)
+      .where(inArray(ticketAttachments.storageKey, [...storageKeys]));
+    return new Set(rows.map((row) => row.storageKey));
   },
 
   async findTicketDtoById(id, executor = db) {

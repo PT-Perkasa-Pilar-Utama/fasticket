@@ -54,13 +54,13 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 1. Validate fields and references (AC-08.07).
 2. Validate attachments by content sniffing and total size (AC-08.08, AC-08.09).
-3. Start a transaction.
-4. Increment the daily counter and build the code (section 6.5 of the data model).
-5. Insert the ticket with status Open and priority Medium.
-6. Insert attachment metadata rows with preallocated storage keys.
-7. Insert a notification for the destination division lead.
-8. Audit `ticket.created` and commit the transaction.
-9. Write attachment files to storage after commit (compensating by deleting written files and removing the ticket if storage write fails).
+3. Write validated attachment files to storage outside the database transaction (cleaning up files on failure, with an orphan-file cleanup job for crash recovery).
+4. Start a transaction.
+5. Increment the daily counter and build the code (section 6.5 of the data model).
+6. Insert the ticket with status Open and priority Medium.
+7. Insert attachment metadata rows referencing the stored files.
+8. Insert a notification for the destination division lead.
+9. Audit `ticket.created` and commit the transaction (deleting pre-written files if the transaction fails).
 10. Emit `ticket.created`; run workflows after commit.
 11. Return `201` with the code for the modal (AC-08.02).
 

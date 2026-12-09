@@ -5,6 +5,7 @@ import type { Actor } from "../../shared/auth";
 import { buildErrorResponse } from "../../shared/error-handler";
 import { createRequestId, SESSION_COOKIE_NAME } from "../../shared/http";
 import type { RecordAuditInput } from "../audit/service";
+import { cleanupOrphanAttachmentFiles } from "./attachment-cleanup";
 import {
   type AttachmentStore,
   allocateAttachmentStorageKey,
@@ -19,10 +20,22 @@ const CAT_ID = "11111111-1111-4111-8111-111111111101";
 const DIV_ID = "22222222-2222-4222-8222-222222222201";
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
 
-function buildGuardHarness(options: { actor: Actor; failOnPutCall?: number }) {
+const USER_ACTOR: Actor = {
+  userId: "99999999-9999-4999-8999-999999999902",
+  roleId: "88888888-8888-4888-8888-888888888802",
+  roleName: "User",
+  divisionId: DIV_ID,
+  permissions: new Set(["ticket.create"]),
+};
+
+function buildGuardHarness(options: {
+  actor: Actor;
+  failOnPutCall?: number;
+  failTransaction?: boolean;
+}) {
   let inTransaction = false;
+  let txCallCount = 0;
   const putInsideTxFlags: boolean[] = [];
-  const deletedTicketIds: string[] = [];
   const ticketsStore = new Map<string, TicketDto>();
   const auditEvents: RecordAuditInput[] = [];
   const baseStore = createMemoryAttachmentStore();
@@ -48,8 +61,12 @@ function buildGuardHarness(options: { actor: Actor; failOnPutCall?: number }) {
 
   const repository: TicketsRepository = {
     async runInTransaction(fn) {
+      txCallCount += 1;
       inTransaction = true;
       try {
+        if (options.failTransaction) {
+          throw new Error("Simulated DB commit failure");
+        }
         return await fn({} as never);
       } finally {
         inTransaction = false;
@@ -59,7 +76,7 @@ function buildGuardHarness(options: { actor: Actor; failOnPutCall?: number }) {
       return 1;
     },
     async insertTicket(values: TicketInsertValues) {
-      const id = "77777777-7777-4777-8777-000000000001";
+      const id = values.id ?? "77777777-7777-4777-8777-000000000001";
       ticketsStore.set(id, {
         id,
         code: values.ticketCode,
@@ -83,15 +100,14 @@ function buildGuardHarness(options: { actor: Actor; failOnPutCall?: number }) {
       });
       return id;
     },
-    async deleteTicketById(id) {
-      deletedTicketIds.push(id);
-      ticketsStore.delete(id);
-    },
     async insertAttachments(rows) {
       for (const row of rows) {
         const ticket = ticketsStore.get(row.ticketId);
         if (ticket) ticket.attachmentCount += 1;
       }
+    },
+    async listReferencedAttachmentKeys() {
+      return new Set<string>();
     },
     async findTicketDtoById(id) {
       return ticketsStore.get(id) ?? null;
@@ -135,7 +151,7 @@ function buildGuardHarness(options: { actor: Actor; failOnPutCall?: number }) {
     ticketsStore,
     auditEvents,
     putInsideTxFlags,
-    deletedTicketIds,
+    getTxCallCount: () => txCallCount,
     storedFiles: baseStore.files,
   };
 }
@@ -152,7 +168,7 @@ function buildForm(files: File[] = []): FormData {
   return form;
 }
 
-describe("POST /api/v1/tickets guards and post-commit storage (BE-S1-08)", () => {
+describe("POST /api/v1/tickets guards, storage isolation, and orphan cleanup (BE-S1-08)", () => {
   it("rejects Admin with 403 FORBIDDEN even when granted ticket.create and creates no ticket (AC-08.01)", async () => {
     const adminActor: Actor = {
       userId: "99999999-9999-4999-8999-999999999901",
@@ -178,15 +194,8 @@ describe("POST /api/v1/tickets guards and post-commit storage (BE-S1-08)", () =>
     expect(harness.auditEvents).toHaveLength(0);
   });
 
-  it("writes attachment files strictly after DB transaction commit (AC-08.05)", async () => {
-    const userActor: Actor = {
-      userId: "99999999-9999-4999-8999-999999999902",
-      roleId: "88888888-8888-4888-8888-888888888802",
-      roleName: "User",
-      divisionId: DIV_ID,
-      permissions: new Set(["ticket.create"]),
-    };
-    const harness = buildGuardHarness({ actor: userActor });
+  it("writes attachment files outside the DB transaction before commit (AC-08.05)", async () => {
+    const harness = buildGuardHarness({ actor: USER_ACTOR });
 
     const res = await harness.app.handle(
       new Request("http://localhost/api/v1/tickets", {
@@ -199,17 +208,11 @@ describe("POST /api/v1/tickets guards and post-commit storage (BE-S1-08)", () =>
     expect(res.status).toBe(201);
     expect(harness.putInsideTxFlags).toEqual([false]);
     expect(harness.storedFiles.size).toBe(1);
+    expect(harness.auditEvents).toHaveLength(1);
   });
 
-  it("cleans up written files and compensates DB ticket when post-commit attachment write fails (AC-08.05)", async () => {
-    const userActor: Actor = {
-      userId: "99999999-9999-4999-8999-999999999902",
-      roleId: "88888888-8888-4888-8888-888888888802",
-      roleName: "User",
-      divisionId: DIV_ID,
-      permissions: new Set(["ticket.create"]),
-    };
-    const harness = buildGuardHarness({ actor: userActor, failOnPutCall: 2 });
+  it("cleans up written files without opening a DB transaction or writing audit rows when storage fails (AC-08.05)", async () => {
+    const harness = buildGuardHarness({ actor: USER_ACTOR, failOnPutCall: 2 });
 
     const res = await harness.app.handle(
       new Request("http://localhost/api/v1/tickets", {
@@ -224,8 +227,49 @@ describe("POST /api/v1/tickets guards and post-commit storage (BE-S1-08)", () =>
 
     expect(res.status).toBe(500);
     expect(harness.putInsideTxFlags).toEqual([false, false]);
+    expect(harness.getTxCallCount()).toBe(0);
     expect(harness.storedFiles.size).toBe(0);
-    expect(harness.deletedTicketIds).toEqual(["77777777-7777-4777-8777-000000000001"]);
     expect(harness.ticketsStore.size).toBe(0);
+    expect(harness.auditEvents).toHaveLength(0);
+  });
+
+  it("deletes pre-written files when the DB transaction fails without leaving committed rows (AC-08.05)", async () => {
+    const harness = buildGuardHarness({ actor: USER_ACTOR, failTransaction: true });
+
+    const res = await harness.app.handle(
+      new Request("http://localhost/api/v1/tickets", {
+        method: "POST",
+        headers: { origin: ALLOWED_ORIGIN, cookie: `${SESSION_COOKIE_NAME}=user-sess` },
+        body: buildForm([new File([PNG_BYTES], "screen.png", { type: "image/png" })]),
+      }),
+    );
+
+    expect(res.status).toBe(500);
+    expect(harness.getTxCallCount()).toBe(1);
+    expect(harness.storedFiles.size).toBe(0);
+    expect(harness.ticketsStore.size).toBe(0);
+    expect(harness.auditEvents).toHaveLength(0);
+  });
+
+  it("deletes only old unreferenced orphan files in cleanupOrphanAttachmentFiles (AC-08.05)", async () => {
+    const nowMs = Date.parse("2026-12-09T12:00:00.000Z");
+    const deleted: string[] = [];
+
+    const result = await cleanupOrphanAttachmentFiles(60 * 60 * 1000, {
+      listStoredFiles: async () => [
+        { storageKey: "t1/orphan-old.png", mtimeMs: nowMs - 2 * 60 * 60 * 1000 },
+        { storageKey: "t1/referenced-old.png", mtimeMs: nowMs - 2 * 60 * 60 * 1000 },
+        { storageKey: "t2/inflight-new.png", mtimeMs: nowMs - 5 * 60 * 1000 },
+      ],
+      listReferencedAttachmentKeys: async () => new Set(["t1/referenced-old.png"]),
+      deleteStoredFile: async (key) => {
+        deleted.push(key);
+      },
+      nowMs: () => nowMs,
+    });
+
+    expect(result.scannedCount).toBe(3);
+    expect(result.deletedKeys).toEqual(["t1/orphan-old.png"]);
+    expect(deleted).toEqual(["t1/orphan-old.png"]);
   });
 });

@@ -14,6 +14,7 @@ import {
   divisions,
   notifications,
   projects,
+  roles,
   tickets,
   users,
 } from "../../src/shared/db/schema";
@@ -23,9 +24,56 @@ const TEST_USER_AGENT = "pg-ticket-create-concurrency-integration";
 const createdCategoryIds: string[] = [];
 const createdProjectIds: string[] = [];
 const createdTicketIds: string[] = [];
+const createdTempUserIds: string[] = [];
+const createdTempRoleIds: string[] = [];
+const createdTempDivisionIds: string[] = [];
 
 function waitMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function ensureSeedDivision(): Promise<string> {
+  const [existing] = await db.select().from(divisions).where(isNull(divisions.deletedAt)).limit(1);
+  if (existing) return existing.id;
+  const [inserted] = await db
+    .insert(divisions)
+    .values({ name: `PgSeedDiv_${Date.now()}` })
+    .returning();
+  if (!inserted) throw new Error("Failed to create test division");
+  createdTempDivisionIds.push(inserted.id);
+  return inserted.id;
+}
+
+async function ensureSeedUser(divisionId: string) {
+  const [existing] = await db.select().from(users).where(eq(users.username, "admin")).limit(1);
+  if (existing) return existing;
+
+  let [roleRow] = await db.select().from(roles).where(isNull(roles.deletedAt)).limit(1);
+  if (!roleRow) {
+    const [insertedRole] = await db
+      .insert(roles)
+      .values({ name: `PgSeedRole_${Date.now()}`, isSystem: false })
+      .returning();
+    if (!insertedRole) throw new Error("Failed to create test role");
+    createdTempRoleIds.push(insertedRole.id);
+    roleRow = insertedRole;
+  }
+
+  const [insertedUser] = await db
+    .insert(users)
+    .values({
+      username: `pg_seed_user_${Date.now()}`,
+      email: `pg_seed_user_${Date.now()}@fasticket.local`,
+      name: "PG Integration Test User",
+      passwordHash: "not-used-in-test",
+      divisionId,
+      roleId: roleRow.id,
+      isActive: true,
+    })
+    .returning();
+  if (!insertedUser) throw new Error("Failed to create test user");
+  createdTempUserIds.push(insertedUser.id);
+  return insertedUser;
 }
 
 async function loadSeedContext(): Promise<{
@@ -33,11 +81,9 @@ async function loadSeedContext(): Promise<{
   creatorActor: Actor;
   divisionId: string;
 }> {
-  const [adminRow] = await db.select().from(users).where(eq(users.username, "admin")).limit(1);
-  const [divRow] = await db.select().from(divisions).where(isNull(divisions.deletedAt)).limit(1);
-  if (!adminRow || !divRow) {
-    throw new Error("Seed data required: run bun run db:migrate && bun run db:seed first.");
-  }
+  const divisionId = await ensureSeedDivision();
+  const adminRow = await ensureSeedUser(divisionId);
+
   return {
     adminActor: {
       userId: adminRow.id,
@@ -53,7 +99,7 @@ async function loadSeedContext(): Promise<{
       divisionId: adminRow.divisionId,
       permissions: new Set(["ticket.create"]),
     },
-    divisionId: divRow.id,
+    divisionId,
   };
 }
 
@@ -87,6 +133,15 @@ afterAll(async () => {
   }
   if (createdProjectIds.length > 0) {
     await db.delete(projects).where(inArray(projects.id, createdProjectIds));
+  }
+  if (createdTempUserIds.length > 0) {
+    await db.delete(users).where(inArray(users.id, createdTempUserIds));
+  }
+  if (createdTempRoleIds.length > 0) {
+    await db.delete(roles).where(inArray(roles.id, createdTempRoleIds));
+  }
+  if (createdTempDivisionIds.length > 0) {
+    await db.delete(divisions).where(inArray(divisions.id, createdTempDivisionIds));
   }
   await db.delete(auditLogs).where(eq(auditLogs.userAgent, TEST_USER_AGENT));
 });
