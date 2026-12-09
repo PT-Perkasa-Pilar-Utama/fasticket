@@ -22,7 +22,7 @@ export const navigation: { title: string; links: NavigationLink[] }[] = [
         title: "Division Management",
         path: "/divisions",
         icon: "division",
-        permission: "division.create",
+        permission: "division.read",
       },
     ],
   },

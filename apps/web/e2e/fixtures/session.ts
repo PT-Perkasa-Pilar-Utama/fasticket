@@ -9,7 +9,8 @@ export async function stubAuthenticatedSession(page: Page, role: RoleName = "Adm
     name: `${role} Test`,
     role: { id: role.toLowerCase(), name: role },
     division: { id: "Infrastructure", name: "Infrastructure" },
-    permissions: role === "Admin" ? ALL_PERMISSIONS : ["ticket.read", "ticket.create"],
+    permissions:
+      role === "Admin" ? ALL_PERMISSIONS : ["ticket.read", "ticket.create", "division.read"],
   };
   await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({

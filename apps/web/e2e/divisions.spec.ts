@@ -25,12 +25,23 @@ test("AC-03.01 admin opens Division Management from the menu and searches the li
   await expect(page.getByText("Tidak ada data untuk ditampilkan.")).toBeVisible();
 });
 
-test("AC-03.01 a role that can only read divisions cannot open the screen", async ({ page }) => {
+test("AC-03.01 a role that can only read divisions opens the list without mutation controls", async ({
+  page,
+}) => {
   await stubAuthenticatedSession(page, "User");
   await stubDivisions(page);
-  await page.goto("/divisions");
-  await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki akses.");
-  await expect(page.getByRole("link", { name: "Division Management" })).toHaveCount(0);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Division Management" }).click();
+  await expect(page).toHaveURL(/\/divisions$/);
+  await expect(page.getByRole("heading", { name: "Division Management" })).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(6);
+  await expect(page.getByRole("button", { name: "New Division", exact: true })).toHaveCount(0);
+  for (const button of await page.getByRole("button", { name: "Update", exact: true }).all()) {
+    await expect(button).toBeDisabled();
+  }
+  for (const button of await page.getByRole("button", { name: "Delete", exact: true }).all()) {
+    await expect(button).toBeDisabled();
+  }
 });
 
 test.describe("division actions", () => {

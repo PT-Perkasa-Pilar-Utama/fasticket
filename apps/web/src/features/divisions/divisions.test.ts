@@ -22,9 +22,9 @@ describe("AC-03.01 access to Division Management", () => {
     expect(routeAllowed("/divisions", ADMIN)).toBe(true);
   });
 
-  it("keeps the screen closed for roles that can only read divisions", () => {
-    expect(routeAllowed("/divisions", USER)).toBe(false);
-    expect(routeAllowed("/divisions", ["division.read"])).toBe(false);
+  it("opens the screen for roles that can only read divisions", () => {
+    expect(routeAllowed("/divisions", USER)).toBe(true);
+    expect(routeAllowed("/divisions", ["division.read"])).toBe(true);
   });
 });
 

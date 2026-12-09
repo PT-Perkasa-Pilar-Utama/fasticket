@@ -107,13 +107,22 @@ test("real division CRUD persists after reload and a division with users is refu
   await expect(rowOf(page, IN_USE_DIVISION)).toHaveCount(1);
   expect(await listed(page, IN_USE_DIVISION)).toContain(IN_USE_DIVISION);
 });
-test("a role that can only read divisions cannot open the screen or change data (AC-03.01)", async ({
+test("a role that can only read divisions opens the list without mutation controls or API writes (AC-03.01)", async ({
   page,
 }) => {
   await login(page, (await state()).userToken);
-  await page.goto("/divisions");
-  await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki akses.");
-  await expect(page.getByRole("link", { name: "Division Management" })).toHaveCount(0);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Division Management" }).click();
+  await expect(page).toHaveURL(/\/divisions$/);
+  await expect(page.getByRole("heading", { name: "Division Management" })).toBeVisible();
+  await expect(rowOf(page, "Infrastructure")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "New Division", exact: true })).toHaveCount(0);
+  for (const button of await page.getByRole("button", { name: "Update", exact: true }).all()) {
+    await expect(button).toBeDisabled();
+  }
+  for (const button of await page.getByRole("button", { name: "Delete", exact: true }).all()) {
+    await expect(button).toBeDisabled();
+  }
   expect(
     (
       await page.request.post("/api/v1/divisions", {
