@@ -1,11 +1,7 @@
-import type { TicketPriority, TicketStatus } from "@fasticket/shared";
+import type { TicketPriority } from "@fasticket/shared";
 import { contractClient, type Endpoint, unwrap } from "../../lib/client";
-export interface PriorityTicket {
-  id: string;
-  priority: TicketPriority;
-  status: TicketStatus;
-  destinationDivision: { id: string; name: string };
-}
+import type { TicketDetail } from "../ticket-detail/api";
+export type PriorityTicket = TicketDetail;
 type Routes = {
   api: {
     v1: {

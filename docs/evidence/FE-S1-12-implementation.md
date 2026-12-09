@@ -1,6 +1,6 @@
 # FE-S1-12: Ticket priority control
 
-Date: 2026-12-09. Branch: `feat/FE-S1-12-ticket-priority`. Base: `origin/dev` at `dd9b6c8`. Reviewer: aryanibos. Assignee: Derrr805. Status: open for review, not marked done or merged.
+Date: 2026-12-09. Branch: `feat/FE-S1-12-ticket-priority`. Base: latest integrated `origin/dev` at `abdebfd` (merged normally for Round 1). Reviewer: aryanibos. Assignee: Derrr805. Status: open for review, not marked done or merged.
 
 ## Scope and behaviour
 
@@ -16,7 +16,7 @@ The destination lead selects High and saves it through the real priority endpoin
 
 - [Live screenshot](FE-S1-12-live.png)
 - [Card-specific live result](FE-S1-12-live-result.json)
-- Boundary browser tests: `apps/web/e2e/fe-12.spec.ts` (3 scenarios).
+- Boundary browser tests: `apps/web/e2e/fe-12.spec.ts` (7 scenarios, including embedded detail).
 - Live browser test and guarded fixture repository: `apps/web/e2e/live/fe-12.live.ts`, `fe-12.repository.ts`.
 
 Live verification uses production routes, services, repositories, HttpOnly cookie sessions and PostgreSQL 17; there is no page.route HTTP stub in the live flow. Database fixtures are restricted to the exact isolated test database and resource cleanup remains invocation-owned under the existing Docker lock. No demo runtime is included in this branch.
@@ -31,13 +31,28 @@ Supplied PNG/SVG exports for US 12, plus the Detail Tickets or Dashboard referen
 
 1. On the standalone branch: `bun install --frozen-lockfile`, `bun run typecheck`, `bun run test`, `bun run build`.
 2. From apps/web: `bun run test:e2e -- e2e/fe-12.spec.ts` with one headless Chrome worker.
-3. For live proof, use a disposable checkout containing the BE baseline above, latest dev and this FE branch, then run `bun run --cwd apps/web test:e2e:live`. The existing runner creates PostgreSQL, migrates/seeds, runs live tests and removes only its own Compose resources. Install Chrome and Docker first. The CLI resolver supports both normal and hoisted Bun installs.
-4. The live reporter now records the actual checkout HEAD and working-tree state instead of a historical hardcoded baseline. The identical harness portability/provenance fix is included in each independent card; it changes no application behaviour.
+3. For live proof, use a disposable checkout containing the BE baseline above, latest dev and this FE branch, then run `bun run --cwd apps/web test:e2e:live fe-12.live.ts`. The existing runner creates PostgreSQL, migrates/seeds, runs live tests and removes only its own Compose resources. Install Chrome and Docker first. The CLI resolver supports both normal and hoisted Bun installs.
+4. The live reporter now records the actual checkout HEAD and working-tree state instead of a historical hardcoded baseline. The shared harness is already in dev via FE-S1-11; this branch now has zero shared-harness diff against dev.
 
 Windows Application Control blocks the native Biome executable in this environment. Official Biome WASM 2.6.10 uses the repository configuration for lint and formatting verification; this is not a claim that the native combined check command ran successfully.
 
 ## Boundaries and remaining dependencies
 
-The standalone /tickets/:id/priority route permits review on this branch without FE-S1-11. Its ticket-panel.tsx export is discovered by the detail route when FE-S1-11 is merged. No import or branch ancestry depends on FE-S1-11. [COPY-TBD Q-35] The BA specifies the priority label change but no success-toast wording; Priority was Updated follows the existing feedback style and awaits TL copy review.
+The standalone /tickets/:id/priority route remains available. The detail route and full TicketDetail DTO are now present in dev via FE-S1-11, and this branch uses that merged baseline. The panel is discovered by the existing detail glob. The owner explicitly retained Setup Priority and Priority was Updated on 9 December 2026; see docs/decisions/2026-12-09-us12-priority-copy.md. This is an owner copy decision, not BA sign-off.
 
 Final local gates: workspace typecheck, live-spec TypeScript check, 59 unit/API tests and production build passed. Biome WASM reports zero lint errors and zero formatting differences. US 15 also passed the full 20-scenario existing/browser suite after updating the homepage session-guard assertions.
+
+
+## Round 1 review corrections
+
+- F1: editable and standalone headings now say Ticket Priority.
+- F2: unsaved priority is an explicit draft, never a mirrored server signal. Ticket ID is memoized before resetting the draft so parent object updates with the same ID do not clear it; save success resets it. Browser tests simulate real query focus/refetch while a draft exists, prove another server value arrives, preserve Urgent, then save it.
+- F3/F4: feature access helper uses shared ROLES and ticket.set_priority. DOM values are narrowed through TICKET_PRIORITIES.find without an assertion. Admin/destination HoD/Agent/User/other-division HoD cases are exercised.
+- F5: the frontend owner explicitly retained both Figma action and existing success text. The dated decision above replaces the unregistered copy tag; TL review remains authoritative.
+- F6: GET/POST use the full existing TicketDetail DTO, detail cache updates merge current metadata with the response, and the standalone route uses its own ticket-priority key. Mutation variables capture the ticket ID before the request. Embedded tests verify title/description remain after save.
+- F7: embedded Admin and HoD heading/refetch/save plus read-only User/Agent browser cases were added. The real API/PostgreSQL test now opens /tickets/:id, saves Medium to High, checks persisted value and audit, then proves creator cannot edit/direct POST is 403.
+- F8: FE-S1-12-live-result.json is the unmodified result of the scoped run `bun apps/web/e2e/live/run.ts fe-12.live.ts` on the documented existing local integration checkout. Its stats.expected=1 and tests length=1 agree. No per-card manual filtering or editing was used. Current source checksums are recorded separately in FE-S1-12-review-sources.json.
+- F9: origin/dev abdebfd was merged normally, without history rewriting. Both shared harness files now have zero diff against dev; the feature introduces no shared harness change.
+
+Latest checks: 7 scoped browser scenarios and 1 real API/PostgreSQL scenario passed. Workspace typecheck, 90 unit/API tests, production build and Biome WASM lint/format pass. The updated screenshot is the embedded Detail Ticket panel. Runtime BE prerequisites remain #16 and #17; no BE implementation or demo source is included.
+

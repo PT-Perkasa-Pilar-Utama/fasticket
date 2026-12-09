@@ -1,4 +1,4 @@
-import { TICKET_PRIORITIES, type TicketPriority } from "@fasticket/shared";
+import { TICKET_PRIORITIES } from "@fasticket/shared";
 import { For, Show } from "solid-js";
 import { Toast } from "../../components/feedback";
 import { Field, Notice } from "../../components/ui";
@@ -12,14 +12,17 @@ function PriorityForm(props: { model: PriorityModel }) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (m.canEdit() && !m.disabled()) m.mutation.mutate();
+        if (m.canEdit() && !m.disabled()) m.save();
       }}
     >
       <Field label="Priority">
         <select
           value={m.value()}
           disabled={m.disabled()}
-          onChange={(event) => m.setValue(event.currentTarget.value as TicketPriority)}
+          onChange={(event) => {
+            const priority = TICKET_PRIORITIES.find((value) => value === event.currentTarget.value);
+            if (priority) m.setValue(priority);
+          }}
         >
           <For each={TICKET_PRIORITIES}>
             {(priority) => <option value={priority}>{priority}</option>}
@@ -38,7 +41,7 @@ export default function PriorityPanel(props: PriorityProps) {
   return (
     <Show when={model.canEdit() || !props.embedded}>
       <section class="priority-panel">
-        <h2>{model.canEdit() ? "Assign Member" : "Ticket Priority"}</h2>
+        <h2>Ticket Priority</h2>
         <Toast text={model.notice()} onDismiss={() => model.setNotice("")} />
         <Show when={model.canEdit()} fallback={<p>{props.ticket.priority}</p>}>
           <PriorityForm model={model} />

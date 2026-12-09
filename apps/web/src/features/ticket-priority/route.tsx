@@ -9,7 +9,7 @@ import PriorityPanel from "./ticket-panel";
 function Priority() {
   const params = useParams();
   const ticket = createQuery(() => ({
-    queryKey: ["ticket-detail", params.id],
+    queryKey: ["ticket-priority", params.id],
     queryFn: () => loadPriorityTicket(params.id ?? ""),
     retry: false,
   }));

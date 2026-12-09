@@ -25,11 +25,17 @@ test("real priority defaults Medium, persists High and rejects unauthorized user
 }) => {
   const state = await repository("setup");
   await login(page, state.accounts.head.token);
-  await page.goto("/tickets/" + state.ticket.id + "/priority");
+  await page.goto("/tickets/" + state.ticket.id);
+  await expect(page.getByRole("heading", { name: "Ticket Priority", exact: true })).toBeVisible();
   await expect(page.getByLabel("Priority", { exact: true })).toHaveValue("Medium");
   await page.getByLabel("Priority", { exact: true }).selectOption("High");
   await page.getByRole("button", { name: "Setup Priority" }).click();
-  await expect(page.getByRole("status")).toHaveText("Priority was Updated");
+  await expect(page.locator(".priority-panel").getByRole("status")).toHaveText(
+    "Priority was Updated",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Live deployment issue", exact: true }),
+  ).toBeVisible();
   const record = await repository("inspect", state.ticket.id);
   expect(record.ticket.priority).toBe("High");
   expect(

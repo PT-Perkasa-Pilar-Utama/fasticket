@@ -1,0 +1,13 @@
+{
+  "integrationHead": "04e2e23526117bcf16e1cce9bdc5ff7edd3db0c7",
+  "devMerged": "abdebfd42f2ffbdac7656ef515b9454895a381ef",
+  "normalization": "LF",
+  "sourceFilesSha256": {
+    "apps/web/src/features/ticket-priority/access.ts": "f577d25ca0f5d4712cfc970e3218599232fd820158e8c9ff464e78b366a80648",
+    "apps/web/src/features/ticket-priority/api.ts": "79eeda2462034c3d044ca89a26f8bb18489f11f1446de90fe1d701416dced1af",
+    "apps/web/src/features/ticket-priority/route.tsx": "04a9d1c27fea14f284bbc7720c53c526c8576616ccd772db122a2a478a1d6d6a",
+    "apps/web/src/features/ticket-priority/state.ts": "48af16f42e1a3fe1f6227755d33f87768c68f1201077126c12a79f7b31142e43",
+    "apps/web/src/features/ticket-priority/ticket-panel.tsx": "b61e24947d497d27b160b40c09e2333dbe4b6fda228df01671b4669e6079bb43",
+    "apps/web/e2e/live/fe-12.live.ts": "c0b1b96fb192d260617468a4a517c8553388215663195412af9cbc94ba1d38cb"
+  }
+}

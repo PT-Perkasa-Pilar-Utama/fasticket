@@ -44,7 +44,9 @@ test("destination lead sees server Medium default and persists High only after S
   await page.getByLabel("Priority", { exact: true }).selectOption("High");
   expect(posted).toBe(0);
   await page.getByRole("button", { name: "Setup Priority" }).click();
-  await expect(page.getByRole("status")).toHaveText("Priority was Updated");
+  await expect(page.locator(".priority-panel").getByRole("status")).toHaveText(
+    "Priority was Updated",
+  );
   expect(posted).toBe(1);
   expect(stored.priority).toBe("High");
 });
@@ -87,3 +89,61 @@ test("failed priority update preserves selection and shows service error (AC-12.
   await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki akses.");
   await expect(page.getByLabel("Priority", { exact: true })).toHaveValue("Urgent");
 });
+
+for (const role of ["Admin", "Head of Division"]) {
+  test(`embedded ${role} preserves unsaved choice across detail refetch and saves full ticket`, async ({
+    page,
+  }) => {
+    let stored = { ...ticket, status: "Acknowledged" };
+    let reads = 0;
+    await page.route("**/api/v1/auth/me", (route) =>
+      route.fulfill({ json: { data: { ...actor, role: { id: role, name: role } } } }),
+    );
+    await page.route("**/api/v1/tickets/" + id, (route) => {
+      reads++;
+      return route.fulfill({ json: { data: stored } });
+    });
+    await page.route("**/api/v1/tickets/" + id + "/priority", (route) => {
+      stored = { ...stored, priority: route.request().postDataJSON().priority };
+      return route.fulfill({ json: { data: stored } });
+    });
+    await page.goto("/tickets/" + id);
+    await expect(page.getByRole("heading", { name: "Ticket Priority", exact: true })).toBeVisible();
+    await page.getByLabel("Priority", { exact: true }).selectOption("Urgent");
+    const previous = reads;
+    stored = { ...stored, priority: "Low" };
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+      window.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+      window.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect.poll(() => reads).toBeGreaterThan(previous);
+    await expect(page.getByLabel("Priority", { exact: true })).toHaveValue("Urgent");
+    await page.getByRole("button", { name: "Setup Priority", exact: true }).click();
+    await expect(page.locator(".priority-panel").getByRole("status")).toHaveText(
+      "Priority was Updated",
+    );
+    expect(stored.priority).toBe("Urgent");
+    await expect(page.getByRole("heading", { name: ticket.title, exact: true })).toBeVisible();
+    await expect(page.getByText(ticket.description, { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Priority", { exact: true })).toHaveValue("Urgent");
+  });
+}
+
+for (const role of ["User", "Agent"]) {
+  test(`embedded ${role} has no priority editing controls`, async ({ page }) => {
+    await page.route("**/api/v1/auth/me", (route) =>
+      route.fulfill({ json: { data: { ...actor, role: { id: role, name: role } } } }),
+    );
+    await page.route("**/api/v1/tickets/" + id, (route) =>
+      route.fulfill({ json: { data: ticket } }),
+    );
+    await page.goto("/tickets/" + id);
+    await expect(page.getByRole("heading", { name: ticket.title, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Setup Priority", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+  });
+}
