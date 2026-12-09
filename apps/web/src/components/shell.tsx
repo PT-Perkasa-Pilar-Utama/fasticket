@@ -1,6 +1,7 @@
 import { A, type RouteSectionProps, useLocation } from "@solidjs/router";
 import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import Notifications from "../features/notifications/panel";
 import { message } from "../lib/client";
 import { features } from "../lib/feature-routes";
 import { navigation, routeAllowed } from "../lib/navigation";
@@ -49,6 +50,7 @@ export function Shell(props: RouteSectionProps) {
           Fasticket
         </A>
         <div class="account">
+          <Notifications />
           <button
             type="button"
             class="profile"
