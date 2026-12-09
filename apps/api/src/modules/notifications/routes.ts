@@ -14,12 +14,25 @@ const ALLOWED_LIST_QUERY_KEYS = new Set(["page", "pageSize", "unreadOnly"]);
 
 const ListNotificationsRouteQuerySchema = t.Object(
   {
-    page: t.Optional(t.Numeric({ minimum: 1 })),
-    pageSize: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
+    page: t.Optional(t.Numeric({ minimum: 1, multipleOf: 1 })),
+    pageSize: t.Optional(t.Numeric({ minimum: 1, maximum: 100, multipleOf: 1 })),
     unreadOnly: t.Optional(t.BooleanString()),
   },
   { additionalProperties: false },
 );
+
+function assertIntegerPagination(page: number | undefined, pageSize: number | undefined): void {
+  const fields: Array<{ field: string; message: string }> = [];
+  if (page !== undefined && !Number.isInteger(page)) {
+    fields.push({ field: "page", message: "Halaman harus berupa bilangan bulat." });
+  }
+  if (pageSize !== undefined && !Number.isInteger(pageSize)) {
+    fields.push({ field: "pageSize", message: "Ukuran halaman harus berupa bilangan bulat." });
+  }
+  if (fields.length > 0) {
+    throw validationError("Parameter paginasi tidak valid.", fields);
+  }
+}
 
 function assertAllowedNotificationQueryKeys(request: Request): void {
   const url = new URL(request.url);
@@ -41,6 +54,7 @@ export function createNotificationsRoutes(deps: NotificationsRoutesDeps) {
       async ({ request, query }) => {
         const actor = await authenticateRequest(request, deps.resolveSession);
         assertAllowedNotificationQueryKeys(request);
+        assertIntegerPagination(query.page, query.pageSize);
         return deps.service.list(actor, query);
       },
       { query: ListNotificationsRouteQuerySchema },

@@ -249,5 +249,20 @@ describe("US-14 Notifications API", () => {
     expect(((await badQuery.json()) as { error: { code: string } }).error.code).toBe(
       "VALIDATION_ERROR",
     );
+
+    for (const url of [
+      "http://localhost/api/v1/notifications?page=1.5",
+      "http://localhost/api/v1/notifications?pageSize=2.5",
+    ]) {
+      const fractional = await app.handle(
+        new Request(url, {
+          headers: { cookie: `${SESSION_COOKIE_NAME}=agent-token` },
+        }),
+      );
+      expect(fractional.status).toBe(422);
+      expect(((await fractional.json()) as { error: { code: string } }).error.code).toBe(
+        "VALIDATION_ERROR",
+      );
+    }
   });
 });
