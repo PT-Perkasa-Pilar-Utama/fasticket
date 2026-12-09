@@ -94,3 +94,11 @@ export const ListTicketsQuerySchema = Type.Object(
   { additionalProperties: false },
 );
 export type ListTicketsQuery = Static<typeof ListTicketsQuerySchema>;
+
+export const SetTicketPriorityInputSchema = Type.Object(
+  {
+    priority: TicketPrioritySchema,
+  },
+  { additionalProperties: false },
+);
+export type SetTicketPriorityInput = Static<typeof SetTicketPriorityInputSchema>;
