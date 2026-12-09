@@ -1,21 +1,22 @@
+import { TICKET_LIST_PAGE_SIZE } from "@fasticket/shared";
+import { useNavigate } from "@solidjs/router";
 import "./tickets.css";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createSignal, Show } from "solid-js";
 import { Notice, PageHeading, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
 import { getSession } from "../../lib/session";
-import { canCreateTicket } from "./access";
-import { type CreatedTicket, listTickets, type TicketFilters, type TicketRow } from "./api";
+import { canCreateTicket, canViewTicketDetail } from "./access";
+import { type CreatedTicket, listTickets, type TicketFilters } from "./api";
 import { Filters } from "./filters";
 import { TicketForm } from "./form";
-import { TicketPreview } from "./preview";
 import { TicketSuccess } from "./success";
 import { TicketTable } from "./table";
 
 function AllTickets() {
   const cache = useQueryClient();
+  const navigate = useNavigate();
   const [filters, setFilters] = createSignal<TicketFilters>({});
-  const [preview, setPreview] = createSignal<TicketRow>();
   const [page, setPage] = createSignal(1);
   const [creating, setCreating] = createSignal(false);
   const [created, setCreated] = createSignal<CreatedTicket>();
@@ -57,17 +58,18 @@ function AllTickets() {
             </>
           }
         >
-          <TicketTable tickets={tickets.data?.data ?? []} onView={setPreview} />
+          <TicketTable
+            canView={canViewTicketDetail(actor.data)}
+            tickets={tickets.data?.data ?? []}
+            onView={(ticket) => navigate(`/tickets/${ticket.id}`)}
+          />
           <Pagination
             page={page()}
             total={tickets.data?.meta?.total ?? tickets.data?.data.length ?? 0}
-            size={6}
+            size={TICKET_LIST_PAGE_SIZE}
             onPage={setPage}
           />
         </Show>
-      </Show>
-      <Show when={preview()}>
-        {(ticket) => <TicketPreview ticket={ticket()} onClose={() => setPreview(undefined)} />}
       </Show>
       <Show when={creating() && canCreateTicket(actor.data)}>
         <TicketForm onClose={() => setCreating(false)} onCreated={saved} />

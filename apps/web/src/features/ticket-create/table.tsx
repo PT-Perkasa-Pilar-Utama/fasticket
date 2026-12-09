@@ -10,7 +10,11 @@ const statusClass: Record<TicketStatus, string> = {
   Fixed: "fixed",
   Done: "done",
 };
-export function TicketTable(props: { tickets: TicketRow[]; onView: (ticket: TicketRow) => void }) {
+export function TicketTable(props: {
+  tickets: TicketRow[];
+  canView: boolean;
+  onView: (ticket: TicketRow) => void;
+}) {
   return (
     <div class="ticket-table-wrap">
       <table class="ticket-table">
@@ -39,25 +43,27 @@ export function TicketTable(props: { tickets: TicketRow[]; onView: (ticket: Tick
                   </span>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    class="icon-button"
-                    aria-label={`View ${ticket.code}`}
-                    onClick={() => props.onView(ticket)}
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.3"
-                      aria-hidden="true"
+                  <Show when={props.canView}>
+                    <button
+                      type="button"
+                      class="icon-button"
+                      aria-label={`View ${ticket.code}`}
+                      onClick={() => props.onView(ticket)}
                     >
-                      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  </button>
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        aria-hidden="true"
+                      >
+                        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </Show>
                 </td>
               </tr>
             )}
