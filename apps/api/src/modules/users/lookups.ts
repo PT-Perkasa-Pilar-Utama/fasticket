@@ -21,3 +21,33 @@ export async function findDivisionHeadUserIds(
     );
   return rows.map((row) => row.id);
 }
+
+export interface ActiveAgentRef {
+  id: string;
+  name: string;
+  username: string;
+}
+
+export async function findActiveAgentInDivision(
+  userId: string,
+  divisionId: string,
+  executor: DbExecutor = db,
+): Promise<ActiveAgentRef | null> {
+  const rows = await executor
+    .select({ id: users.id, name: users.name, username: users.username })
+    .from(users)
+    .innerJoin(roles, eq(users.roleId, roles.id))
+    .where(
+      and(
+        eq(users.id, userId),
+        eq(users.divisionId, divisionId),
+        eq(roles.name, "Agent"),
+        eq(users.isActive, true),
+        isNull(users.deletedAt),
+        isNull(roles.deletedAt),
+      ),
+    )
+    .for("share", { of: users })
+    .limit(1);
+  return rows[0] ?? null;
+}

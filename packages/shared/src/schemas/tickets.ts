@@ -102,3 +102,11 @@ export const SetTicketPriorityInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type SetTicketPriorityInput = Static<typeof SetTicketPriorityInputSchema>;
+
+export const AssignTicketInputSchema = Type.Object(
+  {
+    assigneeId: UuidStringSchema,
+  },
+  { additionalProperties: false },
+);
+export type AssignTicketInput = Static<typeof AssignTicketInputSchema>;
