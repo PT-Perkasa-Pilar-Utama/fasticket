@@ -55,4 +55,3 @@ Final local gates: workspace typecheck, live-spec TypeScript check, 59 unit/API 
 - F9: origin/dev abdebfd was merged normally, without history rewriting. Both shared harness files now have zero diff against dev; the feature introduces no shared harness change.
 
 Latest checks: 7 scoped browser scenarios and 1 real API/PostgreSQL scenario passed. Workspace typecheck, 90 unit/API tests, production build and Biome WASM lint/format pass. The updated screenshot is the embedded Detail Ticket panel. Runtime BE prerequisites remain #16 and #17; no BE implementation or demo source is included.
-
