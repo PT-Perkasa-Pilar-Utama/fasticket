@@ -9,9 +9,8 @@ async function load(id: string, actor: Actor | undefined, cache: QueryClient) {
   const ticket = await getDetail(id);
   const canAcknowledge =
     actor?.permissions.includes("ticket.update") &&
-    (actor.role.name === "Admin" ||
-      (actor.role.name === "Head of Division" &&
-        actor.division.id === ticket.destinationDivision.id));
+    actor.role.name === "Head of Division" &&
+    actor.division.id === ticket.destinationDivision.id;
   if (ticket.status !== "Open" || !canAcknowledge) return ticket;
   const updated = await acknowledge(ticket.id);
   await Promise.all([

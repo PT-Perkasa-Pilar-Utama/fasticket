@@ -63,7 +63,9 @@ test("creator and assigned Agent read detail without acknowledging; inaccessible
     return route.fulfill({ status: 403 });
   });
   await page.goto("/tickets/" + id);
-  await expect(page.getByText("Medium", { exact: true })).toBeVisible();
+  await expect(page.locator(".detail-status")).toHaveText("In Progress");
+  await expect(page.locator(".detail-fields")).not.toContainText("Priority");
+  await expect(page.locator(".detail-fields")).not.toContainText("Assigned to");
   expect(reads).toBe(1);
   expect(writes).toBe(0);
   await page.route("**/api/v1/tickets/" + id, (route) =>
@@ -129,3 +131,37 @@ test("attachment preview and authenticated download use returned attachment ID (
   await page.getByRole("button", { name: "Download screenshot.png", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("screenshot.png");
 });
+
+for (const persona of [
+  { role: "Admin", division: "Infrastructure" },
+  { role: "Head of Division", division: "HR" },
+  { role: "User", division: "Infrastructure" },
+  { role: "Agent", division: "Infrastructure" },
+]) {
+  test(`${persona.role} in ${persona.division} reads Open without acknowledging`, async ({
+    page,
+  }) => {
+    let writes = 0;
+    await page.route("**/api/v1/auth/me", (route) =>
+      route.fulfill({
+        json: {
+          data: {
+            ...actor,
+            role: { id: persona.role, name: persona.role },
+            division: { id: persona.division, name: persona.division },
+          },
+        },
+      }),
+    );
+    await page.route("**/api/v1/tickets/" + id, (route) =>
+      route.fulfill({ json: { data: ticket } }),
+    );
+    await page.route("**/api/v1/tickets/" + id + "/acknowledge", (route) => {
+      writes++;
+      return route.fulfill({ json: { data: { ...ticket, status: "Acknowledged" } } });
+    });
+    await page.goto("/tickets/" + id);
+    await expect(page.locator(".detail-status")).toHaveText("Open");
+    expect(writes).toBe(0);
+  });
+}

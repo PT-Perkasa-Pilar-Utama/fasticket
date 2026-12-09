@@ -22,7 +22,10 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   const read = await ticket.getByLabel("Read", { exact: true }).boundingBox();
   const special = await ticket.getByLabel("assign_member", { exact: true }).boundingBox();
   expect(read?.y).toBe(create?.y);
-  expect(special?.y).toBeGreaterThan(create?.y ?? 0);
+  expect(special?.y).toBe(create?.y);
+  const priority = await ticket.getByLabel("set_priority", { exact: true }).boundingBox();
+  expect(priority?.y).toBeGreaterThan(create?.y ?? 0);
+  await dialog.screenshot({ path: "../../docs/evidence/FE-role-review-add.png" });
   await page.getByLabel("Role Name").fill("Head of Sales");
   await page.getByLabel("Description", { exact: true }).fill("Head of sales");
   await page
@@ -41,6 +44,7 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   await expect(page.getByRole("checkbox").first()).toBeDisabled();
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
   await expect(dialog.locator("dd").first()).toHaveText("Head of Sales");
+  await dialog.screenshot({ path: "../../docs/evidence/FE-role-review-view.png" });
   expect(
     await dialog
       .getByRole("checkbox")
@@ -49,6 +53,7 @@ test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ p
   ).toBe("rgb(56, 79, 216)");
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
   await card.getByRole("button", { name: "Update", exact: true }).click();
+  await dialog.screenshot({ path: "../../docs/evidence/FE-role-review-edit.png" });
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await card.getByRole("button", { name: "Update", exact: true }).click();
   await page.getByLabel("assign_member", { exact: true }).check();

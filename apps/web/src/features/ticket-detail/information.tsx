@@ -14,8 +14,6 @@ export function Information(props: { ticket: TicketDetail }) {
     ["Project", props.ticket.project?.name ?? "-"],
     ["Category", props.ticket.category.name],
     ["Created by", props.ticket.createdBy.name],
-    ["Assigned to", props.ticket.assignee?.name ?? "-"],
-    ["Priority", props.ticket.priority],
   ];
   return (
     <section class="detail-panel">

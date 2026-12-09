@@ -1,0 +1,25 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live fe-11.live.ts",
+  "checkout": {
+    "head": "04e2e23526117bcf16e1cce9bdc5ff7edd3db0c7",
+    "workingTree": "M apps/web/e2e/live/result.ts\n M apps/web/e2e/live/run.ts\n M apps/web/e2e/session-security.spec.ts\n M apps/web/src/App.tsx\n M apps/web/src/components/shell.tsx\n M apps/web/src/lib/client.ts\n M apps/web/src/routes/Dashboard.tsx\n?? apps/web/e2e/fe-11.spec.ts\n?? apps/web/e2e/fe-12.spec.ts\n?? apps/web/e2e/fe-14.spec.ts\n?? apps/web/e2e/fe-15.spec.ts\n?? apps/web/e2e/live/fe-11.live.ts\n?? apps/web/e2e/live/fe-11.repository.ts\n?? apps/web/e2e/live/fe-12.live.ts\n?? apps/web/e2e/live/fe-12.repository.ts\n?? apps/web/e2e/live/fe-14.live.ts\n?? apps/web/e2e/live/fe-14.repository.ts\n?? apps/web/e2e/live/fe-15.live.ts\n?? apps/web/e2e/live/fe-15.repository.ts\n?? apps/web/src/features/dashboard/\n?? apps/web/src/features/notifications/\n?? apps/web/src/features/ticket-detail/\n?? apps/web/src/features/ticket-priority/\n?? docs/api-specs/FE-S1-11-attachment-contract.md\n?? docs/evidence/FE-S1-11-implementation.md\n?? docs/evidence/FE-S1-11-live-result.json\n?? docs/evidence/FE-S1-11-live.png\n?? docs/evidence/FE-S1-12-implementation.md\n?? docs/evidence/FE-S1-12-live-result.json\n?? docs/evidence/FE-S1-12-live.png\n?? docs/evidence/FE-S1-14-implementation.md\n?? docs/evidence/FE-S1-14-live-result.json\n?? docs/evidence/FE-S1-14-live.png\n?? docs/evidence/FE-S1-15-implementation.md\n?? docs/evidence/FE-S1-15-live-result.json\n?? docs/evidence/FE-S1-15-live.png"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-09T05:29:34.582Z",
+    "duration": 5564.602999999999,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real detail reads, acknowledgement persists with audit, Agent and scope denial (AC-11.01-04, AC-11.10)",
+      "status": "passed",
+      "durationMs": 2569
+    }
+  ]
+}
