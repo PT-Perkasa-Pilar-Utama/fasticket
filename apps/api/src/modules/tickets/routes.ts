@@ -1,7 +1,7 @@
 import { type ApiFieldError, UUID_PATTERN } from "@fasticket/shared";
 import { Elysia } from "elysia";
 import { authorizeRequest, type SessionResolver } from "../../shared/auth";
-import { validationError } from "../../shared/errors";
+import { forbiddenError, validationError } from "../../shared/errors";
 import { createRequestId, extractRequestMeta } from "../../shared/http";
 import { resolveActorFromSession } from "../users/service";
 import {
@@ -110,6 +110,9 @@ export function createTicketsRoutes(
     "/",
     async ({ request, set }) => {
       const actor = await authorizeRequest(request, "ticket", "create", resolveSession);
+      if (actor.roleName === "Admin") {
+        throw forbiddenError("Admin tidak diizinkan membuat tiket.");
+      }
       const form = await request.formData();
       const input = parseCreateTicketForm(form);
       const meta = extractRequestMeta(request, createRequestId());

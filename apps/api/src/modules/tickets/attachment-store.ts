@@ -27,8 +27,16 @@ export interface StoredAttachmentResult {
 }
 
 export interface AttachmentStore {
-  put(ticketId: string, attachment: ValidatedAttachment): Promise<StoredAttachmentResult>;
+  put(
+    ticketId: string,
+    attachment: ValidatedAttachment,
+    storageKey?: string,
+  ): Promise<StoredAttachmentResult>;
   delete(storageKey: string): Promise<void>;
+}
+
+export function allocateAttachmentStorageKey(ticketId: string, ext: "jpg" | "png"): string {
+  return `${ticketId}/${crypto.randomUUID()}.${ext}`;
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
@@ -87,8 +95,8 @@ export async function validateUploadedAttachments(
 }
 
 export const localAttachmentStore: AttachmentStore = {
-  async put(ticketId, attachment) {
-    const storageKey = `${ticketId}/${crypto.randomUUID()}.${attachment.ext}`;
+  async put(ticketId, attachment, preallocatedKey) {
+    const storageKey = preallocatedKey ?? allocateAttachmentStorageKey(ticketId, attachment.ext);
     const fullPath = join(env.UPLOAD_DIR, storageKey);
     await mkdir(dirname(fullPath), { recursive: true });
     await Bun.write(fullPath, attachment.bytes);
@@ -115,8 +123,8 @@ export function createMemoryAttachmentStore(): AttachmentStore & {
   const files = new Map<string, Uint8Array>();
   return {
     files,
-    async put(ticketId, attachment) {
-      const storageKey = `${ticketId}/${crypto.randomUUID()}.${attachment.ext}`;
+    async put(ticketId, attachment, preallocatedKey) {
+      const storageKey = preallocatedKey ?? allocateAttachmentStorageKey(ticketId, attachment.ext);
       files.set(storageKey, attachment.bytes);
       return {
         storageKey,

@@ -61,6 +61,7 @@ export interface TicketsRepository {
   runInTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T>;
   nextDailyTicketNumber(isoDay: string, executor?: DbExecutor): Promise<number>;
   insertTicket(values: TicketInsertValues, executor?: DbExecutor): Promise<string>;
+  deleteTicketById(id: string, executor?: DbExecutor): Promise<void>;
   insertAttachments(rows: readonly AttachmentInsertRow[], executor?: DbExecutor): Promise<void>;
   findTicketDtoById(id: string, executor?: DbExecutor): Promise<TicketDto | null>;
   hasTicketsForUser(userId: string, executor?: DbExecutor): Promise<boolean>;
@@ -249,6 +250,10 @@ export const drizzleTicketsRepository: TicketsRepository = {
     const created = rows[0];
     if (!created) throw new Error("Failed to insert ticket");
     return created.id;
+  },
+
+  async deleteTicketById(id, executor = db) {
+    await executor.delete(tickets).where(eq(tickets.id, id));
   },
 
   async insertAttachments(rows, executor = db) {

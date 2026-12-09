@@ -57,11 +57,12 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 3. Start a transaction.
 4. Increment the daily counter and build the code (section 6.5 of the data model).
 5. Insert the ticket with status Open and priority Medium.
-6. Insert attachments and files.
+6. Insert attachment metadata rows with preallocated storage keys.
 7. Insert a notification for the destination division lead.
-8. Emit `ticket.created`; run workflows after commit.
-9. Audit `ticket.created`.
-10. Return `201` with the code for the modal (AC-08.02).
+8. Audit `ticket.created` and commit the transaction.
+9. Write attachment files to storage after commit (compensating by deleting written files and removing the ticket if storage write fails).
+10. Emit `ticket.created`; run workflows after commit.
+11. Return `201` with the code for the modal (AC-08.02).
 
 **Output:** `201` with `{ data: Ticket DTO }`; the modal shows `code` and a copy button (AC-08.03).
 

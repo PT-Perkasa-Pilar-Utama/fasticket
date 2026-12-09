@@ -28,19 +28,30 @@ function waitMs(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function loadSeedContext(): Promise<{ actor: Actor; divisionId: string }> {
+async function loadSeedContext(): Promise<{
+  adminActor: Actor;
+  creatorActor: Actor;
+  divisionId: string;
+}> {
   const [adminRow] = await db.select().from(users).where(eq(users.username, "admin")).limit(1);
   const [divRow] = await db.select().from(divisions).where(isNull(divisions.deletedAt)).limit(1);
   if (!adminRow || !divRow) {
     throw new Error("Seed data required: run bun run db:migrate && bun run db:seed first.");
   }
   return {
-    actor: {
+    adminActor: {
       userId: adminRow.id,
       roleId: adminRow.roleId,
       roleName: "Admin",
       divisionId: adminRow.divisionId,
-      permissions: new Set(["ticket.create", "category.create", "project.create"]),
+      permissions: new Set(["category.create", "project.create"]),
+    },
+    creatorActor: {
+      userId: adminRow.id,
+      roleId: adminRow.roleId,
+      roleName: "User",
+      divisionId: adminRow.divisionId,
+      permissions: new Set(["ticket.create"]),
     },
     divisionId: divRow.id,
   };
@@ -82,12 +93,12 @@ afterAll(async () => {
 
 describe("PostgreSQL integration: ticket creation vs category/project delete concurrency (AC-08.02)", () => {
   it("blocks createTicket on FOR SHARE until FOR UPDATE category delete commits, then rejects with VALIDATION_ERROR", async () => {
-    const { actor, divisionId } = await loadSeedContext();
+    const { adminActor, creatorActor, divisionId } = await loadSeedContext();
     const suffix = `${Date.now()}_cat`;
     const meta = { requestId: `req-${suffix}`, ipAddress: "127.0.0.1", userAgent: TEST_USER_AGENT };
 
     const category = await categoriesService.createCategory(
-      actor,
+      adminActor,
       { name: `PgTktCat_${suffix}` },
       meta,
     );
@@ -115,7 +126,7 @@ describe("PostgreSQL integration: ticket creation vs category/project delete con
     let createSettled = false;
     const createPromise = ticketCreatorService
       .createTicket(
-        actor,
+        creatorActor,
         {
           title: "Race Ticket Cat",
           description: "Should fail when category archived",
@@ -151,19 +162,19 @@ describe("PostgreSQL integration: ticket creation vs category/project delete con
   });
 
   it("blocks createTicket on FOR SHARE until FOR UPDATE project delete commits, then rejects with VALIDATION_ERROR", async () => {
-    const { actor, divisionId } = await loadSeedContext();
+    const { adminActor, creatorActor, divisionId } = await loadSeedContext();
     const suffix = `${Date.now()}_proj`;
     const meta = { requestId: `req-${suffix}`, ipAddress: "127.0.0.1", userAgent: TEST_USER_AGENT };
 
     const category = await categoriesService.createCategory(
-      actor,
+      adminActor,
       { name: `PgTktCat_${suffix}` },
       meta,
     );
     createdCategoryIds.push(category.id);
 
     const project = await projectsService.createProject(
-      actor,
+      adminActor,
       { name: `PgTktProj_${suffix}`, startDate: "2026-01-01", endDate: "2026-12-31" },
       meta,
     );
@@ -191,7 +202,7 @@ describe("PostgreSQL integration: ticket creation vs category/project delete con
     let createSettled = false;
     const createPromise = ticketCreatorService
       .createTicket(
-        actor,
+        creatorActor,
         {
           title: "Race Ticket Proj",
           description: "Should fail when project archived",
@@ -224,5 +235,61 @@ describe("PostgreSQL integration: ticket creation vs category/project delete con
     expect((createError as DomainError).code).toBe(ERROR_CODES.VALIDATION_ERROR);
     expect((createError as DomainError).status).toBe(422);
     expect(await countActiveTicketsOnArchivedRefs()).toBe(0);
+  });
+
+  it("issues unique sequential ticket codes under concurrent PostgreSQL creates (AC-08.06)", async () => {
+    const { adminActor, creatorActor, divisionId } = await loadSeedContext();
+    const suffix = `${Date.now()}_seq`;
+    const meta = { requestId: `req-${suffix}`, ipAddress: "127.0.0.1", userAgent: TEST_USER_AGENT };
+
+    const category = await categoriesService.createCategory(
+      adminActor,
+      { name: `PgTktSeqCat_${suffix}` },
+      meta,
+    );
+    createdCategoryIds.push(category.id);
+
+    const created = await Promise.all(
+      Array.from({ length: 5 }, (_, idx) =>
+        ticketCreatorService.createTicket(
+          creatorActor,
+          {
+            title: `Concurrent PG Ticket ${idx + 1}`,
+            description: "Verifying PostgreSQL sequential ticket codes",
+            categoryId: category.id,
+            destinationDivisionId: divisionId,
+            projectId: null,
+            attachments: [],
+          },
+          { ...meta, requestId: `req-${suffix}-${idx}` },
+        ),
+      ),
+    );
+
+    for (const ticket of created) {
+      createdTicketIds.push(ticket.id);
+    }
+
+    const persisted = await db
+      .select({ id: tickets.id, code: tickets.ticketCode })
+      .from(tickets)
+      .where(
+        inArray(
+          tickets.id,
+          created.map((t) => t.id),
+        ),
+      );
+
+    expect(persisted).toHaveLength(5);
+    const codes = persisted.map((row) => row.code).sort();
+    expect(new Set(codes).size).toBe(5);
+
+    const dayPrefixes = new Set(codes.map((code) => code.slice(0, 12)));
+    expect(dayPrefixes.size).toBe(1);
+
+    const seqNums = codes.map((code) => Number(code.slice(13)));
+    for (let i = 1; i < seqNums.length; i += 1) {
+      expect(seqNums[i]).toBe((seqNums[i - 1] ?? 0) + 1);
+    }
   });
 });

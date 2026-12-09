@@ -1,7 +1,12 @@
 import { DEFAULT_TICKET_PRIORITY, type TicketDto } from "@fasticket/shared";
 import type { Actor } from "../../shared/auth";
 import type { DbExecutor } from "../../shared/db/client";
-import { getPgErrorInfo, notFoundError, validationError } from "../../shared/errors";
+import {
+  forbiddenError,
+  getPgErrorInfo,
+  notFoundError,
+  validationError,
+} from "../../shared/errors";
 import { emitDomainEvent } from "../../shared/events";
 import type { RequestMeta } from "../../shared/http";
 import { type RecordAuditInput, recordAudit } from "../audit/service";
@@ -15,6 +20,7 @@ import {
 import { findDivisionHeadUserIds } from "../users/lookups";
 import {
   type AttachmentStore,
+  allocateAttachmentStorageKey,
   localAttachmentStore,
   type ValidatedAttachment,
   validateUploadedAttachments,
@@ -83,29 +89,55 @@ async function validateTicketReferences(
   }
 }
 
-async function persistAttachmentsForTicket(
-  store: AttachmentStore,
+interface PendingAttachmentWrite {
+  storageKey: string;
+  attachment: ValidatedAttachment;
+}
+
+interface CreatedTicketCommit {
+  ticketId: string;
+  code: string;
+  pendingFiles: PendingAttachmentWrite[];
+}
+
+function buildPendingAttachments(
   ticketId: string,
   uploadedById: string,
   validated: readonly ValidatedAttachment[],
-): Promise<AttachmentInsertRow[]> {
-  const stored: AttachmentInsertRow[] = [];
+): { rows: AttachmentInsertRow[]; pendingFiles: PendingAttachmentWrite[] } {
+  const rows: AttachmentInsertRow[] = [];
+  const pendingFiles: PendingAttachmentWrite[] = [];
+  for (const item of validated) {
+    const storageKey = allocateAttachmentStorageKey(ticketId, item.ext);
+    rows.push({
+      ticketId,
+      uploadedById,
+      originalName: item.originalName,
+      mimeType: item.mimeType,
+      sizeBytes: item.sizeBytes,
+      storageKey,
+      sha256: item.sha256,
+    });
+    pendingFiles.push({ storageKey, attachment: item });
+  }
+  return { rows, pendingFiles };
+}
+
+async function writeAttachmentsAfterCommit(
+  deps: CreateTicketServiceDeps,
+  ticketId: string,
+  pendingFiles: readonly PendingAttachmentWrite[],
+): Promise<void> {
+  if (pendingFiles.length === 0) return;
+  const writtenKeys: string[] = [];
   try {
-    for (const item of validated) {
-      const saved = await store.put(ticketId, item);
-      stored.push({
-        ticketId,
-        uploadedById,
-        originalName: item.originalName,
-        mimeType: item.mimeType,
-        sizeBytes: saved.sizeBytes,
-        storageKey: saved.storageKey,
-        sha256: saved.sha256,
-      });
+    for (const item of pendingFiles) {
+      await deps.attachmentStore.put(ticketId, item.attachment, item.storageKey);
+      writtenKeys.push(item.storageKey);
     }
-    return stored;
   } catch (error) {
-    await Promise.all(stored.map((item) => store.delete(item.storageKey)));
+    await Promise.all(writtenKeys.map((key) => deps.attachmentStore.delete(key)));
+    await deps.repository.deleteTicketById(ticketId);
     throw error;
   }
 }
@@ -116,86 +148,82 @@ async function insertTicketWithCodeRetry(
   input: CreateTicketCommand,
   validatedFiles: readonly ValidatedAttachment[],
   meta: RequestMeta,
-): Promise<{ ticketId: string; code: string; storedKeys: string[] }> {
+): Promise<CreatedTicketCommit> {
   const { isoDay, compactDay } = getJakartaDayParts(deps.now());
-  const storedKeys: string[] = [];
 
-  try {
-    return await deps.repository.runInTransaction(async (tx) => {
-      await validateTicketReferences(deps, input, tx);
-      const sequence = await deps.repository.nextDailyTicketNumber(isoDay, tx);
-      const code = formatTicketCode(compactDay, sequence);
-      const ticketId = await deps.repository.insertTicket(
-        {
+  return deps.repository.runInTransaction(async (tx) => {
+    await validateTicketReferences(deps, input, tx);
+    const sequence = await deps.repository.nextDailyTicketNumber(isoDay, tx);
+    const code = formatTicketCode(compactDay, sequence);
+    const ticketId = await deps.repository.insertTicket(
+      {
+        ticketCode: code,
+        title: input.title,
+        description: input.description,
+        categoryId: input.categoryId,
+        projectId: input.projectId,
+        destinationDivisionId: input.destinationDivisionId,
+        createdById: actor.userId,
+        priority: DEFAULT_TICKET_PRIORITY,
+        status: "Open",
+      },
+      tx,
+    );
+
+    const { rows: attachmentRows, pendingFiles } = buildPendingAttachments(
+      ticketId,
+      actor.userId,
+      validatedFiles,
+    );
+    if (attachmentRows.length > 0) {
+      await deps.repository.insertAttachments(attachmentRows, tx);
+    }
+
+    const headIds = await deps.findDivisionHeadUserIds(input.destinationDivisionId, tx);
+    await deps.notifyUsers(
+      headIds.map((userId) => ({
+        userId,
+        ticketId,
+        type: "ticket_created",
+        title: `Tiket baru ${code}`,
+        body: input.title,
+      })),
+      tx,
+    );
+
+    await deps.recordAudit(
+      {
+        actorUserId: actor.userId,
+        action: "ticket.created",
+        entityType: "ticket",
+        entityId: ticketId,
+        metadata: {
           ticketCode: code,
-          title: input.title,
-          description: input.description,
           categoryId: input.categoryId,
-          projectId: input.projectId,
           destinationDivisionId: input.destinationDivisionId,
-          createdById: actor.userId,
-          priority: DEFAULT_TICKET_PRIORITY,
-          status: "Open",
+          projectId: input.projectId,
+          attachmentCount: validatedFiles.length,
         },
-        tx,
-      );
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      },
+      tx,
+    );
 
-      if (validatedFiles.length > 0) {
-        const attachmentRows = await persistAttachmentsForTicket(
-          deps.attachmentStore,
-          ticketId,
-          actor.userId,
-          validatedFiles,
-        );
-        storedKeys.push(...attachmentRows.map((row) => row.storageKey));
-        await deps.repository.insertAttachments(attachmentRows, tx);
-      }
-
-      const headIds = await deps.findDivisionHeadUserIds(input.destinationDivisionId, tx);
-      await deps.notifyUsers(
-        headIds.map((userId) => ({
-          userId,
-          ticketId,
-          type: "ticket_created",
-          title: `Tiket baru ${code}`,
-          body: input.title,
-        })),
-        tx,
-      );
-
-      await deps.recordAudit(
-        {
-          actorUserId: actor.userId,
-          action: "ticket.created",
-          entityType: "ticket",
-          entityId: ticketId,
-          metadata: {
-            ticketCode: code,
-            categoryId: input.categoryId,
-            destinationDivisionId: input.destinationDivisionId,
-            projectId: input.projectId,
-            attachmentCount: validatedFiles.length,
-          },
-          ipAddress: meta.ipAddress,
-          userAgent: meta.userAgent,
-        },
-        tx,
-      );
-
-      return { ticketId, code, storedKeys };
-    });
-  } catch (error) {
-    await Promise.all(storedKeys.map((key) => deps.attachmentStore.delete(key)));
-    throw error;
-  }
+    return { ticketId, code, pendingFiles };
+  });
 }
 
 export function createTicketCreator(deps: CreateTicketServiceDeps): CreateTicketService {
   return {
     async createTicket(actor, input, meta) {
+      if (actor.roleName === "Admin") {
+        throw forbiddenError("Admin tidak diizinkan membuat tiket.");
+      }
+
       const validatedFiles = await validateUploadedAttachments(input.attachments);
 
-      let created: { ticketId: string; code: string; storedKeys: string[] };
+      let created: CreatedTicketCommit;
       try {
         created = await insertTicketWithCodeRetry(deps, actor, input, validatedFiles, meta);
       } catch (error) {
@@ -206,6 +234,9 @@ export function createTicketCreator(deps: CreateTicketServiceDeps): CreateTicket
           throw error;
         }
       }
+
+      // Write attachment files strictly after DB commit (06-concurrency-and-transactions.md 6.4).
+      await writeAttachmentsAfterCommit(deps, created.ticketId, created.pendingFiles);
 
       const dto = await deps.repository.findTicketDtoById(created.ticketId);
       if (!dto) throw notFoundError("Tiket tidak ditemukan.");

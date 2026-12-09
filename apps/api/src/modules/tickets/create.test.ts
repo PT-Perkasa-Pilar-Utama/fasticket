@@ -88,6 +88,9 @@ function createTicketHarness() {
       });
       return id;
     },
+    async deleteTicketById(id) {
+      ticketsStore.delete(id);
+    },
     async insertAttachments(rows) {
       attachmentsStore.push(...rows);
       for (const row of rows) {
