@@ -46,6 +46,7 @@ async function accounts(ref: Refs) {
   const marker = crypto.randomUUID().slice(0, 8);
   const passwordHash = await Bun.password.hash(crypto.randomUUID(), { algorithm: "argon2id" });
   for (const [key, name, division] of [
+    ["admin", "Admin", ref.division],
     ["head", "Head of Division", ref.division],
     ["agent", "Agent", ref.division],
     ["user", "User", ref.other],

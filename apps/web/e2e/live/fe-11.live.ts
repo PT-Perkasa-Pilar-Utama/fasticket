@@ -37,6 +37,17 @@ test("real detail reads, acknowledgement persists with audit, Agent and scope de
   ).toBeVisible();
   await expect(page.locator(".detail-status")).toHaveText("Open");
   expect((await repository("inspect", state.ticket.id)).ticket.status).toBe("Open");
+  await login(page, state.accounts.admin.token);
+  await page.reload();
+  await expect(page.locator(".detail-status")).toHaveText("Open");
+  const adminRead = await repository("inspect", state.ticket.id);
+  expect(adminRead.ticket.status).toBe("Open");
+  expect(adminRead.ticket.acknowledged_at).toBeNull();
+  expect(
+    adminRead.audits.some((a: { action: string }) => a.action === "ticket.status_changed"),
+  ).toBe(false);
+  await expect(page.locator(".detail-fields")).not.toContainText("Priority");
+  await expect(page.locator(".detail-fields")).not.toContainText("Assigned to");
   await login(page, state.accounts.head.token);
   await page.reload();
   await expect(page.locator(".detail-status")).toHaveText("Acknowledged");

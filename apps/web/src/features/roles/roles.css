@@ -22,7 +22,7 @@
   margin: 0;
   min-width: 0;
   display: grid;
-  grid-template-columns: 1fr 328px;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
   align-items: start;
   gap: 16px;
   border: 0;
@@ -31,8 +31,8 @@
 }
 .role-dialog .permission-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 4px;
+  grid-template-columns: repeat(4, 72px) minmax(0, 1fr);
+  gap: 10px 6px;
   margin: 0;
   font-size: 12px;
   line-height: 16px;
@@ -42,7 +42,7 @@
   white-space: nowrap;
 }
 .permission-options .extra-permission {
-  grid-column: span 2;
+  grid-column: auto;
 }
 .role-dialog input[type="checkbox"] {
   appearance: none;
@@ -83,7 +83,7 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .role-dialog .permission-group {
     grid-template-columns: 1fr;
     gap: 8px;
