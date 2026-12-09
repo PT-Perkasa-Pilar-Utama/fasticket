@@ -6,7 +6,10 @@ export function NotificationItem(props: {
   item: Notification;
   onSelect: (event: MouseEvent) => void;
 }) {
-  const success = () => props.item.type === "ticket_done" || props.item.type === "ticket_fixed";
+  const success = () =>
+    props.item.type === "ticket_assigned" ||
+    props.item.type === "ticket_done" ||
+    props.item.type === "ticket_fixed";
   return (
     <li>
       <span class="notification-symbol" classList={{ success: success() }} aria-hidden="true">
@@ -17,9 +20,21 @@ export function NotificationItem(props: {
           stroke="currentColor"
           fill="none"
           stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d={success() ? "m6 12 4 4 8-9" : "M12 5v9 M12 18h.01"} />
+          <Show
+            when={success()}
+            fallback={
+              <>
+                <path d="M12 6v8" />
+                <circle cx="12" cy="18" r="1" fill="currentColor" stroke="none" />
+              </>
+            }
+          >
+            <path d="m6 12 4 4 8-9" />
+          </Show>
         </svg>
       </span>
       <div>

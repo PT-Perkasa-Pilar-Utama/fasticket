@@ -48,6 +48,16 @@ test("notification badge, panel read-all and ticket navigation (AC-14.01-02)", a
             readAt: null,
             createdAt: ticket.createdAt,
           },
+          {
+            id: "assigned",
+            type: "ticket_assigned",
+            title: "Status Ticket menjadi In Progress",
+            body: null,
+            ticketId: null,
+            ticketCode: null,
+            readAt: null,
+            createdAt: ticket.createdAt,
+          },
         ],
         meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
       },
@@ -66,6 +76,15 @@ test("notification badge, panel read-all and ticket navigation (AC-14.01-02)", a
   await page.getByRole("button", { name: "Notification", exact: true }).click();
   await expect(page.getByText("Tiket dalam pending", { exact: true })).toBeVisible();
   await expect(page.locator(".notification-count")).toHaveCount(0);
+  const warning = page.locator(".notification-symbol").first();
+  await expect(warning.locator("circle")).toHaveCount(1);
+  await expect(page.locator(".notification-symbol.success")).toHaveCount(1);
+  expect(await warning.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    "rgb(56, 79, 216)",
+  );
+  await page
+    .locator(".notification-panel")
+    .screenshot({ path: "../../docs/evidence/FE-S1-14-icons-review.png" });
   await page.getByRole("link", { name: "Tiket dalam pending", exact: true }).click();
   await expect(page).toHaveURL(new RegExp("/tickets/" + id + "$"));
   expect(reads).toBe(1);

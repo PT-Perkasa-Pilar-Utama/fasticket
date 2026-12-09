@@ -41,3 +41,7 @@ Windows Application Control blocks the native Biome executable in this environme
 The notification panel does not import ticket detail. Clicking a ticket uses its canonical /tickets/:id URL, which requires the ticket-detail feature to be present in the deployed integration. The card is independent in source and branch history. Read-all and polling follow the existing Q-22 API decision.
 
 Final local gates: workspace typecheck, live-spec TypeScript check, 59 unit/API tests and production build passed. Biome WASM reports zero lint errors and zero formatting differences. US 15 also passed the full 20-scenario existing/browser suite after updating the homepage session-guard assertions.
+
+## Revised notification icons (9 December 2026)
+
+The information symbol uses an explicit filled dot below its rounded stem; assignment (In Progress), Fixed and Done use a green check. Colors, 36px icon circle, and compact dark timestamp follow the supplied notification reference. Backend title/body copy and real API event types remain unchanged. Two scoped browser scenarios pass, including badge/read-all/navigation, icon geometry/colors, thirty-second polling and Escape dismissal. Typecheck, production build and Biome WASM lint/format pass. Screenshot: FE-S1-14-icons-review.png. These presentation checks use HTTP fixtures; the existing live integration evidence above remains separate.
