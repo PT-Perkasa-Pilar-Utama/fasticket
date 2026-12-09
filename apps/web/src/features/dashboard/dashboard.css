@@ -1,0 +1,232 @@
+.dashboard {
+  min-width: 0;
+}
+.dashboard h1 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  margin: 0 0 4px;
+}
+.dashboard h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 18px;
+}
+.dashboard-heading {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.dashboard-heading p {
+  margin: 0;
+}
+.dashboard-heading .field {
+  max-width: 240px;
+}
+.dashboard-status-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.dashboard-status-grid article {
+  min-width: 0;
+  min-height: 162px;
+  padding: 20px;
+  border: 1px solid #dbe2ef;
+  border-radius: 18px;
+  background: white;
+  color: #1d4ed8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.dashboard-status-grid h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+.dashboard-status-grid output {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1;
+}
+.dashboard-status-grid .dashboard-total {
+  color: white;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.dashboard-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+  background: white;
+}
+.dashboard-chart {
+  display: grid;
+  gap: 14px;
+  padding: 8px 0;
+}
+.dashboard-bar-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 110px) minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+}
+.dashboard-bar-row > span {
+  text-align: right;
+  color: #59616e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.dashboard-bar-track {
+  border-left: 1px solid #cbd5e1;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(16.6667% - 1px),
+    #dbe2ef calc(16.6667% - 1px),
+    #dbe2ef 16.6667%
+  );
+}
+.dashboard-bar-track meter {
+  min-height: 32px;
+  border-radius: 0 8px 8px 0;
+  background: #1d4ed8;
+}
+.dashboard-recent {
+  display: grid;
+  gap: 8px;
+  max-height: 430px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f1f5f9;
+}
+.dashboard-recent-ticket {
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #dbe2ef;
+  border-radius: 12px;
+  background: white;
+  text-align: left;
+}
+.dashboard-recent-ticket > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-recent-ticket strong,
+.dashboard-recent-ticket small {
+  display: block;
+}
+.dashboard-recent-ticket small {
+  margin-top: 4px;
+}
+.dashboard-badge {
+  font-size: 12px;
+  border-radius: 16px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+.dashboard-badge[data-status="Acknowledged"] {
+  color: #6654cf;
+  background: #ede9fa;
+}
+.dashboard-badge[data-status="In Progress"] {
+  color: #a55a12;
+  background: #fffbeb;
+}
+.dashboard-badge[data-status="Pending"] {
+  color: #b44325;
+  background: #fae8e2;
+}
+.dashboard-badge[data-status="Fixed"],
+.dashboard-badge[data-status="Done"] {
+  color: #18815c;
+  background: #ecfdf5;
+}
+.dashboard-preview dt {
+  color: #8391a7;
+  margin-top: 16px;
+}
+.dashboard-preview dd {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .dashboard-status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .dashboard-status-grid article {
+    padding: 16px;
+  }
+}
+
+.dashboard-status-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-bar-track meter {
+  width: 100%;
+  height: 32px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+}
+.dashboard-bar-track meter::-webkit-meter-bar {
+  border: 0;
+  background: transparent;
+}
+.dashboard-bar-track meter::-webkit-meter-optimum-value {
+  background: #1d4ed8;
+  border-radius: 0 8px 8px 0;
+}
+
+.dashboard-division-panel {
+  min-height: 352px;
+}
+.dashboard-chart {
+  min-height: 230px;
+  align-content: start;
+}
+.dashboard-chart-axis {
+  margin: 0 40px 0 118px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  color: #59616e;
+}
+.dashboard-bar-track meter::-webkit-meter-bar {
+  height: 100%;
+}

@@ -4,6 +4,7 @@ import { For } from "solid-js";
 import { Shell } from "./components/shell";
 import { features } from "./lib/feature-routes";
 import { queryClient } from "./lib/query-client";
+import Dashboard from "./routes/Dashboard";
 import Login from "./routes/Login";
 
 function NotFound() {
@@ -27,15 +28,7 @@ export default function App() {
           )}
         />
         <Route path="/" component={Shell}>
-          <Route
-            path="/"
-            component={() => (
-              <section>
-                <h1>Fasticket</h1>
-                <p>Pilih menu untuk melanjutkan.</p>
-              </section>
-            )}
-          />
+          <Route path="/" component={Dashboard} />
           <For each={features}>
             {(feature) => <Route path={feature.path} component={feature.component} />}
           </For>
