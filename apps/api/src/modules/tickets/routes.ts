@@ -1,5 +1,12 @@
-import { type ApiFieldError, UUID_PATTERN } from "@fasticket/shared";
-import { Elysia } from "elysia";
+import {
+  type ApiFieldError,
+  type ListTicketsQuery,
+  ListTicketsQuerySchema,
+  TICKET_LIST_PAGE_SIZE,
+  UUID_PATTERN,
+} from "@fasticket/shared";
+import { Value } from "@sinclair/typebox/value";
+import { Elysia, t } from "elysia";
 import { authorizeRequest, type SessionResolver } from "../../shared/auth";
 import { forbiddenError, validationError } from "../../shared/errors";
 import { createRequestId, extractRequestMeta } from "../../shared/http";
@@ -9,6 +16,38 @@ import {
   type CreateTicketService,
   ticketCreatorService,
 } from "./create-service";
+import { type TicketListService, ticketListService } from "./list-service";
+
+// Keep the wire query type string-compatible with existing FE Eden callers while
+// enforcing strict enum, UUID, range, and unknown-key validation via ListTicketsQuerySchema.
+const TicketsListWireQuerySchema = t.Object({
+  q: t.Optional(t.String()),
+  status: t.Optional(t.String()),
+  categoryId: t.Optional(t.String()),
+  divisionId: t.Optional(t.String()),
+  priority: t.Optional(t.String()),
+  sort: t.Optional(t.String()),
+  order: t.Optional(t.String()),
+  page: t.Optional(t.Numeric()),
+  pageSize: t.Optional(t.Numeric()),
+});
+
+function parseTicketsListQuery(raw: Record<string, unknown>): ListTicketsQuery {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (value !== undefined) cleaned[key] = value;
+  }
+  if (!Value.Check(ListTicketsQuerySchema, cleaned)) {
+    const fields: ApiFieldError[] = [...Value.Errors(ListTicketsQuerySchema, cleaned)].map(
+      (err) => ({
+        field: err.path.replace(/^\//, "") || "query",
+        message: err.message,
+      }),
+    );
+    throw validationError("Parameter query tidak valid.", fields);
+  }
+  return cleaned;
+}
 
 const UUID_REGEX = new RegExp(UUID_PATTERN);
 
@@ -105,10 +144,22 @@ function parseCreateTicketForm(form: FormReader): CreateTicketCommand {
 export function createTicketsRoutes(
   creator: CreateTicketService = ticketCreatorService,
   resolveSession: SessionResolver = resolveActorFromSession,
+  lister: TicketListService = ticketListService,
 ) {
-  return new Elysia({ name: "tickets-routes", prefix: "/api/v1/tickets" }).post(
-    "/",
-    async ({ request, set }) => {
+  return new Elysia({ name: "tickets-routes", prefix: "/api/v1/tickets" })
+    .get(
+      "/",
+      async ({ request, query }) => {
+        const actor = await authorizeRequest(request, "ticket", "read", resolveSession);
+        const validated = parseTicketsListQuery(query as Record<string, unknown>);
+        return lister.listTickets(actor, {
+          ...validated,
+          pageSize: TICKET_LIST_PAGE_SIZE,
+        });
+      },
+      { query: TicketsListWireQuerySchema },
+    )
+    .post("/", async ({ request, set }) => {
       const actor = await authorizeRequest(request, "ticket", "create", resolveSession);
       if (actor.roleName === "Admin") {
         throw forbiddenError("Admin tidak diizinkan membuat tiket.");
@@ -119,8 +170,7 @@ export function createTicketsRoutes(
       const created = await creator.createTicket(actor, input, meta);
       set.status = 201;
       return { data: created };
-    },
-  );
+    });
 }
 
 export const ticketsRoutes = createTicketsRoutes();
