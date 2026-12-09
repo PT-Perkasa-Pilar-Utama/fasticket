@@ -18,6 +18,31 @@ import {
 } from "./create-service";
 import { type TicketListService, ticketListService } from "./list-service";
 
+const ALLOWED_TICKET_QUERY_KEYS = new Set([
+  "q",
+  "status",
+  "categoryId",
+  "divisionId",
+  "priority",
+  "sort",
+  "order",
+  "page",
+  "pageSize",
+]);
+
+function assertAllowedTicketQueryKeys(request: Request): void {
+  const url = new URL(request.url);
+  const unknown: ApiFieldError[] = [];
+  for (const key of url.searchParams.keys()) {
+    if (!ALLOWED_TICKET_QUERY_KEYS.has(key)) {
+      unknown.push({ field: key, message: `Unknown query parameter: ${key}` });
+    }
+  }
+  if (unknown.length > 0) {
+    throw validationError("Parameter query tidak valid.", unknown);
+  }
+}
+
 // Keep the wire query type string-compatible with existing FE Eden callers while
 // enforcing strict enum, UUID, range, and unknown-key validation via ListTicketsQuerySchema.
 const TicketsListWireQuerySchema = t.Object({
@@ -151,6 +176,7 @@ export function createTicketsRoutes(
       "/",
       async ({ request, query }) => {
         const actor = await authorizeRequest(request, "ticket", "read", resolveSession);
+        assertAllowedTicketQueryKeys(request);
         const validated = parseTicketsListQuery(query as Record<string, unknown>);
         return lister.listTickets(actor, {
           ...validated,
