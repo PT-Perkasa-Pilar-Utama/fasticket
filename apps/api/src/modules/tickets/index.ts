@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
+import { ticketsRoutes } from "./routes";
 
 /**
- * Ticket CRUD, comments, attachments, priority, assignment, and status transitions.
- * Feature cards add routes and services here; this module stays empty until then.
+ * Ticket lifecycle, code generation, comments, and attachments.
  */
-export const ticketsModule = new Elysia({ name: "tickets" });
+export const ticketsModule = new Elysia({ name: "tickets" }).use(ticketsRoutes);

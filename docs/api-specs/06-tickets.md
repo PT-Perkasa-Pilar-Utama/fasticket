@@ -33,7 +33,9 @@ The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-convent
 
 **Purpose:** create a ticket with optional attachments.
 
-**Access:** `ticket.create`; roles User, Agent, Head of Division, Admin.
+**Access:** both `ticket.create` and a role in User, Agent, Head of Division. Admin must receive `403 FORBIDDEN` even when its permission set contains `ticket.create`.
+
+This create-only restriction follows the user-relayed Tech Lead revision for US-08. It does not alter the access policy for other ticket operations. Backend enforcement and acceptance evidence are required from BE-S1-08 before FE-S1-08 is ready to merge.
 
 **Content type:** `multipart/form-data`.
 
@@ -52,14 +54,15 @@ The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-convent
 
 1. Validate fields and references (AC-08.07).
 2. Validate attachments by content sniffing and total size (AC-08.08, AC-08.09).
-3. Start a transaction.
-4. Increment the daily counter and build the code (section 6.5 of the data model).
-5. Insert the ticket with status Open and priority Medium.
-6. Insert attachments and files.
-7. Insert a notification for the destination division lead.
-8. Emit `ticket.created`; run workflows after commit.
-9. Audit `ticket.created`.
-10. Return `201` with the code for the modal (AC-08.02).
+3. Write validated attachment files to storage outside the database transaction (cleaning up files on failure, with an orphan-file cleanup job for crash recovery).
+4. Start a transaction.
+5. Increment the daily counter and build the code (section 6.5 of the data model).
+6. Insert the ticket with status Open and priority Medium.
+7. Insert attachment metadata rows referencing the stored files.
+8. Insert a notification for the destination division lead.
+9. Audit `ticket.created` and commit the transaction (deleting pre-written files if the transaction fails).
+10. Emit `ticket.created`; run workflows after commit.
+11. Return `201` with the code for the modal (AC-08.02).
 
 **Output:** `201` with `{ data: Ticket DTO }`; the modal shows `code` and a copy button (AC-08.03).
 

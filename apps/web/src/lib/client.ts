@@ -25,19 +25,24 @@ export type Endpoint<Body, Data, Query = Record<string, string | number | undefi
 const fetcher = Object.assign(
   async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const response = await globalThis.fetch(input, init);
-    if (response.status === 401 && window.location.pathname !== "/login") await endSession();
+    if (response.status === 401 && !["/login", "/register"].includes(window.location.pathname))
+      await endSession();
     return response;
   },
   { preconnect: globalThis.fetch.preconnect },
 );
 // Extend the health-only scaffold with spec contracts until the BE cards export their routes.
-export function contractClient<Routes>(multipart?: FormData) {
+export function contractClient<Routes>(
+  multipart?: FormData,
+  onResponse?: (response: Response) => Promise<unknown>,
+) {
   return treaty<App & { "~Routes": Routes }>(
     import.meta.env.VITE_API_URL ?? window.location.origin,
     {
       fetch: { credentials: "include" },
       fetcher,
       parseDate: false,
+      onResponse,
       onRequest: (_path, request) => {
         if (!multipart) return;
         request.body = multipart;

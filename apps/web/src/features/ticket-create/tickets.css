@@ -1,0 +1,117 @@
+.ticket-page .page-heading {
+  margin-bottom: 24px;
+}
+.ticket-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(4, minmax(0, 150px)) auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+.ticket-filters select {
+  min-width: 0;
+}
+.ticket-table-wrap {
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0;
+}
+.ticket-table {
+  table-layout: fixed;
+  min-width: 900px;
+}
+.ticket-table col {
+  width: 17.4%;
+}
+.ticket-table col.ticket-actions-column {
+  width: 13%;
+}
+.ticket-table th {
+  height: 59px;
+  padding: 16px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.ticket-table td {
+  height: 51.4px;
+  padding: 13px 16px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticket-table td:last-child,
+.ticket-table th:last-child {
+  text-align: left;
+}
+.ticket-table .record-id {
+  font-size: 13px;
+  font-weight: 500;
+}
+.ticket-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ticket-status--open {
+  background: #eff6ff;
+  color: #3153ee;
+}
+.ticket-status--acknowledged {
+  background: #ebe6f9;
+  color: #7051bd;
+}
+.ticket-status--in-progress {
+  background: #fffbeb;
+  color: #b65d12;
+}
+.ticket-status--pending {
+  background: #fbe5df;
+  color: #b64224;
+}
+.ticket-status--fixed,
+.ticket-status--done {
+  background: #ecfdf5;
+  color: #278162;
+}
+@media (max-width: 1100px) {
+  .ticket-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ticket-filters > .field:first-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 800px) {
+  .ticket-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ticket-table .icon-button {
+  padding: 2px;
+}
+.ticket-page .page-heading p {
+  line-height: 20px;
+}
+.ticket-filters .field {
+  line-height: 20px;
+  gap: 6px;
+}
+.ticket-page .page-heading .primary,
+.ticket-page .ticket-filters .primary,
+.ticket-page .pagination .secondary {
+  line-height: 20px;
+  padding: 8px 16px;
+  min-height: 38px;
+}
+@media (min-width: 801px) {
+  .ticket-filters input,
+  .ticket-filters select {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

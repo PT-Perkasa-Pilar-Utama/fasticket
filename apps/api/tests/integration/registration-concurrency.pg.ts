@@ -3,7 +3,10 @@ import { DEFAULT_ROLE, ERROR_CODES } from "@fasticket/shared";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { drizzleDivisionsRepository } from "../../src/modules/organization/divisions-repository";
 import { divisionsService } from "../../src/modules/organization/divisions-service";
-import { findActiveDivisionById } from "../../src/modules/organization/service";
+import {
+  findActiveDivisionById,
+  listActiveDivisionOptions,
+} from "../../src/modules/organization/service";
 import { registerUserWithDefaultRole } from "../../src/modules/users/registration";
 import { drizzleUsersRepository } from "../../src/modules/users/repository";
 import type { Actor } from "../../src/shared/auth";
@@ -187,5 +190,33 @@ describe("PostgreSQL integration: registration vs division delete concurrency (A
     const activeDivAfter = await drizzleDivisionsRepository.findDivisionById(targetDiv.id);
     expect(activeDivAfter).not.toBeNull();
     expect(await countActiveUsersOnArchivedDivisions()).toBe(0);
+  });
+
+  it("returns only active divisions ordered by name from listActiveDivisionOptions (AC-06.01)", async () => {
+    const actor = await loadAdminActor();
+    const suffix = `${Date.now()}_opt`;
+    const meta = { requestId: `req-${suffix}`, ipAddress: "127.0.0.1", userAgent: TEST_USER_AGENT };
+
+    const activeDiv = await divisionsService.createDivision(
+      actor,
+      { name: `AAA_PgPublicDiv_${suffix}` },
+      meta,
+    );
+    const archivedDiv = await divisionsService.createDivision(
+      actor,
+      { name: `AAB_PgArchivedDiv_${suffix}` },
+      meta,
+    );
+    createdDivisionIds.push(activeDiv.id, archivedDiv.id);
+
+    await divisionsService.deleteDivision(actor, archivedDiv.id, meta);
+
+    const options = await listActiveDivisionOptions();
+    const ids = options.map((d) => d.id);
+    expect(ids).toContain(activeDiv.id);
+    expect(ids).not.toContain(archivedDiv.id);
+    const matched = options.find((d) => d.id === activeDiv.id);
+    expect(matched).toEqual({ id: activeDiv.id, name: activeDiv.name });
+    expect(Object.keys(matched ?? {}).sort()).toEqual(["id", "name"]);
   });
 });

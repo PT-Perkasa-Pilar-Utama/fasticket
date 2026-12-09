@@ -17,6 +17,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | Operation | Status |
 | --- | --- |
 | POST /api/v1/auth/register | OK |
+| GET /api/v1/auth/divisions | OK |
 | POST /api/v1/auth/login | OK |
 | POST /api/v1/auth/logout | TODO |
 | GET /api/v1/auth/me | OK |
@@ -60,7 +61,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 
 | Operation | Status |
 | --- | --- |
-| POST /api/v1/tickets | TODO |
+| POST /api/v1/tickets | OK |
 | GET /api/v1/tickets | TODO |
 | GET /api/v1/tickets/:id | TODO |
 | GET /api/v1/tickets/by-code/:code | TODO |
