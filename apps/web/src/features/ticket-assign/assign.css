@@ -1,0 +1,29 @@
+.assign-panel {
+  min-width: 0;
+  border: 1px solid #dbe2ef;
+  padding: 24px;
+  border-radius: 8px;
+  background: white;
+}
+.assign-panel h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+.assign-panel form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.assign-panel .field {
+  width: min(100%, 260px);
+}
+.assign-panel select {
+  width: 100%;
+}
+.assign-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
