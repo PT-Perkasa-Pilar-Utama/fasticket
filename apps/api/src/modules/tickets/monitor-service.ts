@@ -5,7 +5,7 @@ import { type DbExecutor, db } from "../../shared/db/client";
 import { tickets } from "../../shared/db/schema";
 import { notFoundError } from "../../shared/errors";
 import { findCategoriesByIds, findDivisionsByIds } from "../organization/service";
-import { findUserDivisionIdById } from "../users/lookups";
+import { findUserDivisionRef } from "../users/service";
 import { isTicketVisibleToActor, type TicketScopeTarget } from "./query";
 
 export interface TicketMonitorRecord extends TicketScopeTarget {
@@ -48,12 +48,12 @@ export const drizzleTicketMonitorRepository: TicketMonitorRepository = {
     const row = rows[0];
     if (!row) return null;
 
-    const [catMap, creatorDivisionId] = await Promise.all([
+    const [catMap, creatorDivision] = await Promise.all([
       findCategoriesByIds([row.categoryId], executor),
-      findUserDivisionIdById(row.createdById, executor),
+      findUserDivisionRef(row.createdById, executor),
     ]);
 
-    const fromDivisionId = creatorDivisionId ?? row.destinationDivisionId;
+    const fromDivisionId = creatorDivision?.divisionId ?? row.destinationDivisionId;
     const divisionIds = [...new Set([fromDivisionId, row.destinationDivisionId])];
     const divMap = await findDivisionsByIds(divisionIds, executor);
 
