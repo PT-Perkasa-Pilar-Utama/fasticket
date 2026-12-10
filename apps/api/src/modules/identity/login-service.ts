@@ -37,7 +37,7 @@ export interface LoginServiceDeps {
   resolveSessionUserId: (rawToken: string, now?: Date) => Promise<string | null>;
   recordAudit: (input: RecordAuditInput, tx?: DbExecutor) => Promise<void>;
   emitLoginEvent: (
-    type: "auth.login_succeeded" | "auth.login_failed",
+    type: "auth.login_succeeded" | "auth.login_failed" | "auth.logged_out",
     payload: unknown,
   ) => Promise<void>;
   rateLimiter: RateLimiter;
@@ -50,6 +50,7 @@ export interface LoginService {
     previousRawToken: string | null,
     meta: RequestMeta,
   ): Promise<LoginResult>;
+  logout(rawToken: string | null, meta: RequestMeta): Promise<{ cookieHeader: string }>;
   getCurrentActor(rawToken: string | null): Promise<AuthMeDto>;
 }
 
@@ -59,9 +60,9 @@ export function generateSessionToken(): string {
   return Buffer.from(bytes).toString("base64url");
 }
 
-export function buildSessionCookieHeader(rawToken: string, maxAgeSeconds: number): string {
+function formatSessionCookieHeader(value: string, maxAgeSeconds: number): string {
   const parts = [
-    `${SESSION_COOKIE_NAME}=${rawToken}`,
+    `${SESSION_COOKIE_NAME}=${value}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
@@ -71,6 +72,14 @@ export function buildSessionCookieHeader(rawToken: string, maxAgeSeconds: number
     parts.push("Secure");
   }
   return parts.join("; ");
+}
+
+export function buildClearSessionCookieHeader(): string {
+  return formatSessionCookieHeader("", 0);
+}
+
+export function buildSessionCookieHeader(rawToken: string, maxAgeSeconds: number): string {
+  return formatSessionCookieHeader(rawToken, maxAgeSeconds);
 }
 
 async function recordFailedLoginBestEffort(
@@ -158,6 +167,38 @@ export function createLoginService(deps: LoginServiceDeps): LoginService {
         permissions: credential.permissions,
         cookieHeader: buildSessionCookieHeader(rawToken, maxAgeSeconds),
       };
+    },
+
+    async logout(rawToken, meta) {
+      if (!rawToken) throw unauthenticatedError();
+      const userId = await deps.resolveSessionUserId(rawToken, deps.now());
+      if (!userId) {
+        return { cookieHeader: buildClearSessionCookieHeader() };
+      }
+
+      const tokenHash = hashSessionToken(rawToken);
+      await deps.runInTransaction(async (tx) => {
+        await deps.deleteSessionByTokenHash(tokenHash, tx);
+        await deps.recordAudit(
+          {
+            actorUserId: userId,
+            action: "auth.logged_out",
+            entityType: "user",
+            entityId: userId,
+            ipAddress: meta.ipAddress,
+            userAgent: meta.userAgent,
+          },
+          tx,
+        );
+      });
+
+      try {
+        await deps.emitLoginEvent("auth.logged_out", { userId });
+      } catch (error) {
+        console.error({ event: "logout_event_emit_error", requestId: meta.requestId, error });
+      }
+
+      return { cookieHeader: buildClearSessionCookieHeader() };
     },
 
     async getCurrentActor(rawToken) {

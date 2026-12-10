@@ -51,6 +51,15 @@ export function createIdentityRoutes(
       },
       { body: LoginInputSchema },
     )
+    .post("/logout", async ({ request, set }) => {
+      assertCsrfOrigin(request);
+      const meta = extractRequestMeta(request, createRequestId());
+      const rawToken = extractCookieValue(request.headers.get("cookie"), SESSION_COOKIE_NAME);
+      const { cookieHeader } = await authLoginService.logout(rawToken, meta);
+      set.headers["set-cookie"] = cookieHeader;
+      set.status = 204;
+      return null;
+    })
     .get("/me", async ({ request }) => {
       const rawToken = extractCookieValue(request.headers.get("cookie"), SESSION_COOKIE_NAME);
       const actor = await authLoginService.getCurrentActor(rawToken);
