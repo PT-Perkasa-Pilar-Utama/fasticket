@@ -91,7 +91,20 @@ describe("PostgreSQL integration: logout session revocation (BE-S1-17)", () => {
       .select({ action: auditLogs.action })
       .from(auditLogs)
       .where(eq(auditLogs.entityId, userId));
-    expect(audits.some((a) => a.action === "auth.logged_out")).toBe(true);
+    expect(audits.filter((a) => a.action === "auth.logged_out")).toHaveLength(1);
+
+    const repeat = await loginService.logout(rawToken, {
+      requestId: "pg-logout-2",
+      ipAddress: "127.0.0.1",
+      userAgent: TEST_UA,
+    });
+    expect(repeat.cookieHeader).toContain("Max-Age=0");
+
+    const auditsAfterRepeat = await db
+      .select({ action: auditLogs.action })
+      .from(auditLogs)
+      .where(eq(auditLogs.entityId, userId));
+    expect(auditsAfterRepeat.filter((a) => a.action === "auth.logged_out")).toHaveLength(1);
 
     await expect(loginService.getCurrentActor(rawToken)).rejects.toMatchObject({
       code: ERROR_CODES.UNAUTHENTICATED,

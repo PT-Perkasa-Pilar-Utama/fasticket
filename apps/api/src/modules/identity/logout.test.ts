@@ -16,6 +16,7 @@ const ORIGIN = "http://localhost:5173";
 function createLogoutHarness() {
   const activeSessions = new Map<string, string>([[hashSessionToken("valid-token"), USER_ID]]);
   const auditEvents: RecordAuditInput[] = [];
+  const emittedEvents: Array<{ type: string; payload: unknown }> = [];
 
   const loginService = createLoginService({
     runInTransaction: async (fn) => fn({} as DbExecutor),
@@ -43,7 +44,9 @@ function createLogoutHarness() {
     recordAudit: async (event) => {
       auditEvents.push(event);
     },
-    emitLoginEvent: async () => {},
+    emitLoginEvent: async (type, payload) => {
+      emittedEvents.push({ type, payload });
+    },
     rateLimiter: { consume: () => ({ allowed: true, retryAfterSeconds: 0 }) },
     now: () => new Date("2026-12-09T01:00:00.000Z"),
   });
@@ -63,12 +66,12 @@ function createLogoutHarness() {
     })
     .use(createIdentityRoutes(noopRegister, loginService));
 
-  return { app, activeSessions, auditEvents };
+  return { app, activeSessions, auditEvents, emittedEvents };
 }
 
 describe("US-17 Logout API", () => {
-  it("revokes session, clears ft_session cookie, audits auth.logged_out, and invalidates /auth/me (AC-17.01)", async () => {
-    const { app, activeSessions, auditEvents } = createLogoutHarness();
+  it("revokes session, clears ft_session cookie, audits and emits auth.logged_out, stays idempotent on repeat call, and invalidates /auth/me (AC-17.01)", async () => {
+    const { app, activeSessions, auditEvents, emittedEvents } = createLogoutHarness();
 
     const res = await app.handle(
       new Request("http://localhost/api/v1/auth/logout", {
@@ -80,9 +83,21 @@ describe("US-17 Logout API", () => {
     expect(res.headers.get("set-cookie")).toContain(`${SESSION_COOKIE_NAME}=;`);
     expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
     expect(activeSessions.size).toBe(0);
-    expect(
-      auditEvents.some((e) => e.action === "auth.logged_out" && e.actorUserId === USER_ID),
-    ).toBe(true);
+    expect(auditEvents).toHaveLength(1);
+    expect(auditEvents[0]).toMatchObject({ action: "auth.logged_out", actorUserId: USER_ID });
+    expect(emittedEvents).toEqual([{ type: "auth.logged_out", payload: { userId: USER_ID } }]);
+
+    const repeat = await app.handle(
+      new Request("http://localhost/api/v1/auth/logout", {
+        method: "POST",
+        headers: { cookie: `${SESSION_COOKIE_NAME}=valid-token`, origin: ORIGIN },
+      }),
+    );
+    expect(repeat.status).toBe(204);
+    expect(repeat.headers.get("set-cookie")).toContain(`${SESSION_COOKIE_NAME}=;`);
+    expect(repeat.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(auditEvents).toHaveLength(1);
+    expect(emittedEvents).toHaveLength(1);
 
     const meAfter = await app.handle(
       new Request("http://localhost/api/v1/auth/me", {
@@ -92,8 +107,8 @@ describe("US-17 Logout API", () => {
     expect(meAfter.status).toBe(401);
   });
 
-  it("rejects unauthenticated logout with 401 and missing Origin with 403 CSRF_REJECTED (AC-17.01)", async () => {
-    const { app } = createLogoutHarness();
+  it("rejects unauthenticated logout with 401 (no audit) and missing Origin with 403 CSRF_REJECTED (AC-17.01)", async () => {
+    const { app, auditEvents } = createLogoutHarness();
 
     const unauth = await app.handle(
       new Request("http://localhost/api/v1/auth/logout", {
@@ -105,6 +120,7 @@ describe("US-17 Logout API", () => {
     expect(((await unauth.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.UNAUTHENTICATED,
     );
+    expect(auditEvents).toHaveLength(0);
 
     const noCsrf = await app.handle(
       new Request("http://localhost/api/v1/auth/logout", {
