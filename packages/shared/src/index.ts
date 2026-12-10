@@ -6,5 +6,6 @@ export * from "./schemas/notifications";
 export * from "./schemas/organization";
 export * from "./schemas/reporting";
 export * from "./schemas/roles";
+export * from "./schemas/ticket-actions";
 export * from "./schemas/tickets";
 export * from "./schemas/users";
