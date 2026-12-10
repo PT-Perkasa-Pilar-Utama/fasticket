@@ -51,3 +51,15 @@ export async function findActiveAgentInDivision(
     .limit(1);
   return rows[0] ?? null;
 }
+
+export async function findUserDivisionIdById(
+  userId: string,
+  executor: DbExecutor = db,
+): Promise<string | null> {
+  const rows = await executor
+    .select({ divisionId: users.divisionId })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  return rows[0]?.divisionId ?? null;
+}

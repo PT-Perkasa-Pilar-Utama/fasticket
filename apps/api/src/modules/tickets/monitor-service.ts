@@ -1,9 +1,11 @@
 import type { TicketStatus, TicketStatusMonitorDto } from "@fasticket/shared";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { type DbExecutor, db } from "../../shared/db/client";
-import { categories, divisions, tickets, users } from "../../shared/db/schema";
+import { tickets } from "../../shared/db/schema";
 import { notFoundError } from "../../shared/errors";
+import { findCategoriesByIds, findDivisionsByIds } from "../organization/service";
+import { findUserDivisionIdById } from "../users/lookups";
 import { isTicketVisibleToActor, type TicketScopeTarget } from "./query";
 
 export interface TicketMonitorRecord extends TicketScopeTarget {
@@ -46,32 +48,20 @@ export const drizzleTicketMonitorRepository: TicketMonitorRepository = {
     const row = rows[0];
     if (!row) return null;
 
-    const [catRows, creatorRows] = await Promise.all([
-      executor
-        .select({ id: categories.id, name: categories.name })
-        .from(categories)
-        .where(eq(categories.id, row.categoryId))
-        .limit(1),
-      executor
-        .select({ divisionId: users.divisionId })
-        .from(users)
-        .where(eq(users.id, row.createdById))
-        .limit(1),
+    const [catMap, creatorDivisionId] = await Promise.all([
+      findCategoriesByIds([row.categoryId], executor),
+      findUserDivisionIdById(row.createdById, executor),
     ]);
 
-    const fromDivisionId = creatorRows[0]?.divisionId ?? row.destinationDivisionId;
+    const fromDivisionId = creatorDivisionId ?? row.destinationDivisionId;
     const divisionIds = [...new Set([fromDivisionId, row.destinationDivisionId])];
-    const divRows = await executor
-      .select({ id: divisions.id, name: divisions.name })
-      .from(divisions)
-      .where(inArray(divisions.id, divisionIds));
+    const divMap = await findDivisionsByIds(divisionIds, executor);
 
-    const divMap = new Map(divRows.map((div) => [div.id, div]));
     return {
       code: row.ticketCode,
       title: row.title,
       status: row.status as TicketStatus,
-      category: catRows[0] ?? { id: row.categoryId, name: "Unknown" },
+      category: catMap.get(row.categoryId) ?? { id: row.categoryId, name: "Unknown" },
       fromDivision: divMap.get(fromDivisionId) ?? { id: fromDivisionId, name: "Unknown" },
       toDivision: divMap.get(row.destinationDivisionId) ?? {
         id: row.destinationDivisionId,
