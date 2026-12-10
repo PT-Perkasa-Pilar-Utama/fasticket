@@ -173,9 +173,9 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 1. Authorize `ticket.assign_member` (`403 FORBIDDEN` when missing).
 2. Load the ticket under row scope (`404 NOT_FOUND` when outside scope).
 3. Reject actors who are neither the destination Head of Division nor Admin (`403 FORBIDDEN`). A Head of another division who created the ticket receives `403`; a Head of another division to whom it is invisible receives `404`.
-4. Select active users with role `Agent` in the ticket's destination division (not deleted), ordered by `name` ascending, using the same predicate as `POST /api/v1/tickets/:id/assign`. No status predicate is applied on the listing itself; the `Acknowledged` / `In Progress` guard remains on `POST /assign`.
+4. Select up to `100` (`TICKET_ASSIGNEE_OPTIONS_MAX`) active users with role `Agent` in the ticket's destination division (not deleted), ordered deterministically by `name ASC, id ASC`, using the same predicate as `POST /api/v1/tickets/:id/assign`. No status predicate is applied on the listing itself; the `Acknowledged` / `In Progress` guard remains on `POST /assign`.
 
-**Output:** `200` with `{ data: [{ id, name }] }` ordered by `name`; empty array when no Agent qualifies. Only `id` and `name` are returned.
+**Output:** `200` with `{ data: [{ id, name }] }` ordered by `name ASC, id ASC`, capped at `100` options; empty array when no Agent qualifies. Only `id` and `name` are returned. Product decision: single-division Agent counts in FasTicket stay well below 100, so the assignment dropdown renders the bounded list directly without client pagination; if a division ever exceeds 100 active Agents, this operation and the dropdown will be extended with server-side search/pagination.
 
 **Errors:** `NOT_FOUND`, `FORBIDDEN`.
 

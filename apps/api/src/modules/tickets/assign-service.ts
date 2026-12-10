@@ -1,5 +1,6 @@
 import {
   ERROR_CODES,
+  TICKET_ASSIGNEE_OPTIONS_MAX,
   type TicketAssigneeOption,
   type TicketDto,
   type TicketStatus,
@@ -45,6 +46,7 @@ export interface TicketAssignServiceDeps {
   listActiveAgentsInDivision: (
     divisionId: string,
     tx?: DbExecutor,
+    limit?: number,
   ) => Promise<TicketAssigneeOption[]>;
   notifyUsers: (rows: readonly NotificationInsertRow[], tx?: DbExecutor) => Promise<void>;
   recordAudit: (input: RecordAuditInput, tx?: DbExecutor) => Promise<void>;
@@ -135,7 +137,11 @@ export function createTicketAssignService(deps: TicketAssignServiceDeps): Ticket
         throw forbiddenError("Anda tidak memiliki izin untuk menugaskan tiket ini.");
       }
 
-      return deps.listActiveAgentsInDivision(ticket.destinationDivision.id);
+      return deps.listActiveAgentsInDivision(
+        ticket.destinationDivision.id,
+        undefined,
+        TICKET_ASSIGNEE_OPTIONS_MAX,
+      );
     },
 
     async assignTicket(actor, ticketId, assigneeId, meta) {

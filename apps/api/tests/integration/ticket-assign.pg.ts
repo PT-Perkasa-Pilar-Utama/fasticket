@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { ERROR_CODES } from "@fasticket/shared";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { ticketAssignService } from "../../src/modules/tickets/assign-service";
+import { listActiveAgentsInDivision } from "../../src/modules/users/lookups";
 import type { Actor } from "../../src/shared/auth";
 import { db } from "../../src/shared/db/client";
 import {
@@ -22,6 +23,7 @@ const createdDivisionIds: string[] = [];
 
 interface AssignFixtures {
   ticketId: string;
+  divInfraId: string;
   emptyDivTicketId: string;
   creatorHeadTicketId: string;
   headInfraActor: Actor;
@@ -163,6 +165,7 @@ beforeAll(async () => {
 
   fx = {
     ticketId: insertedTickets[0]?.id ?? "",
+    divInfraId: divInfra.id,
     emptyDivTicketId: insertedTickets[1]?.id ?? "",
     creatorHeadTicketId: insertedTickets[2]?.id ?? "",
     headInfraActor: {
@@ -220,6 +223,9 @@ describe("PostgreSQL integration: ticket assignment (BE-S1-13)", () => {
       { id: fx.agentInfraZebraId, name: fx.agentInfraZebraName },
     ]);
     expect(Object.keys(options[0] ?? {})).toEqual(["id", "name"]);
+
+    const bounded = await listActiveAgentsInDivision(fx.divInfraId, db, 1);
+    expect(bounded).toEqual([{ id: fx.agentInfraAlphaId, name: fx.agentInfraAlphaName }]);
 
     const adminOptions = await ticketAssignService.listAssignableAgents(fx.adminActor, fx.ticketId);
     expect(adminOptions).toEqual(options);

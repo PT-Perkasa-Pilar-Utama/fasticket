@@ -1,4 +1,4 @@
-import type { TicketAssigneeOption } from "@fasticket/shared";
+import { TICKET_ASSIGNEE_OPTIONS_MAX, type TicketAssigneeOption } from "@fasticket/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { roles, users } from "../../shared/db/schema";
@@ -73,11 +73,14 @@ export async function findUserDivisionIdById(
 export async function listActiveAgentsInDivision(
   divisionId: string,
   executor: DbExecutor = db,
+  limit: number = TICKET_ASSIGNEE_OPTIONS_MAX,
 ): Promise<TicketAssigneeOption[]> {
+  const boundedLimit = Math.max(1, Math.min(Math.trunc(limit), TICKET_ASSIGNEE_OPTIONS_MAX));
   return executor
     .select({ id: users.id, name: users.name })
     .from(users)
     .innerJoin(roles, eq(users.roleId, roles.id))
     .where(buildActiveAgentInDivisionWhere(divisionId))
-    .orderBy(asc(users.name), asc(users.id));
+    .orderBy(asc(users.name), asc(users.id))
+    .limit(boundedLimit);
 }

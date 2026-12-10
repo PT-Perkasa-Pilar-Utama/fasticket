@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { ERROR_CODES, type TicketAssigneeOption, type TicketDto } from "@fasticket/shared";
+import {
+  ERROR_CODES,
+  TICKET_ASSIGNEE_OPTIONS_MAX,
+  type TicketAssigneeOption,
+  type TicketDto,
+} from "@fasticket/shared";
 import { Elysia } from "elysia";
 import type { Actor } from "../../shared/auth";
 import { buildErrorResponse } from "../../shared/error-handler";
@@ -59,6 +64,7 @@ function createAssignHarness(
 
   const notificationsStore: NotificationInsertRow[] = [];
   const auditEvents: RecordAuditInput[] = [];
+  const recordedListLimits: Array<number | undefined> = [];
 
   const repository: TicketAssignRepository = {
     async runInTransaction(fn) {
@@ -86,7 +92,10 @@ function createAssignHarness(
       userId === AGENT_TATANG_ID && divisionId === DIV_INFRA_ID
         ? { id: AGENT_TATANG_ID, name: "Tatang", username: "tatang" }
         : null,
-    listActiveAgentsInDivision: async (divisionId) => (divisionId === DIV_INFRA_ID ? agents : []),
+    listActiveAgentsInDivision: async (divisionId, _tx, limit) => {
+      recordedListLimits.push(limit);
+      return divisionId === DIV_INFRA_ID ? agents.slice(0, limit ?? agents.length) : [];
+    },
     notifyUsers: async (rows) => {
       notificationsStore.push(...rows);
     },
@@ -148,7 +157,7 @@ function createAssignHarness(
     })
     .use(createTicketAssignRoutes(service, async (token) => actors[token] ?? null));
 
-  return { testApp, notificationsStore, auditEvents };
+  return { testApp, notificationsStore, auditEvents, recordedListLimits };
 }
 
 describe("US-13 Assign Agent to Ticket API", () => {
@@ -216,13 +225,14 @@ describe("US-13 Assign Agent to Ticket API", () => {
   });
 
   it("lists active destination Agents for Head of Division (without user.read) and Admin, or empty when none qualify (AC-13.01)", async () => {
-    const { testApp } = createAssignHarness("Open");
+    const { testApp, recordedListLimits } = createAssignHarness("Open");
     const headRes = await testApp.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/assignees`, {
         headers: { cookie: "ft_session=head-infra" },
       }),
     );
     expect(headRes.status).toBe(200);
+    expect(recordedListLimits).toEqual([TICKET_ASSIGNEE_OPTIONS_MAX]);
     const headBody = (await headRes.json()) as { data: TicketAssigneeOption[] };
     expect(headBody.data).toEqual([
       { id: AGENT_ANDI_ID, name: "Andi" },
