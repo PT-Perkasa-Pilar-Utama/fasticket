@@ -1,7 +1,4 @@
 import { Elysia } from "elysia";
+import { auditRoutes } from "./routes";
 
-/**
- * Activity recording and querying for the Audit Trail.
- * Feature cards add routes and services here; this module stays empty until then.
- */
-export const auditModule = new Elysia({ name: "audit" });
+export const auditModule = new Elysia({ name: "audit" }).use(auditRoutes);

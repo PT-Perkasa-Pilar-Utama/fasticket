@@ -1,5 +1,5 @@
 import type { ListUsersQuery, UserDto, UserSortField } from "@fasticket/shared";
-import { and, asc, count, desc, eq, ilike, isNull, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { divisions, permissions, rolePermissions, roles, users } from "../../shared/db/schema";
@@ -268,3 +268,22 @@ export const drizzleUsersRepository: UsersRepository = {
     return rows.length > 0;
   },
 };
+
+export interface UserSummaryRecord {
+  id: string;
+  name: string;
+  username: string;
+}
+
+export async function selectUsersSummaryByIds(
+  userIds: readonly string[],
+  executor: DbExecutor = db,
+): Promise<ReadonlyMap<string, UserSummaryRecord>> {
+  const uniqueIds = [...new Set(userIds)];
+  if (uniqueIds.length === 0) return new Map();
+  const rows = await executor
+    .select({ id: users.id, name: users.name, username: users.username })
+    .from(users)
+    .where(inArray(users.id, uniqueIds));
+  return new Map(rows.map((row) => [row.id, row]));
+}
