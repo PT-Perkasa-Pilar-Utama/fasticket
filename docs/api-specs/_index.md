@@ -72,7 +72,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | POST /api/v1/tickets/:id/pending | OK |
 | POST /api/v1/tickets/:id/resume | OK |
 | POST /api/v1/tickets/:id/fixed | OK |
-| POST /api/v1/tickets/:id/confirm | TODO |
+| POST /api/v1/tickets/:id/confirm | OK |
 | DELETE /api/v1/tickets/:id | TODO |
 
 ### Ticket Activity
