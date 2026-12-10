@@ -22,9 +22,6 @@
 .dashboard-heading p {
   margin: 0;
 }
-.dashboard-heading .field {
-  max-width: 240px;
-}
 .dashboard-status-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

@@ -54,4 +54,4 @@ See [the recorded owner decision](2026-12-09-us12-priority-copy.md) for retained
 
 ## US-16 monitoring presentation
 
-See [the recorded owner decision](2026-12-10-us16-monitor-design.md) for preserving the existing Recent Tickets filter alongside the Figma monitor trigger, and for the accepted copy policy in PR #41.
+See [the recorded owner decision](2026-12-10-us16-monitor-design.md) for the single Figma monitor trigger, retirement of the temporary Recent Tickets filter, and accepted copy policy in PR #41.

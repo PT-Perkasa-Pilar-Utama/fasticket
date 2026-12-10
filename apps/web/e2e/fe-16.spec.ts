@@ -24,7 +24,8 @@ for (const role of ["Admin", "User", "Agent", "Head of Division"]) {
         });
       });
       await page.goto("/");
-      await expect(page.getByLabel("Search Tickets", { exact: true })).toBeVisible();
+      await expect(page.getByLabel("Search Tickets", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Search ticket", exact: true })).toHaveCount(1);
       await page.getByRole("button", { name: "Search ticket", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Check Ticket Status" })).toBeVisible();
       await page.getByLabel("Ticket ID", { exact: true }).fill(ticket.code.toLowerCase());

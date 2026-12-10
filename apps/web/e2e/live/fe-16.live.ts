@@ -26,6 +26,8 @@ test("real scoped monitoring normalizes code and hides missing/unauthorized iden
   const state = await repository("setup");
   await login(page, state.accounts.user.token);
   await page.goto("/");
+  await expect(page.getByLabel("Search Tickets", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search ticket", exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();
   await page.getByLabel("Ticket ID", { exact: true }).fill(state.ticket.code.toLowerCase());
   await page.getByRole("button", { name: "Check", exact: true }).click();
