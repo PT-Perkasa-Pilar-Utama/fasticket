@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { stubAuthenticatedSession } from "./fixtures/session";
+import { createTicketForCopy, verifyCopyToast } from "./fixtures/ticket-copy";
 import { stubTickets } from "./fixtures/tickets";
 
 test.beforeEach(async ({ page }) => {
@@ -37,9 +38,7 @@ test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-0
   await expect(page.getByRole("heading", { name: "Ticket created" })).toBeVisible();
   const code = await page.locator(".ticket-code").textContent();
   expect(code).toMatch(/^TKT-\d{8}-\d{4}$/);
-  await page.getByRole("button", { name: "Copy", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Ticket Code Copied to Clipboard");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+  await verifyCopyToast(page, code);
   await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
   await expect(
     page.getByRole("row").filter({ hasText: "Pembuatan Email PPU untuk Karyawan Baru" }),
@@ -131,8 +130,8 @@ test("Figma ticket filters, badges and view action work", async ({ page }) => {
   await expect(page.locator(".ticket-table tbody tr")).toHaveCount(1);
   await expect(page.locator(".ticket-status--pending")).toHaveText("Pending");
   await page.getByRole("button", { name: /^View TKT-/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Akses printer");
-  await page.getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(page).toHaveURL(/\/tickets\/[^/]+$/);
+  await page.getByRole("link", { name: "Back to tickets", exact: true }).click();
   await page.getByLabel("Search", { exact: true }).fill("does not exist");
   await page.getByRole("button", { name: "Apply Filter", exact: true }).click();
   await expect(page.getByText("Tidak ada tiket untuk ditampilkan", { exact: true })).toBeVisible();
@@ -168,4 +167,25 @@ test("Figma form geometry and mobile sizing", async ({ page }) => {
       .getByLabel("Ticket name", { exact: true })
       .evaluate((input) => getComputedStyle(input).fontSize),
   ).toBe("16px");
+});
+
+test("clipboard failure stays an accessible error without a success toast (AC-08.03)", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw new Error("Clipboard unavailable");
+        },
+      },
+    }),
+  );
+  await createTicketForCopy(page);
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Tidak dapat menyalin kode. Silakan salin secara manual.",
+  );
+  await expect(page.locator(".success-toast")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ticket created" })).toBeVisible();
 });
