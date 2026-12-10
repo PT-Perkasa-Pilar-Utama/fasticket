@@ -17,14 +17,14 @@ export const ticket = {
   commentCount: 0,
   attachmentCount: 0,
 };
-export function actor(role = "Head of Division", division = "infra", update = true) {
+export function actor(role = "Head of Division") {
   return {
     id: role === "User" ? "owner" : role === "Agent" ? "agent" : "lead",
     username: "tester",
     name: "Review Test",
     role: { id: role, name: role },
-    division: { id: division, name: division },
-    permissions: ["ticket.read", ...(update ? ["ticket.update"] : [])],
+    division: { id: "infra", name: "Infrastructure" },
+    permissions: ["ticket.read"],
   };
 }
 export async function session(page: Page, person = actor()) {

@@ -47,3 +47,11 @@
     gap: 8px;
   }
 }
+.dashboard-search-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}

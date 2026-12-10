@@ -22,7 +22,7 @@ async function login(page: import("@playwright/test").Page, token: string) {
 }
 test("real scoped monitoring normalizes code and hides missing/unauthorized identically (AC-16.01-05)", async ({
   page,
-}) => {
+}, testInfo) => {
   const state = await repository("setup");
   await login(page, state.accounts.user.token);
   await page.goto("/");
@@ -32,7 +32,7 @@ test("real scoped monitoring normalizes code and hides missing/unauthorized iden
   await expect(page.locator(".monitor-information")).toContainText("Live deployment issue");
   await expect(page.locator(".monitor-information .detail-status")).toHaveText("Open");
   expect((await repository("inspect", state.ticket.id)).ticket.status).toBe("Open");
-  await page.screenshot({ path: "../../docs/evidence/FE-S1-16-live.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("monitor-live.png"), fullPage: true });
   await login(page, state.accounts.outsider.token);
   await page.reload();
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();

@@ -57,6 +57,8 @@ test("logout failure keeps the session and shows an error (AC-17.01)", async ({ 
   await page.goto(`${ORIGIN}/`);
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Logout", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(/Logout gagal/);
+  await expect(page.getByRole("alert").filter({ hasText: "Logout gagal." })).toHaveText(
+    "Logout gagal. Silakan coba lagi.",
+  );
   await expect(page).toHaveURL(`${ORIGIN}/`);
 });

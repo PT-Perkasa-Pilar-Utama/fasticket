@@ -9,15 +9,19 @@ export interface TicketMonitor {
   toDivision: { id: string; name: string };
   lastUpdatedAt: string;
 }
+type LookupEndpoint = Endpoint<unknown, { data: TicketMonitor }>;
+type LookupGet = Omit<LookupEndpoint, "response"> & {
+  response: Omit<LookupEndpoint["response"], 201 | 204>;
+};
 type Routes = {
   api: {
     v1: {
-      tickets: { "by-code": { ":code": { get: Endpoint<unknown, { data: TicketMonitor }> } } };
+      tickets: { "by-code": { ":code": { get: LookupGet } } };
     };
   };
 };
+const api = contractClient<Routes>().api.v1.tickets["by-code"];
 export async function monitorTicket(code: string): Promise<TicketMonitor> {
-  const result = unwrap(await contractClient<Routes>().api.v1.tickets["by-code"]({ code }).get());
-  if (!result) throw new Error("Tiket tidak tersedia.");
+  const result = unwrap(await api({ code }).get());
   return result.data;
 }

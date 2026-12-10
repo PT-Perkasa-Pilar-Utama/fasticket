@@ -1,44 +1,48 @@
 import { expect, test } from "@playwright/test";
-import { actor, id, session, ticket } from "./fixtures/fe-16";
+import { actor, session, ticket } from "./fixtures/fe-16";
 
 for (const role of ["Admin", "User", "Agent", "Head of Division"]) {
-  test(role + " monitors exact ticket code and closes modal", async ({ page }) => {
-    await session(page, actor(role));
-    let calls = 0;
-    await page.route("**/api/v1/tickets/by-code/*", (route) => {
-      calls++;
-      return route.fulfill({
-        json: {
-          data: {
-            code: ticket.code,
-            title: ticket.title,
-            status: calls === 1 ? "Pending" : "Fixed",
-            category: ticket.category,
-            fromDivision: { id: "hr", name: "HR" },
-            toDivision: ticket.destinationDivision,
-            lastUpdatedAt: ticket.updatedAt,
+  test(
+    role + " monitors exact ticket code and closes modal (AC-16.01-05)",
+    async ({ page }, testInfo) => {
+      await session(page, actor(role));
+      let calls = 0;
+      await page.route("**/api/v1/tickets/by-code/*", (route) => {
+        calls++;
+        return route.fulfill({
+          json: {
+            data: {
+              code: ticket.code,
+              title: ticket.title,
+              status: calls === 1 ? "Pending" : "Fixed",
+              category: ticket.category,
+              fromDivision: { id: "hr", name: "HR" },
+              toDivision: ticket.destinationDivision,
+              lastUpdatedAt: ticket.updatedAt,
+            },
           },
-        },
+        });
       });
-    });
-    await page.goto("/");
-    await page.getByRole("button", { name: "Search ticket", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Check Ticket Status" })).toBeVisible();
-    await page.getByLabel("Ticket ID", { exact: true }).fill(ticket.code.toLowerCase());
-    await page.getByRole("button", { name: "Check", exact: true }).click();
-    await expect(page.getByText(ticket.title, { exact: true })).toBeVisible();
-    await expect(page.locator(".monitor-information .detail-status")).toHaveText("Pending");
-    await page.getByRole("button", { name: "Check", exact: true }).click();
-    await expect(page.locator(".monitor-information .detail-status")).toHaveText("Fixed");
-    await page.getByRole("dialog").screenshot({ path: "../../docs/evidence/FE-S1-16-monitor.png" });
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("button", { name: "Search ticket", exact: true }).click();
-    await expect(page.getByLabel("Ticket ID", { exact: true })).toHaveValue("");
-    await expect(page.locator(".monitor-information")).toHaveCount(0);
-  });
+      await page.goto("/");
+      await expect(page.getByLabel("Search Tickets", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Search ticket", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Check Ticket Status" })).toBeVisible();
+      await page.getByLabel("Ticket ID", { exact: true }).fill(ticket.code.toLowerCase());
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await expect(page.getByText(ticket.title, { exact: true })).toBeVisible();
+      await expect(page.locator(".monitor-information .detail-status")).toHaveText("Pending");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await expect(page.locator(".monitor-information .detail-status")).toHaveText("Fixed");
+      await page.getByRole("dialog").screenshot({ path: testInfo.outputPath("monitor.png") });
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.getByRole("button", { name: "Search ticket", exact: true }).click();
+      await expect(page.getByLabel("Ticket ID", { exact: true })).toHaveValue("");
+      await expect(page.locator(".monitor-information")).toHaveCount(0);
+    },
+  );
 }
-test("missing and outside-scope ticket share safe error; invalid input sends no request", async ({
+test("missing and outside-scope ticket share safe error; invalid input sends no request (AC-16.02-05)", async ({
   page,
 }) => {
   await session(page, actor("User"));

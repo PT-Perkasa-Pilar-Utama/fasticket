@@ -34,8 +34,13 @@ export default function MonitorDialog(props: { onClose: () => void }) {
           >
             Cancel
           </button>
-          <button type="submit" class="primary" disabled={m.lookup.isPending}>
-            {m.lookup.isPending ? "Mencari..." : "Check"}
+          <button
+            type="submit"
+            class="primary"
+            disabled={m.lookup.isPending}
+            aria-busy={m.lookup.isPending}
+          >
+            Check
           </button>
         </footer>
       </form>
