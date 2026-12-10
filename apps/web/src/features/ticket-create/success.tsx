@@ -1,16 +1,20 @@
 import { createSignal } from "solid-js";
+import { Toast } from "../../components/feedback";
 import { Icon } from "../../components/icon";
 import { Notice } from "../../components/ui";
 import type { CreatedTicket } from "./api";
 import { TicketDialog } from "./dialog";
 export function TicketSuccess(props: { ticket: CreatedTicket; onClose: () => void }) {
   const [copied, setCopied] = createSignal("");
+  const [copyError, setCopyError] = createSignal("");
   async function copy() {
+    setCopied("");
+    setCopyError("");
     try {
       await navigator.clipboard.writeText(props.ticket.code);
       setCopied("Ticket Code Copied to Clipboard");
     } catch {
-      setCopied("Tidak dapat menyalin kode. Silakan salin secara manual.");
+      setCopyError("Tidak dapat menyalin kode. Silakan salin secara manual.");
     }
   }
   return (
@@ -20,7 +24,8 @@ export function TicketSuccess(props: { ticket: CreatedTicket; onClose: () => voi
       success
       onClose={props.onClose}
     >
-      <Notice text={copied()} />
+      <Toast text={copied()} onDismiss={() => setCopied("")} />
+      <Notice text={copyError()} error />
       <dl class="ticket-result">
         <div>
           <dt>Ticket ID</dt>
