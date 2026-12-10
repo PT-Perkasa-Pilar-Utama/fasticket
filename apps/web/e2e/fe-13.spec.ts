@@ -10,10 +10,10 @@ type Options = {
   role: RoleName;
   division?: { id: string; name: string };
   status?: string;
-  usersForbidden?: boolean;
+  assigneesForbidden?: boolean;
   assignFails?: boolean;
 };
-type Calls = { assign: unknown[]; divisionIds: (string | null)[] };
+type Calls = { assign: unknown[]; assigneesCalls: number; usersCalls: number };
 type State = { status: string; assignee: Assignee | null };
 
 const PERMISSIONS: Record<RoleName, string[]> = {
@@ -23,23 +23,9 @@ const PERMISSIONS: Record<RoleName, string[]> = {
   User: ["ticket.read", "ticket.update"],
 };
 
-function person(id: string, name: string, role: string, isActive = true) {
-  return {
-    id,
-    username: id,
-    name,
-    email: `${id}@example.test`,
-    division: INFRA,
-    role: { id: role.toLowerCase(), name: role },
-    isActive,
-  };
-}
-const ROWS = [
-  person("agent-2", "Agent Two", "Agent"),
-  person("agent-1", "Agent One", "Agent"),
-  person("agent-off", "Agent Retired", "Agent", false),
-  person("user-1", "Plain User", "User"),
-  person("head-1", "Division Head", "Head of Division"),
+const ASSIGNEE_OPTIONS = [
+  { id: "agent-1", name: "Agent One" },
+  { id: "agent-2", name: "Agent Two" },
 ];
 
 function ticketDto(state: State) {
@@ -61,17 +47,18 @@ function ticketDto(state: State) {
     commentCount: 0,
   };
 }
-function users(route: Route, options: Options, calls: Calls) {
-  calls.divisionIds.push(new URL(route.request().url()).searchParams.get("divisionId"));
-  if (options.usersForbidden) {
+
+function assignees(route: Route, options: Options, calls: Calls) {
+  calls.assigneesCalls += 1;
+  if (options.assigneesForbidden) {
     return route.fulfill({
       status: 403,
       json: { error: { code: "FORBIDDEN", message: "Anda tidak memiliki izin." } },
     });
   }
-  const meta = { page: 1, pageSize: 100, total: ROWS.length, totalPages: 1 };
-  return route.fulfill({ json: { data: ROWS, meta } });
+  return route.fulfill({ json: { data: ASSIGNEE_OPTIONS } });
 }
+
 function ticket(route: Route, state: State, options: Options, calls: Calls) {
   if (route.request().method() === "GET")
     return route.fulfill({ json: { data: ticketDto(state) } });
@@ -85,14 +72,15 @@ function ticket(route: Route, state: State, options: Options, calls: Calls) {
       },
     });
   }
-  const agent = ROWS.find((row) => row.id === body.assigneeId);
+  const agent = ASSIGNEE_OPTIONS.find((row) => row.id === body.assigneeId);
   state.status = "In Progress";
-  state.assignee = agent ? { id: agent.id, name: agent.name, username: agent.username } : null;
+  state.assignee = agent ? { id: agent.id, name: agent.name, username: agent.id } : null;
   return route.fulfill({ json: { data: ticketDto(state) } });
 }
+
 async function stub(page: Page, options: Options) {
   const state: State = { status: options.status ?? "Acknowledged", assignee: null };
-  const calls: Calls = { assign: [], divisionIds: [] };
+  const calls: Calls = { assign: [], assigneesCalls: 0, usersCalls: 0 };
   const actor = {
     id: `${options.role}-actor`,
     username: "actor",
@@ -103,9 +91,18 @@ async function stub(page: Page, options: Options) {
   };
   await page.route("**/api/v1/auth/me", (route) => route.fulfill({ json: { data: actor } }));
   await page.route("**/api/v1/notifications**", (route) => route.fulfill({ json: { data: [] } }));
-  await page.route(/\/api\/v1\/users(\?.*)?$/, (route) => users(route, options, calls));
+  await page.route(/\/api\/v1\/users(\?.*)?$/, (route) => {
+    calls.usersCalls += 1;
+    return route.fulfill({
+      status: 403,
+      json: { error: { code: "FORBIDDEN", message: "Anda tidak memiliki izin." } },
+    });
+  });
   await page.route(new RegExp(`/api/v1/tickets/${TICKET_ID}(/assign)?$`), (route) =>
     ticket(route, state, options, calls),
+  );
+  await page.route(new RegExp(`/api/v1/tickets/${TICKET_ID}/assignees$`), (route) =>
+    assignees(route, options, calls),
   );
   return calls;
 }
@@ -113,8 +110,9 @@ async function stub(page: Page, options: Options) {
 const select = (page: Page) => page.getByLabel("Assign Member", { exact: true });
 const submit = (page: Page) => page.getByRole("button", { name: "Assign Member", exact: true });
 const heading = (page: Page) => page.getByRole("heading", { name: "Assign Member", exact: true });
+const statusToast = (page: Page) => page.locator(".assign-panel").getByRole("status");
 
-test("AC-13.01 the destination Head of Division picks an active Agent of the division", async ({
+test("AC-13.01 the destination Head of Division picks an active Agent of the division without user.read", async ({
   page,
 }) => {
   const calls = await stub(page, { role: "Head of Division" });
@@ -125,11 +123,12 @@ test("AC-13.01 the destination Head of Division picks an active Agent of the div
     "Agent One",
     "Agent Two",
   ]);
-  expect(calls.divisionIds).toContain(INFRA.id);
+  expect(calls.assigneesCalls).toBe(1);
+  expect(calls.usersCalls).toBe(0);
   await expect(submit(page)).toBeDisabled();
   await select(page).selectOption({ label: "Agent One" });
   await submit(page).click();
-  await expect(page.getByRole("status")).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText("Member was Assigned");
   expect(calls.assign).toEqual([{ assigneeId: "agent-1" }]);
 });
 
@@ -149,7 +148,7 @@ test("AC-13.01 Admin can assign a member", async ({ page }) => {
   await page.goto(`/tickets/${TICKET_ID}`);
   await select(page).selectOption({ label: "Agent One" });
   await submit(page).click();
-  await expect(page.getByRole("status")).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText("Member was Assigned");
   expect(calls.assign).toEqual([{ assigneeId: "agent-1" }]);
 });
 
@@ -165,7 +164,7 @@ for (const [role, division] of [
     await page.goto(`/tickets/${TICKET_ID}`);
     await expect(page.getByRole("heading", { name: "Assign test ticket" })).toBeVisible();
     await expect(heading(page)).toHaveCount(0);
-    expect(calls.divisionIds).toEqual([]);
+    expect(calls.assigneesCalls).toBe(0);
   });
 }
 
@@ -188,7 +187,7 @@ test("AC-13.01 shows the server refusal and keeps the status", async ({ page }) 
 });
 
 test("AC-13.01 explains when the member list cannot be loaded", async ({ page }) => {
-  await stub(page, { role: "Head of Division", usersForbidden: true });
+  await stub(page, { role: "Head of Division", assigneesForbidden: true });
   await page.goto(`/tickets/${TICKET_ID}`);
   await expect(page.getByRole("alert")).toHaveText("Daftar member gagal dimuat.");
   await expect(submit(page)).toBeDisabled();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Actor } from "../../lib/session";
-import { canAssign, isAssignable, pickAgents } from "./rules";
+import { canAssign, isAssignable } from "./rules";
 
 const INFRA = { id: "div-infra", name: "Infrastructure" };
 const ticket = { destinationDivision: INFRA };
@@ -38,22 +38,6 @@ describe("AC-13.01 who can assign a member", () => {
   it("refuses a Head of Division without ticket.assign_member", () => {
     expect(canAssign(actor("Head of Division", INFRA, ["ticket.read"]), ticket)).toBe(false);
     expect(canAssign(undefined, ticket)).toBe(false);
-  });
-});
-
-describe("AC-13.01 member list", () => {
-  it("keeps only active Agents, sorted by name", () => {
-    const rows = [
-      { id: "3", name: "Zed", isActive: true, role: { name: "Agent" } },
-      { id: "1", name: "Ani", isActive: true, role: { name: "Agent" } },
-      { id: "2", name: "Budi", isActive: false, role: { name: "Agent" } },
-      { id: "4", name: "Cici", isActive: true, role: { name: "User" } },
-      { id: "5", name: "Dodi", isActive: true, role: { name: "Head of Division" } },
-    ];
-    expect(pickAgents(rows)).toEqual([
-      { id: "1", name: "Ani" },
-      { id: "3", name: "Zed" },
-    ]);
   });
 });
 

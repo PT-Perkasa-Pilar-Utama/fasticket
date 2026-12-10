@@ -13,21 +13,24 @@ type Seed = {
   >;
   ticket: { id: string; code: string };
 };
+
 async function repository(command: string, id = "") {
   const output = await execute("bun", ["e2e/live/fe-13.repository.ts", command, id], {
     env: process.env,
   });
   return JSON.parse(output.stdout);
 }
+
 const select = (page: Page) => page.getByLabel("Assign Member", { exact: true });
 const panel = (page: Page) => page.getByRole("heading", { name: "Assign Member", exact: true });
+const statusToast = (page: Page) => page.locator(".assign-panel").getByRole("status");
 const post = (page: Page, id: string, assigneeId: string) =>
   page.request.post(`/api/v1/tickets/${id}/assign`, {
     data: { assigneeId },
     headers: { Origin: ORIGIN },
   });
 
-test("real assignment persists, moves the ticket to In Progress, notifies and audits (AC-13.01-02)", async ({
+test("real assignment persists, moves the ticket to In Progress, notifies and audits without user.read (AC-13.01-02)", async ({
   page,
 }) => {
   const state: Seed = await repository("setup");
@@ -35,6 +38,7 @@ test("real assignment persists, moves the ticket to In Progress, notifies and au
   await page.goto(`/tickets/${state.ticket.id}`);
   await expect(panel(page)).toBeVisible();
   await expect(page.locator(".detail-status")).toHaveText("Acknowledged");
+  expect((await page.request.get("/api/v1/users")).status()).toBe(403);
   const options = await select(page).locator("option").allTextContents();
   expect(options).toContain("Live agent");
   expect(options).toContain("Live agent2");
@@ -42,7 +46,7 @@ test("real assignment persists, moves the ticket to In Progress, notifies and au
   expect(options).not.toContain("Live user");
   await select(page).selectOption({ label: "Live agent" });
   await page.getByRole("button", { name: "Assign Member", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText("Member was Assigned");
   await expect(page.locator(".detail-status")).toHaveText("In Progress");
   const record = await repository("inspect", state.ticket.id);
   expect(record.ticket.status).toBe("In Progress");

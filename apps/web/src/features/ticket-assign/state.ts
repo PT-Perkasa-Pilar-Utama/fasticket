@@ -13,6 +13,7 @@ export interface AssignProps {
   onChanged: () => void;
   embedded?: boolean;
 }
+
 export function useAssign(props: AssignProps) {
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
   const cache = useQueryClient();
@@ -20,8 +21,8 @@ export function useAssign(props: AssignProps) {
   const [draft, setDraft] = createSignal<{ id: string; agentId: string }>();
   const canEdit = () => canAssign(actor.data, props.ticket);
   const agents = createQuery(() => ({
-    queryKey: ["ticket-assign", "agents", props.ticket.destinationDivision.id],
-    queryFn: () => listAgents(props.ticket.destinationDivision.id),
+    queryKey: ["ticket-assign", "agents", props.ticket.id],
+    queryFn: () => listAgents(props.ticket.id),
     enabled: canEdit(),
     retry: false,
   }));
@@ -61,4 +62,5 @@ export function useAssign(props: AssignProps) {
     save: () => mutation.mutate({ id: props.ticket.id, assigneeId: value() }),
   };
 }
+
 export type AssignModel = ReturnType<typeof useAssign>;

@@ -6,15 +6,18 @@ if (
   Bun.env.DATABASE_URL !== "postgres://fasticket:local-fe01-test@127.0.0.1:55432/fasticket_fe01_e2e"
 )
   throw new Error("Isolated live database required");
+
 function required<T>(value: T | undefined): T {
   if (!value) throw new Error("Fixture seed is incomplete");
   return value;
 }
+
 async function session(userId: string) {
   const token = crypto.randomUUID();
   await sql`insert into sessions(user_id,token_hash,expires_at) values (${userId},${hashSessionToken(token)},now()+interval '1 hour')`;
   return token;
 }
+
 async function code() {
   const day = new Date().toISOString().slice(0, 10);
   const row = required(
@@ -24,8 +27,9 @@ async function code() {
       >`insert into ticket_code_counters(day,last_number) values(${day},1) on conflict(day) do update set last_number=ticket_code_counters.last_number+1 returning last_number`
     )[0],
   );
-  return `TKT-${day.replaceAll("-", "")}-${String(row.last_number).padStart(4, "0")}`;
+  return `TKT-${day.replace(/-/g, "")}-${String(row.last_number).padStart(4, "0")}`;
 }
+
 async function references() {
   const division = required(
     (await sql<{ id: string }[]>`select id from divisions where name='Infrastructure'`)[0],
@@ -38,8 +42,27 @@ async function references() {
   );
   return { division: division.id, other: other.id, category: category.id };
 }
+
 type Refs = Awaited<ReturnType<typeof references>>;
 type Accounts = Record<string, { id: string; token: string }>;
+
+async function stripHeadUserRead(headRoleId: string) {
+  const [col] = await sql<{ column_name: string }[]>`
+    select column_name from information_schema.columns
+    where table_schema = 'public' and table_name = 'permissions'
+      and column_name in ('key', 'code', 'name')
+    limit 1
+  `;
+  if (!col) return;
+  await sql`
+    delete from role_permissions
+    where role_id = ${headRoleId}
+      and permission_id in (
+        select id from permissions where ${sql(col.column_name)} = 'user.read'
+      )
+  `;
+}
+
 async function accounts(ref: Refs) {
   const result: Accounts = {};
   const marker = crypto.randomUUID().slice(0, 8);
@@ -56,6 +79,9 @@ async function accounts(ref: Refs) {
     const role = required(
       (await sql<{ id: string }[]>`select id from roles where name=${name}`)[0],
     );
+    if (name === "Head of Division") {
+      await stripHeadUserRead(role.id);
+    }
     const username = key + marker;
     const user = required(
       (
@@ -68,6 +94,7 @@ async function accounts(ref: Refs) {
   }
   return result;
 }
+
 async function setup() {
   const ref = await references();
   const users = await accounts(ref);
@@ -81,13 +108,22 @@ async function setup() {
   );
   return { accounts: users, ticket };
 }
+
 async function inspect(id: string) {
   const [ticket] = await sql`select status,assignee_id from tickets where id=${id}`;
   const audits = await sql`select action from audit_logs where entity_id=${id}`;
   const notices = await sql`select user_id,type from notifications where ticket_id=${id}`;
   return { ticket, audits, notices };
 }
-console.log(
-  JSON.stringify(Bun.argv[2] === "setup" ? await setup() : await inspect(Bun.argv[3] ?? "")),
-);
-await sql.end();
+
+async function main() {
+  console.log(
+    JSON.stringify(Bun.argv[2] === "setup" ? await setup() : await inspect(Bun.argv[3] ?? "")),
+  );
+  await sql.end();
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
