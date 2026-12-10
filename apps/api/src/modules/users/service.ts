@@ -18,6 +18,7 @@ import { type RecordAuditInput, recordAudit } from "../audit/service";
 import { resolveSessionUserId, revokeAllSessions } from "../identity/service";
 import { type ActiveDivisionRef, findActiveDivisionById } from "../organization/service";
 import { hasTicketsForUser } from "../tickets/service";
+import { findUserDivisionIdById } from "./lookups";
 import { drizzleUsersRepository, selectActorByUserId, type UsersRepository } from "./repository";
 
 const PG_UNIQUE_VIOLATION = "23505";
@@ -287,4 +288,18 @@ export async function hasActiveUsersInDivision(
   executor?: DbExecutor,
 ): Promise<boolean> {
   return drizzleUsersRepository.hasActiveUsersInDivision(divisionId, executor);
+}
+
+export interface UserDivisionRef {
+  userId: string;
+  divisionId: string;
+}
+
+// Public Users lookup for historical ticket metadata; includes archived/inactive users.
+export async function findUserDivisionRef(
+  userId: string,
+  executor?: DbExecutor,
+): Promise<UserDivisionRef | null> {
+  const divisionId = await findUserDivisionIdById(userId, executor);
+  return divisionId ? { userId, divisionId } : null;
 }

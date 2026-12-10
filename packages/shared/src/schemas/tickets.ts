@@ -3,6 +3,7 @@ import { SortOrderSchema, UuidStringSchema } from "./common";
 
 export const TICKET_LIST_PAGE_SIZE = 6;
 export const TICKET_SEARCH_MAX_LENGTH = 120;
+export const TICKET_ASSIGNEE_OPTIONS_MAX = 100;
 
 export const PENDING_RANGES = ["Hours", "Days", "Weeks"] as const;
 export type PendingRange = (typeof PENDING_RANGES)[number];
@@ -111,3 +112,30 @@ export const AssignTicketInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type AssignTicketInput = Static<typeof AssignTicketInputSchema>;
+
+export const TICKET_CODE_PATTERN = "^[Tt][Kk][Tt]-\\d{8}-\\d{4}$";
+
+export const TicketCodeParamSchema = Type.Object(
+  {
+    code: Type.String({ pattern: TICKET_CODE_PATTERN }),
+  },
+  { additionalProperties: false },
+);
+export type TicketCodeParam = Static<typeof TicketCodeParamSchema>;
+
+export const TicketStatusMonitorDtoSchema = Type.Object({
+  code: Type.String(),
+  title: Type.String(),
+  status: TicketStatusSchema,
+  category: TicketEntityRefSchema,
+  fromDivision: TicketEntityRefSchema,
+  toDivision: TicketEntityRefSchema,
+  lastUpdatedAt: Type.String(),
+});
+export type TicketStatusMonitorDto = Static<typeof TicketStatusMonitorDtoSchema>;
+
+export const TicketAssigneeOptionSchema = Type.Object({
+  id: UuidStringSchema,
+  name: Type.String(),
+});
+export type TicketAssigneeOption = Static<typeof TicketAssigneeOptionSchema>;

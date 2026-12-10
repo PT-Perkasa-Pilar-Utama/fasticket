@@ -1,14 +1,24 @@
-import { ERROR_CODES, type TicketDto, type TicketStatus } from "@fasticket/shared";
+import {
+  ERROR_CODES,
+  TICKET_ASSIGNEE_OPTIONS_MAX,
+  type TicketAssigneeOption,
+  type TicketDto,
+  type TicketStatus,
+} from "@fasticket/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { tickets } from "../../shared/db/schema";
-import { DomainError, notFoundError, validationError } from "../../shared/errors";
+import { DomainError, forbiddenError, notFoundError, validationError } from "../../shared/errors";
 import { emitDomainEvent } from "../../shared/events";
 import type { RequestMeta } from "../../shared/http";
 import { type RecordAuditInput, recordAudit } from "../audit/service";
 import { type NotificationInsertRow, notifyUsers } from "../notifications/service";
-import { type ActiveAgentRef, findActiveAgentInDivision } from "../users/lookups";
+import {
+  type ActiveAgentRef,
+  findActiveAgentInDivision,
+  listActiveAgentsInDivision,
+} from "../users/lookups";
 import { isTicketVisibleToActor } from "./query";
 import { drizzleTicketsRepository } from "./repository";
 import { evaluateTicketTransition } from "./state-machine";
@@ -33,6 +43,11 @@ export interface TicketAssignServiceDeps {
     divisionId: string,
     tx?: DbExecutor,
   ) => Promise<ActiveAgentRef | null>;
+  listActiveAgentsInDivision: (
+    divisionId: string,
+    tx?: DbExecutor,
+    limit?: number,
+  ) => Promise<TicketAssigneeOption[]>;
   notifyUsers: (rows: readonly NotificationInsertRow[], tx?: DbExecutor) => Promise<void>;
   recordAudit: (input: RecordAuditInput, tx?: DbExecutor) => Promise<void>;
   emitAssigned: (payload: {
@@ -46,6 +61,7 @@ export interface TicketAssignServiceDeps {
 }
 
 export interface TicketAssignService {
+  listAssignableAgents(actor: Actor, ticketId: string): Promise<TicketAssigneeOption[]>;
   assignTicket(
     actor: Actor,
     ticketId: string,
@@ -100,6 +116,34 @@ function buildAssignmentNotifications(
 
 export function createTicketAssignService(deps: TicketAssignServiceDeps): TicketAssignService {
   return {
+    async listAssignableAgents(actor, ticketId) {
+      const ticket = await deps.repository.findTicketDtoById(ticketId);
+      if (
+        !ticket ||
+        !isTicketVisibleToActor(actor, {
+          createdById: ticket.createdBy.id,
+          assigneeId: ticket.assignee?.id ?? null,
+          destinationDivisionId: ticket.destinationDivision.id,
+        })
+      ) {
+        throw notFoundError("Tiket tidak ditemukan.");
+      }
+
+      const canAssign =
+        actor.roleName === "Admin" ||
+        (actor.roleName === "Head of Division" &&
+          actor.divisionId === ticket.destinationDivision.id);
+      if (!canAssign) {
+        throw forbiddenError("Anda tidak memiliki izin untuk menugaskan tiket ini.");
+      }
+
+      return deps.listActiveAgentsInDivision(
+        ticket.destinationDivision.id,
+        undefined,
+        TICKET_ASSIGNEE_OPTIONS_MAX,
+      );
+    },
+
     async assignTicket(actor, ticketId, assigneeId, meta) {
       const ticket = await deps.repository.findTicketDtoById(ticketId);
       if (
@@ -204,6 +248,7 @@ export function createTicketAssignService(deps: TicketAssignServiceDeps): Ticket
 export const ticketAssignService: TicketAssignService = createTicketAssignService({
   repository: drizzleTicketAssignRepository,
   findActiveAgentInDivision,
+  listActiveAgentsInDivision,
   notifyUsers,
   recordAudit,
   emitAssigned: async (payload) => {
