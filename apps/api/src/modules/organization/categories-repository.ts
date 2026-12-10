@@ -1,5 +1,5 @@
 import type { CategoryDto, CategorySortField, ListCategoriesQuery } from "@fasticket/shared";
-import { and, asc, count, desc, eq, ilike, isNull, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, type SQL } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { categories } from "../../shared/db/schema";
 
@@ -72,6 +72,17 @@ export async function selectActiveCategoryById(
     .for("share")
     .limit(1);
   return rows[0] ?? null;
+}
+
+export async function selectCategoriesByIds(
+  ids: readonly string[],
+  executor: DbExecutor = db,
+): Promise<ActiveCategoryRef[]> {
+  if (ids.length === 0) return [];
+  return executor
+    .select({ id: categories.id, name: categories.name })
+    .from(categories)
+    .where(inArray(categories.id, [...ids]));
 }
 
 export const drizzleCategoriesRepository: CategoriesRepository = {

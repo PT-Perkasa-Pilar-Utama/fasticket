@@ -1,7 +1,4 @@
 import { Elysia } from "elysia";
+import { reportingRoutes } from "./routes";
 
-/**
- * Dashboard summaries, recent tickets, and ticket-code monitoring.
- * Feature cards add routes and services here; this module stays empty until then.
- */
-export const reportingModule = new Elysia({ name: "reporting" });
+export const reportingModule = new Elysia({ name: "reporting" }).use(reportingRoutes);
