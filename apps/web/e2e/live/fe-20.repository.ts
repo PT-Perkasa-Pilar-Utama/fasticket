@@ -89,6 +89,8 @@ async function tickets(ref: Refs, users: Accounts) {
 }
 async function setup() {
   const ref = await references();
+  // Reproduce existing read/create-only User accounts; current development seed adds update.
+  await sql`delete from role_permissions where role_id in (select id from roles where name='User') and permission_id in (select id from permissions where key='ticket.update')`;
   const users = await accounts(ref);
   const rows = await tickets(ref, users);
   const head = required(users.head);

@@ -20,7 +20,7 @@ async function login(page: import("@playwright/test").Page, token: string) {
     },
   ]);
 }
-test("real Agent comment persists; default creator reply awaits BE authorization (AC-20.01-02)", async ({
+test("real Agent comment persists; read-only creator reply awaits BE authorization (AC-20.01-02)", async ({
   page,
 }, testInfo) => {
   const state = await repository("setup");
