@@ -8,7 +8,7 @@ const comment = {
   author: { id: "agent", name: "Rina Hartono", username: "rina" },
   createdAt: ticket.createdAt,
 };
-test("comment and default creator User reply render as plain text; failed post preserves draft (AC-20.01-02)", async ({
+test("comment and update-permitted User reply render as plain text; failed post preserves draft (AC-20.01-02)", async ({
   page,
 }, testInfo) => {
   await session(page, actor("Agent"));
@@ -44,7 +44,7 @@ test("comment and default creator User reply render as plain text; failed post p
   await page.getByRole("button", { name: "Submit comment" }).click();
   await expect(page.locator(".comment-card")).toHaveCount(1);
   await expect(page.getByLabel("Comment", { exact: true })).toHaveValue("");
-  await session(page, actor("User", "infra", false));
+  await session(page, actor("User", "infra", true));
   await page.reload();
   failure = true;
   await page
@@ -60,10 +60,10 @@ test("comment and default creator User reply render as plain text; failed post p
   await expect(page.getByRole("heading", { name: "Comments (2)", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("comments.png"), fullPage: true });
 });
-test("noncreator read-only permission, list retry, pagination and mobile (AC-20.01-02)", async ({
+test("read-only creator and observer gating, list retry, pagination and mobile (AC-20.01-02)", async ({
   page,
 }) => {
-  await session(page, { ...actor("User", "infra", false), id: "read-only-observer" });
+  await session(page, actor("User", "infra", false));
   let fail = true;
   await page.route("**/api/v1/tickets/" + id, (route) => route.fulfill({ json: { data: ticket } }));
   await page.route("**/api/v1/tickets/" + id + "/comments**", (route) => {
@@ -88,6 +88,10 @@ test("noncreator read-only permission, list retry, pagination and mobile (AC-20.
   await expect(page.locator(".comment-card")).toContainText("Halaman 1");
   await page.getByRole("button", { name: "next", exact: true }).click();
   await expect(page.locator(".comment-card")).toContainText("Halaman 2");
+  await session(page, { ...actor("User", "infra", false), id: "read-only-observer" });
+  await page.reload();
+  await expect(page.locator(".comment-card")).toHaveCount(1);
+  await expect(page.getByLabel("Comment", { exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

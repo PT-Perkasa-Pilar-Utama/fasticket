@@ -11,7 +11,7 @@ export function useComments(props: { ticket: TicketDetail }) {
   const [page, setPage] = createSignal(1);
   const [validation, setValidation] = createSignal("");
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
-  const canWrite = () => canComment(actor.data, props.ticket);
+  const canWrite = () => canComment(actor.data);
   const list = createQuery(() => ({
     queryKey: ["ticket-comments", id(), page()],
     queryFn: () => listComments(id(), page()),

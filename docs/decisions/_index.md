@@ -55,3 +55,7 @@ See [the recorded owner decision](2026-12-09-us12-priority-copy.md) for retained
 ## US-16 monitoring presentation
 
 See [the recorded owner decision](2026-12-10-us16-monitor-design.md) for the single Figma monitor trigger, retirement of the temporary Recent Tickets filter, and accepted copy policy in PR #41.
+
+## US-20 comments
+
+See [authorization and merge order](2026-12-10-us20-comment-access.md) for the current API gate and BE follow-up, and [Figma copy](2026-12-10-us20-comment-copy.md) for the owner-selected comment labels and timestamp presentation.

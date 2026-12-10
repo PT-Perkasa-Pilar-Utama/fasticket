@@ -56,10 +56,16 @@
   color: #8391a7;
 }
 .detail-comment-compose textarea {
-  min-height: 38px;
-  resize: vertical;
   flex: 1;
   min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  resize: none;
+  line-height: 20px;
+  padding: 8px 12px;
+  min-height: 36px;
+  box-shadow: none;
 }
 .detail-comment-compose:focus-within {
   outline: 2px solid #384fd8;
@@ -76,16 +82,6 @@
   .comment-empty {
     min-height: 220px;
   }
-}
-.detail-comment-compose textarea {
-  border: 0;
-  background: transparent;
-  outline: none;
-  resize: none;
-  line-height: 20px;
-  padding: 8px 12px;
-  min-height: 36px;
-  box-shadow: none;
 }
 .detail-comment-compose textarea:focus {
   outline: none;
