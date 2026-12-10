@@ -2,11 +2,10 @@ import { createQuery } from "@tanstack/solid-query";
 import { Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { getSession } from "../../lib/session";
-import CommentsPanel from "../ticket-comments/panel";
 import type { TicketDetail } from "./api";
 import { Attachments } from "./attachments";
 import { Information } from "./information";
-import { TicketPanels } from "./panels";
+import { CommentsPanel, TicketPanels } from "./panels";
 
 function RoleActions(props: { ticket: TicketDetail }) {
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
