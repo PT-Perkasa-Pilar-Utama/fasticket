@@ -11,13 +11,7 @@ export function useDashboard() {
     retry: false,
   }));
   const [selected, setSelected] = createSignal<RecentTicket>();
-  const [search, setSearch] = createSignal("");
-  const recent = () =>
-    data.data?.recentTickets
-      .slice(0, 10)
-      .filter((ticket) =>
-        (ticket.title + " " + ticket.code).toLowerCase().includes(search().trim().toLowerCase()),
-      );
-  return { actor, data, selected, setSelected, search, setSearch, recent };
+  const recent = () => data.data?.recentTickets.slice(0, 10);
+  return { actor, data, selected, setSelected, recent };
 }
 export type DashboardModel = ReturnType<typeof useDashboard>;

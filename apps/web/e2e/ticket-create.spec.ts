@@ -131,8 +131,8 @@ test("Figma ticket filters, badges and view action work", async ({ page }) => {
   await expect(page.locator(".ticket-table tbody tr")).toHaveCount(1);
   await expect(page.locator(".ticket-status--pending")).toHaveText("Pending");
   await page.getByRole("button", { name: /^View TKT-/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Akses printer");
-  await page.getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(page).toHaveURL(/\/tickets\/[^/]+$/);
+  await page.getByRole("link", { name: "Back to tickets", exact: true }).click();
   await page.getByLabel("Search", { exact: true }).fill("does not exist");
   await page.getByRole("button", { name: "Apply Filter", exact: true }).click();
   await expect(page.getByText("Tidak ada tiket untuk ditampilkan", { exact: true })).toBeVisible();

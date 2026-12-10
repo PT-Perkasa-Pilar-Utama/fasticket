@@ -53,8 +53,11 @@ test("dashboard uses scoped API aggregates, shows ten recent tickets and opens d
     page.getByRole("dialog").getByText(ticket.description, { exact: true }),
   ).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).last().click();
-  await page.getByLabel("Search Tickets", { exact: true }).fill("Ticket 9");
-  await expect(page.locator(".dashboard-recent-ticket")).toHaveCount(1);
+  await expect(page.getByLabel("Search Tickets", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Search ticket", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Check Ticket Status" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.locator(".dashboard-recent-ticket")).toHaveCount(10);
 });
 test("dashboard error is recoverable and mobile cards do not overflow (AC-15.01, AC-15.04)", async ({
   page,

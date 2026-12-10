@@ -1,0 +1,62 @@
+{
+  "command": "bun apps/web/e2e/live/run.ts fe-16.live.ts",
+  "runs": [
+    {
+      "sourceCommit": "e91c4d424929c7042d44241cc0fa9a00c0a394be",
+      "exitCode": 1,
+      "rawReport": "docs/evidence/FE-S1-16-round2-before-live.json",
+      "rawSha256": "6b41eed949c938ef09dde9a5d910fcffa8fa21199eeaf33a223dec6ad22a3209",
+      "stats": {
+        "startTime": "2026-12-10T06:12:36.276Z",
+        "duration": 9558.957,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "sourceCommit": "2ff31079fe7adb45a069130dc781fb36293b6dce",
+      "exitCode": 1,
+      "rawReport": "docs/evidence/FE-S1-16-round2-diagnostic-live.json",
+      "rawSha256": "0320612d88fa7deb938653640e98a18f3dfe08c76c3defb096d3832fb9728839",
+      "stats": {
+        "startTime": "2026-12-10T06:16:55.611Z",
+        "duration": 3801.9339999999997,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "sourceCommit": "62b74d1ccdcab35d3cb5b80e4f5c38c64f50092b",
+      "exitCode": 0,
+      "rawReport": "docs/evidence/FE-S1-16-round2-after-live.json",
+      "rawSha256": "47355e626bd20876995d067895974aa13af527083881957a7a2d432842423e2c",
+      "stats": {
+        "startTime": "2026-12-10T06:18:02.334Z",
+        "duration": 4899.666,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "normalE2E": {
+    "sourceCommit": "62b74d1ccdcab35d3cb5b80e4f5c38c64f50092b",
+    "command": "bun run --cwd apps/web test:e2e --reporter=line,json",
+    "exitCode": 0,
+    "rawReport": "docs/evidence/FE-S1-16-round2-e2e.json",
+    "rawSha256": "e551fa0fe20e021350212552b818b929b6a1f30e632c5846010c9d039e054e83",
+    "stats": {
+      "startTime": "2026-12-10T06:19:16.984Z",
+      "duration": 73415.70599999999,
+      "expected": 87,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

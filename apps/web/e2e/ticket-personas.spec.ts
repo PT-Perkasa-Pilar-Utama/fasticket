@@ -3,7 +3,7 @@ import { stubAuthenticatedSession } from "./fixtures/session";
 import { stubTickets } from "./fixtures/tickets";
 
 for (const role of ["User", "Agent", "Head of Division"] as const) {
-  test("${role} can create tickets (AC-08.01-04)", async ({ page }) => {
+  test(`${role} can create tickets (AC-08.01-04)`, async ({ page }) => {
     await stubAuthenticatedSession(page, role);
     await stubTickets(page);
     await page.goto("/tickets");

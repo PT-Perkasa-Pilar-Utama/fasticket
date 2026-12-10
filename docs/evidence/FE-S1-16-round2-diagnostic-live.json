@@ -1,0 +1,182 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\Darrel\\.bun\\bin\\bun.exe",
+      "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.live.config.ts",
+      "fe-16.live.ts"
+    ],
+    "configFile": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\playwright.live.config.ts",
+    "rootDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/fe-next/us16/apps/web/e2e/live",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/fe-next/us16/apps/web/test-results/live",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/fe-next/us16/apps/web/e2e/live",
+        "testIgnore": [],
+        "testMatch": ["**/*.live.ts"],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\test-results\\live",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\e2e\\live",
+        "snapshotDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\e2e\\live",
+        "testIgnore": [],
+        "testMatch": "**/*.live.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:6174",
+          "viewport": {
+            "width": 1440,
+            "height": 939
+          },
+          "browserName": "chromium",
+          "channel": "chrome",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      ["list", null],
+      [
+        "json",
+        {
+          "outputFile": "test-results/live-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "fe-16.live.ts",
+      "file": "fe-16.live.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real scoped monitoring normalizes code and hides missing/unauthorized identically (AC-16.01-05)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 775,
+                  "error": {
+                    "message": "Error: Command failed: bun e2e/live/fe-16.repository.ts inspect 9ba5abae-da81-47ec-a68e-cb5ef29156ae\n\u001b[0m\u001b[31mPostgresError\u001b[0m\u001b[2m:\u001b[0m \u001b[1mcolumn \"code\" does not exist\u001b[0m\n severity_local\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   severity\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   position\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"8\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       file\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"parse_relation.c\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n    routine\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"errorMissingColumn\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       code\u001b[0m\u001b[2m:\u001b[0m \u001b[32m\"42703\"\u001b[0m\n\n\u001b[0m      \u001b[2mat \u001b[0mprocessTicksAndRejections\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnative\u001b[0m\u001b[2m:\u001b[0m\u001b[33m7\u001b[0m\u001b[2m:\u001b[33m39\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m\n\u001b[2mBun v1.4.3 (Windows x64)\u001b[0m\n",
+                    "stack": "Error: Command failed: bun e2e/live/fe-16.repository.ts inspect 9ba5abae-da81-47ec-a68e-cb5ef29156ae\n\u001b[0m\u001b[31mPostgresError\u001b[0m\u001b[2m:\u001b[0m \u001b[1mcolumn \"code\" does not exist\u001b[0m\n severity_local\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   severity\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   position\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"8\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       file\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"parse_relation.c\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n    routine\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"errorMissingColumn\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       code\u001b[0m\u001b[2m:\u001b[0m \u001b[32m\"42703\"\u001b[0m\n\n\u001b[0m      \u001b[2mat \u001b[0mprocessTicksAndRejections\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnative\u001b[0m\u001b[2m:\u001b[0m\u001b[33m7\u001b[0m\u001b[2m:\u001b[33m39\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m\n\u001b[2mBun v1.4.3 (Windows x64)\u001b[0m\n\n    at processTicksAndRejections (native:7:39)",
+                    "location": {
+                      "file": "native",
+                      "column": 39,
+                      "line": 7
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "native",
+                        "column": 39,
+                        "line": 7
+                      },
+                      "message": "Error: Command failed: bun e2e/live/fe-16.repository.ts inspect 9ba5abae-da81-47ec-a68e-cb5ef29156ae\n\u001b[0m\u001b[31mPostgresError\u001b[0m\u001b[2m:\u001b[0m \u001b[1mcolumn \"code\" does not exist\u001b[0m\n severity_local\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   severity\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"ERROR\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n   position\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"8\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       file\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"parse_relation.c\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n    routine\u001b[0m\u001b[2m:\u001b[0m \u001b[0m\u001b[32m\"errorMissingColumn\"\u001b[0m\u001b[0m\u001b[2m,\u001b[0m\n       code\u001b[0m\u001b[2m:\u001b[0m \u001b[32m\"42703\"\u001b[0m\n\n\u001b[0m      \u001b[2mat \u001b[0mprocessTicksAndRejections\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnative\u001b[0m\u001b[2m:\u001b[0m\u001b[33m7\u001b[0m\u001b[2m:\u001b[33m39\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m\n\u001b[2mBun v1.4.3 (Windows x64)\u001b[0m\n\n    at processTicksAndRejections (native:7:39)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-10T06:16:57.560Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\test-results\\live\\fe-16.live.ts-real-scoped--29475-ed-identically-AC-16-01-05-\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\fe-next\\us16\\apps\\web\\test-results\\live\\fe-16.live.ts-real-scoped--29475-ed-identically-AC-16-01-05-\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "native",
+                    "column": 39,
+                    "line": 7
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ab49fa748e86a1e621f8-2c6c663ef8b6febcd05b",
+          "file": "fe-16.live.ts",
+          "line": 23,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T06:16:55.611Z",
+    "duration": 3801.9339999999997,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
