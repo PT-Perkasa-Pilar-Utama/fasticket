@@ -1,8 +1,8 @@
 import * as Dialog from "@kobalte/core/dialog";
 import { Show } from "solid-js";
-import { Toast } from "../../components/feedback";
-import { message } from "../../lib/client";
-import type { TicketDetail } from "../ticket-detail/api";
+import { Toast } from "../../../components/feedback";
+import { message } from "../../../lib/client";
+import type { TicketDetail } from "../api";
 import { useAction } from "./state";
 import "./action.css";
 

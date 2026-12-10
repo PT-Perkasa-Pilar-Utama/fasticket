@@ -1,7 +1,7 @@
 import { createMutation, createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createEffect, createMemo, createSignal, on } from "solid-js";
-import { getSession } from "../../lib/session";
-import type { TicketDetail } from "../ticket-detail/api";
+import { getSession } from "../../../lib/session";
+import type { TicketDetail } from "../api";
 import { canAct } from "./access";
 import { confirmTicket } from "./api";
 

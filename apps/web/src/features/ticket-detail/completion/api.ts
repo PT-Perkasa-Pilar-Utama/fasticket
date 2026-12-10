@@ -1,5 +1,5 @@
-import { contractClient, type Endpoint, unwrap } from "../../lib/client";
-import type { TicketDetail } from "../ticket-detail/api";
+import { contractClient, type Endpoint, unwrap } from "../../../lib/client";
+import type { TicketDetail } from "../api";
 
 type Routes = {
   api: {

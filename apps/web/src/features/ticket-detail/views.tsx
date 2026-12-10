@@ -2,9 +2,9 @@ import { createQuery } from "@tanstack/solid-query";
 import { Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { getSession } from "../../lib/session";
-import ConfirmTicketAction from "../ticket-confirm/action";
 import type { TicketDetail } from "./api";
 import { Attachments } from "./attachments";
+import ConfirmTicketAction from "./completion/action";
 import { Information } from "./information";
 import { CommentsPanel, TicketPanels } from "./panels";
 
