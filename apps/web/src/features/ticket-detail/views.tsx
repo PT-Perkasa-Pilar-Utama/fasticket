@@ -2,6 +2,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { getSession } from "../../lib/session";
+import ConfirmTicketAction from "../ticket-confirm/action";
 import type { TicketDetail } from "./api";
 import { Attachments } from "./attachments";
 import { Information } from "./information";
@@ -9,7 +10,6 @@ import { CommentsPanel, TicketPanels } from "./panels";
 
 function RoleActions(props: { ticket: TicketDetail }) {
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
-  const creator = () => actor.data?.id === props.ticket.createdBy.id;
   const handler = () =>
     actor.data?.role.name === "Admin" ||
     (actor.data?.role.name === "Head of Division" &&
@@ -17,11 +17,7 @@ function RoleActions(props: { ticket: TicketDetail }) {
     (actor.data?.role.name === "Agent" && actor.data.id === props.ticket.assignee?.id);
   return (
     <div class="detail-role-actions">
-      <Show when={creator()}>
-        <button type="button" class="primary" disabled>
-          Done
-        </button>
-      </Show>
+      <ConfirmTicketAction ticket={props.ticket} />
       <Show when={handler()}>
         <button type="button" class="secondary" disabled>
           Pending
