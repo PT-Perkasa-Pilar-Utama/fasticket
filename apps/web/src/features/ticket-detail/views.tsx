@@ -2,6 +2,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { getSession } from "../../lib/session";
+import FixedTicketAction from "../ticket-fixed/action";
 import type { TicketDetail } from "./api";
 import { Attachments } from "./attachments";
 import { Information } from "./information";
@@ -29,9 +30,7 @@ function RoleActions(props: { ticket: TicketDetail }) {
         <button type="button" class="secondary" disabled>
           Lanjutkan
         </button>
-        <button type="button" class="primary" disabled>
-          Fixed
-        </button>
+        <FixedTicketAction ticket={props.ticket} />
       </Show>
     </div>
   );

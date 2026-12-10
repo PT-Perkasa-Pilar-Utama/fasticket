@@ -1,0 +1,9 @@
+.ticket-fixed-dialog .confirmation-message > svg {
+  flex: 0 0 32px;
+}
+.ticket-fixed-dialog .form-footer .primary {
+  background: #384fd8;
+}
+.detail-role-actions .success-toast {
+  white-space: normal;
+}
