@@ -1,6 +1,6 @@
 import { type Static, Type } from "@sinclair/typebox";
 import { SortOrderSchema, UuidStringSchema } from "./common";
-import { TicketUserRefSchema } from "./tickets";
+import { PendingRangeSchema, TicketUserRefSchema } from "./tickets";
 
 export const TicketCommentDtoSchema = Type.Object({
   id: UuidStringSchema,
@@ -28,3 +28,13 @@ export const ListTicketCommentsQuerySchema = Type.Object(
   { additionalProperties: false },
 );
 export type ListTicketCommentsQuery = Static<typeof ListTicketCommentsQuerySchema>;
+
+export const PendingTicketInputSchema = Type.Object(
+  {
+    estimate: Type.Integer({ minimum: 1 }),
+    range: PendingRangeSchema,
+    reason: Type.String({ minLength: 3, maxLength: 1000 }),
+  },
+  { additionalProperties: false },
+);
+export type PendingTicketInput = Static<typeof PendingTicketInputSchema>;

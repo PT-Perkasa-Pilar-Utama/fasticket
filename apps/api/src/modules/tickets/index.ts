@@ -3,6 +3,7 @@ import { ticketAssignRoutes } from "./assign-routes";
 import { ticketCommentsRoutes } from "./comments-routes";
 import { ticketDetailRoutes } from "./detail-routes";
 import { ticketMonitorRoutes } from "./monitor-routes";
+import { ticketPendingRoutes } from "./pending-routes";
 import { ticketPriorityRoutes } from "./priority-routes";
 import { ticketsRoutes } from "./routes";
 
@@ -15,4 +16,5 @@ export const ticketsModule = new Elysia({ name: "tickets" })
   .use(ticketDetailRoutes)
   .use(ticketCommentsRoutes)
   .use(ticketPriorityRoutes)
-  .use(ticketAssignRoutes);
+  .use(ticketAssignRoutes)
+  .use(ticketPendingRoutes);
