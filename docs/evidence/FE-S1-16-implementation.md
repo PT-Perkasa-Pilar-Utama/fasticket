@@ -1,29 +1,31 @@
-# FE-S1-16: Ticket-code monitoring
+# FE-S1-16: Ticket-code monitoring (Round 1 revision)
 
-Date: 10 December 2026. Scope: AC-16.01-05. Owner-authorized canonical numbering replaces the original BA numbering (comments US-19 -> US-20, Fixed US-21 -> US-22, confirmation US-22 -> US-23).
+Date: 10 December 2026. Scope: AC-16.01-05. Branch starts directly from dev aaa412c; no sibling FE branch ancestry. Runtime dependencies remain BE #31 and dashboard BE #20. No BE implementation, permission, migration or demo runtime is part of this PR.
 
-Each feature branch starts directly from origin/dev aaa412c; no sibling FE branch is an ancestor. Runtime dependency: BE PR #31 (code monitoring) and the existing dashboard BE dependency #20. No BE source, migrations, demo runtime or original design archives are introduced. Full deployment DoD remains pending those BE merges and Tech Lead review.
+## Behavior and accepted presentation
 
-## Visual and copy baseline
+The existing Search Tickets field continues to filter the ten displayed Recent Tickets (US15). A separate Search ticket button opens the Figma Check Ticket Status modal. The owner explicitly accepted the Figma trigger in place of a literal floating search bar and confirmed the copy policy; see docs/decisions/2026-12-10-us16-monitor-design.md. The BA submit label is Check, including while pending (disabled with aria-busy). Canonical Indonesian validation/API errors remain unchanged. Shared Source Sans 3/JetBrains Mono, borders, icons and 8px radius are preserved.
 
-Supplied Figma PNG exports: US 16.png. Existing Source Sans 3, JetBrains Mono, 8px panel/modal radius, thin #dbe2ef borders and shared controls are reused. Wording follows the supplied Figma, including Search ticket, Check Ticket Status, Ticket ID, Title Status, Cancel and Check. The owner requested Check according to the BA on 10 December 2026, overriding the Create label in the Figma export. Check performs a lookup GET only. Missing/out-of-scope uses the same real API message rather than exposing existence.
+## Current verification
 
-## Verification
+All 87 E2E scenarios passed with bun run --cwd apps/web test:e2e, including both FE15 scenarios and all five AC-labelled monitoring scenarios. Workspace typecheck, live-fixture TypeScript check, 131 unit/API/shared/web tests and production build passed. Official Biome 2.6.10 WASM reports zero errors, warnings and formatting differences on the changed source/test files. Native local execution is restricted by Windows Application Control; GitHub CI verifies the native checks separately.
 
-5 scoped browser scenarios passed. Fixtures cover UI boundaries and errors. Workspace typecheck, 131 unit/API/shared/web tests and production build passed on each branch. Official Biome 2.6.10 WASM checks use repository configuration with zero lint errors and formatting differences. The Windows native executable restriction is reported separately from CI.
+A fresh real API/PostgreSQL run passed one scoped monitoring scenario (stats.expected=1, one test; no filtering or editing of the runner output). It proves normalized owner lookup, unchanged Open status after lookup, and identical missing/out-of-scope errors. No page.route HTTP fixtures are used. The live dialog and screenshot now both show Check.
 
-A combined real API/PostgreSQL 17 run passed four live scenarios with no page.route HTTP fixtures. The unmodified runner output is stored here (stats.expected=4, four tests; no manual filtering). Its monitoring case proves owner lookup normalization, no acknowledgement side effect, and identical missing/unauthorized errors.
+Tested feature source: 86a42d148a902750db8133b335a6c7b2f84e762b. Clean integration checkout: 9f634190ae7f76f2cbc9aa3757306b6944b43f5d, obtained by normally merging the feature source into backend integration baseline afbb66cbf7bfe209195646275e8d5f7353db39a4. That baseline contains pending BE endpoints; it is not a claim they are in dev. There were no uncommitted source overlays. FE-S1-16-sources.json records LF-normalized SHA-256 values for the feature, dashboard heading and its scoped/live tests, all verified equal between the feature and tested integration checkouts. Subsequent changes in this revision contain evidence/documentation only.
 
-The local integration checkout is afbb66cbf7bfe209195646275e8d5f7353db39a4 (BE baseline 6b641e9 normally merged with dev aaa412c) with all four FE feature folders overlaid. This is not a claim the BE prerequisites are in dev. Feature and live fixture SHA-256 values match the tested files under LF normalization; the combined detail host contains the three independent mounts. Read the result checkout metadata for exact provenance.
+Reproduce in a disposable checkout: start at the backend baseline, normally merge the feature source commit, install the frozen lockfile, then run bun apps/web/e2e/live/run.ts fe-16.live.ts. The runner owns and removes its isolated PostgreSQL 17 Compose project under its exclusive lock.
 
-Reproduce with a disposable checkout containing that BE baseline, current dev and the four FE changes, then run: `bun apps/web/e2e/live/run.ts fe-16.live.ts fe-20.live.ts fe-22.live.ts fe-23.live.ts`. The existing runner owns and removes its isolated Compose database resources.
+## Review resolution
 
-Evidence: FE-S1-16-live.png, FE-S1-16-live-result.json, FE-S1-16-sources.json and scoped UI screenshot(s) beside this document.
+- F1: preserved the US15 search input and its state caller alongside the monitor trigger; FE15 and the full suite pass.
+- F2: replaced the old four-feature report and pre-copy screenshot/hash manifest with this fresh, clean, single-feature live run and current source provenance.
+- F3: corrected the literal persona test title into a template literal, allowing full-suite collection.
+- F4: added AC IDs to scoped titles and removed unused imports/fixture parameters; changed-file lint has zero warnings.
+- F5: hoisted the typed client, narrowed the GET success contract to exclude create/no-content statuses, removed the redundant result guard, and reused the production Jakarta ticket-day/code helpers in the live repository.
+- F6: recorded the owner decision and retained Check during loading; Indonesian API errors follow the contract.
+- F7: screenshots are written to Playwright testInfo.outputPath under ignored test-results. Committed evidence is refreshed explicitly after a successful run, outside the test.
 
-## Independent merge verification
+The full suite additionally exposed two baseline test assumptions: the logout assertion matched unrelated dashboard alerts, and the ticket-create view assertion expected the obsolete preview modal. Only their assertions were aligned with current behavior; application logout/navigation is unchanged. The view assertion is identical to the correction in PR #45 to avoid conflicting fixes.
 
-All four current branches were merged sequentially on a detached dev checkout without conflicts. Comments mounts through ticket-detail/panels.tsx, Fixed owns its heading import, and completion mounts through ticket-detail/completion; sibling FE branch ancestry remains absent.
-
-## BA button wording correction
-
-The submit label is now Check, as explicitly requested by the frontend owner. The five scoped UI scenarios were rerun and the modal screenshot refreshed. The original live report, live screenshot and source hashes remain evidence for the pre-copy-change revision; only the button label and matching test selectors changed afterward. API behavior is unchanged.
+Evidence: FE-S1-16-monitor.png, FE-S1-16-live.png, FE-S1-16-live-result.json and FE-S1-16-sources.json. API tracker/full deployment DoD remains pending BE integration and Tech Lead review.
