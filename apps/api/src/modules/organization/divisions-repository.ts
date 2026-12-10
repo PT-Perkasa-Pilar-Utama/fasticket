@@ -1,5 +1,5 @@
 import type { DivisionDto, DivisionSortField, ListDivisionsQuery } from "@fasticket/shared";
-import { and, asc, count, desc, eq, ilike, isNull, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, type SQL } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { divisions } from "../../shared/db/schema";
 
@@ -83,6 +83,17 @@ export async function selectActiveDivisionOptions(
     .from(divisions)
     .where(isNull(divisions.deletedAt))
     .orderBy(asc(divisions.name));
+}
+
+export async function selectDivisionsByIds(
+  ids: readonly string[],
+  executor: DbExecutor = db,
+): Promise<ActiveDivisionRef[]> {
+  if (ids.length === 0) return [];
+  return executor
+    .select({ id: divisions.id, name: divisions.name })
+    .from(divisions)
+    .where(inArray(divisions.id, [...ids]));
 }
 
 export const drizzleDivisionsRepository: DivisionsRepository = {

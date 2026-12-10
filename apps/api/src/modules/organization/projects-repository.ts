@@ -1,5 +1,5 @@
 import type { ListProjectsQuery, ProjectDto, ProjectSortField } from "@fasticket/shared";
-import { and, asc, count, desc, eq, ilike, isNull, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, isNull, type SQL } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { projects } from "../../shared/db/schema";
 
@@ -87,6 +87,17 @@ export async function selectActiveProjectById(
     .for("share")
     .limit(1);
   return rows[0] ?? null;
+}
+
+export async function selectProjectsByIds(
+  ids: readonly string[],
+  executor: DbExecutor = db,
+): Promise<Array<{ id: string; name: string }>> {
+  if (ids.length === 0) return [];
+  return executor
+    .select({ id: projects.id, name: projects.name })
+    .from(projects)
+    .where(inArray(projects.id, [...ids]));
 }
 
 export const drizzleProjectsRepository: ProjectsRepository = {
