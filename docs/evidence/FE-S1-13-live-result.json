@@ -1,0 +1,30 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live fe-13.live.ts",
+  "checkout": {
+    "head": "c99da765df8cde7109d94b8083c381d677c930e5",
+    "workingTree": "M apps/web/src/features/ticket-assign/api.ts\n M docs/evidence/FE-S1-13-implementation.md\n M docs/evidence/FE-S1-13-live.png\n M docs/evidence/FE-S1-14-icons-review.png\n M docs/evidence/FE-role-review-add.png\n M docs/evidence/FE-role-review-edit.png\n M docs/evidence/FE-role-review-view.png\n?? docs/evidence/FE-S1-13-live-result.json"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-10T07:06:23.905Z",
+    "duration": 7380.317,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real assignment persists, moves the ticket to In Progress, notifies and audits without user.read (AC-13.01-02)",
+      "status": "passed",
+      "durationMs": 2718
+    },
+    {
+      "title": "real API refuses a foreign Agent and users without assignment rights (AC-13.01)",
+      "status": "passed",
+      "durationMs": 2075
+    }
+  ]
+}
