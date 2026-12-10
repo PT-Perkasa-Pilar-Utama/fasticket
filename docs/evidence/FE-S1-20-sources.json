@@ -1,0 +1,18 @@
+{
+  "devBase": "aaa412c5af339b026e9cd2e97b97dfb276326d91",
+  "integrationHead": "afbb66cbf7bfe209195646275e8d5f7353db39a4",
+  "backendHead": "6b641e9",
+  "normalization": "CRLF to LF",
+  "sourceFilesSha256": {
+    "apps\\web\\src\\features\\ticket-comments\\api.ts": "9f0aa26be673fcad25979b5b68bbc8966faed08d54fb60383c38072ed7b6a53a",
+    "apps\\web\\src\\features\\ticket-comments\\card.tsx": "3e2ee4e1ec13653a630fed51f247589fd5cd5aad17cf17025f24018658d978ee",
+    "apps\\web\\src\\features\\ticket-comments\\comments.css": "7a8d3e2dec18aed5f6de23f7cbfe07bbb17a6d4bea321a8c52335aee909a8416",
+    "apps\\web\\src\\features\\ticket-comments\\compose.tsx": "133e3470f883d744a51ded4b6a6de13d0d069ab2b793e2356c65f6b74bc30e28",
+    "apps\\web\\src\\features\\ticket-comments\\form.ts": "752b88add14456cb32f005bb719a799a594b2d2e729502e1871ccf0ea320ef33",
+    "apps\\web\\src\\features\\ticket-comments\\list.tsx": "8b5125408fc2b177887d1852b3a98dde4b3fde8498216c92ea4ae2a895f9ecf8",
+    "apps\\web\\src\\features\\ticket-comments\\panel.tsx": "65d5105a66e6f0474aac9f1afc416951c15ea8e026a62b6cbcad793b6ae60b7d",
+    "apps\\web\\src\\features\\ticket-comments\\state.ts": "672703ab264d0d2cf4b085dc369d99b47b5b74058c0d8ccb367e6e2b9b4183c5",
+    "apps/web/e2e/live/fe-20.live.ts": "6a01e24f95cb1d607b28b3b4a6ca6e68fb28227fd4e8b0bb7efca90452c213a1",
+    "apps/web/e2e/live/fe-20.repository.ts": "960a65f1d35b5ef0f43bfde85507e06a8943d960521850ce6c3f7ae9760cf78c"
+  }
+}

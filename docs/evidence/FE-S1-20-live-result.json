@@ -1,0 +1,40 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live fe-16.live.ts fe-20.live.ts fe-22.live.ts fe-23.live.ts",
+  "checkout": {
+    "head": "afbb66cbf7bfe209195646275e8d5f7353db39a4",
+    "workingTree": "M apps/web/src/features/dashboard/heading.tsx\n M apps/web/src/features/ticket-detail/views.tsx\n?? apps/web/e2e/live/fe-16.live.ts\n?? apps/web/e2e/live/fe-16.repository.ts\n?? apps/web/e2e/live/fe-20.live.ts\n?? apps/web/e2e/live/fe-20.repository.ts\n?? apps/web/e2e/live/fe-22.live.ts\n?? apps/web/e2e/live/fe-22.repository.ts\n?? apps/web/e2e/live/fe-23.live.ts\n?? apps/web/e2e/live/fe-23.repository.ts\n?? apps/web/src/features/ticket-comments/\n?? apps/web/src/features/ticket-confirm/\n?? apps/web/src/features/ticket-fixed/\n?? apps/web/src/features/ticket-monitor/\n?? docs/evidence/FE-S1-16-live-result.json\n?? docs/evidence/FE-S1-16-live.png\n?? docs/evidence/FE-S1-20-live-result.json\n?? docs/evidence/FE-S1-20-live.png\n?? docs/evidence/FE-S1-22-live-result.json\n?? docs/evidence/FE-S1-22-live.png\n?? docs/evidence/FE-S1-23-live-result.json\n?? docs/evidence/FE-S1-23-live.png"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-10T01:53:25.543Z",
+    "duration": 10546.208,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real scoped monitoring normalizes code and hides missing/unauthorized identically (AC-16.01-05)",
+      "status": "passed",
+      "durationMs": 2086
+    },
+    {
+      "title": "real Agent comment and permitted creator User reply persist with audits and row scope (AC-20.01-02)",
+      "status": "passed",
+      "durationMs": 1705
+    },
+    {
+      "title": "real Fixed confirmation persists timestamp/audit and notifies creator; Pending blocks mutation (AC-22.01-02)",
+      "status": "passed",
+      "durationMs": 1983
+    },
+    {
+      "title": "real creator No reopens, Yes completes and direct outsider confirmation is denied (AC-23.01-04)",
+      "status": "passed",
+      "durationMs": 1777
+    }
+  ]
+}
