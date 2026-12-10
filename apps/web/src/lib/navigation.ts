@@ -28,7 +28,15 @@ export const navigation: { title: string; links: NavigationLink[] }[] = [
   },
   {
     title: "Projects",
-    links: [{ title: "Projects", path: "/projects", icon: "project", permission: "project.read" }],
+    links: [
+      { title: "Projects", path: "/projects", icon: "project", permission: "project.read" },
+      {
+        title: "Category Management",
+        path: "/categories",
+        icon: "category",
+        permission: "category.read",
+      },
+    ],
   },
 ];
 
