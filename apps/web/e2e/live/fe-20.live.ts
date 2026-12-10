@@ -37,7 +37,7 @@ test("real Agent comment persists; read-only creator reply awaits BE authorizati
   expect((await me.json()).data.permissions).not.toContain("ticket.update");
   await page.getByLabel("Comment", { exact: true }).fill("Terima kasih, email sudah diterima");
   await page.getByRole("button", { name: "Submit comment" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki akses.");
+  await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki izin untuk aksi ini.");
   await expect(page.getByLabel("Comment", { exact: true })).toHaveValue(
     "Terima kasih, email sudah diterima",
   );
