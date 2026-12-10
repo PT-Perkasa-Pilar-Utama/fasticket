@@ -19,3 +19,7 @@ The local integration checkout is afbb66cbf7bfe209195646275e8d5f7353db39a4 (BE b
 Reproduce with a disposable checkout containing that BE baseline, current dev and the four FE changes, then run: `bun apps/web/e2e/live/run.ts fe-16.live.ts fe-20.live.ts fe-22.live.ts fe-23.live.ts`. The existing runner owns and removes its isolated Compose database resources.
 
 Evidence: FE-S1-16-live.png, FE-S1-16-live-result.json, FE-S1-16-sources.json and scoped UI screenshot(s) beside this document.
+
+## Independent merge verification
+
+All four current branches were merged sequentially on a detached dev checkout without conflicts. Comments mounts through ticket-detail/panels.tsx, Fixed owns its heading import, and completion mounts through ticket-detail/completion; sibling FE branch ancestry remains absent.
