@@ -5,10 +5,15 @@ import type {
   DashboardSummaryDto,
   TicketStatus,
 } from "@fasticket/shared";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, isNull, sql } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { db } from "../../shared/db/client";
-import { categories, divisions, projects, tickets } from "../../shared/db/schema";
+import { tickets } from "../../shared/db/schema";
+import {
+  findCategoriesByIds,
+  findDivisionsByIds,
+  findProjectsByIds,
+} from "../organization/service";
 import { buildTicketScopeSql } from "./query";
 
 const RECENT_TICKETS_LIMIT = 10;
@@ -47,21 +52,10 @@ async function hydrateRecentTickets(
     ...new Set(rows.map((row) => row.projectId).filter((id): id is string => id !== null)),
   ];
 
-  const [categoryRows, projectRows] = await Promise.all([
-    db
-      .select({ id: categories.id, name: categories.name })
-      .from(categories)
-      .where(inArray(categories.id, categoryIds)),
-    projectIds.length > 0
-      ? db
-          .select({ id: projects.id, name: projects.name })
-          .from(projects)
-          .where(inArray(projects.id, projectIds))
-      : Promise.resolve([]),
+  const [catMap, projMap] = await Promise.all([
+    findCategoriesByIds(categoryIds),
+    findProjectsByIds(projectIds),
   ]);
-
-  const catMap = new Map(categoryRows.map((row) => [row.id, row]));
-  const projMap = new Map(projectRows.map((row) => [row.id, row]));
 
   return rows.map((row) => {
     const category = catMap.get(row.categoryId) ?? { id: row.categoryId, name: "Unknown" };
@@ -93,15 +87,12 @@ export async function getScopedDashboardSummary(actor: Actor): Promise<Dashboard
       .groupBy(tickets.status),
     db
       .select({
-        divisionId: divisions.id,
-        divisionName: divisions.name,
+        divisionId: tickets.destinationDivisionId,
         count: sql<number>`count(*)::int`,
       })
       .from(tickets)
-      .innerJoin(divisions, eq(tickets.destinationDivisionId, divisions.id))
       .where(scopeWhere)
-      .groupBy(divisions.id, divisions.name)
-      .orderBy(desc(sql<number>`count(*)::int`), divisions.name),
+      .groupBy(tickets.destinationDivisionId),
     db
       .select({
         id: tickets.id,
@@ -128,12 +119,18 @@ export async function getScopedDashboardSummary(actor: Actor): Promise<Dashboard
     total += row.count;
   }
 
-  const byDivision: DashboardDivisionCountDto[] = divisionRows.map((row) => ({
-    division: { id: row.divisionId, name: row.divisionName },
-    count: row.count,
-  }));
+  const divisionIds = divisionRows.map((row) => row.divisionId);
+  const [divisionMap, recentTickets] = await Promise.all([
+    findDivisionsByIds(divisionIds),
+    hydrateRecentTickets(recentRows),
+  ]);
 
-  const recentTickets = await hydrateRecentTickets(recentRows);
+  const byDivision: DashboardDivisionCountDto[] = divisionRows
+    .map((row) => ({
+      division: divisionMap.get(row.divisionId) ?? { id: row.divisionId, name: "Unknown" },
+      count: row.count,
+    }))
+    .sort((a, b) => b.count - a.count || a.division.name.localeCompare(b.division.name));
 
   return {
     total,
