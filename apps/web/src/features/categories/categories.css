@@ -1,0 +1,22 @@
+.table-wrap.category-table {
+  border-radius: 0;
+}
+.category-table table {
+  table-layout: fixed;
+  min-width: 900px;
+}
+.category-table .category-no-column {
+  width: 120px;
+}
+.category-table .category-actions-column {
+  width: 150px;
+}
+.category-table td {
+  padding: 8px 16px;
+  height: 51px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.category-table th {
+  height: 59px;
+}
