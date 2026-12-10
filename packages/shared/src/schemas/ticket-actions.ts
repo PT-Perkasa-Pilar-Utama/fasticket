@@ -38,3 +38,11 @@ export const PendingTicketInputSchema = Type.Object(
   { additionalProperties: false },
 );
 export type PendingTicketInput = Static<typeof PendingTicketInputSchema>;
+
+export const ConfirmTicketInputSchema = Type.Object(
+  {
+    completed: Type.Boolean(),
+  },
+  { additionalProperties: false },
+);
+export type ConfirmTicketInput = Static<typeof ConfirmTicketInputSchema>;

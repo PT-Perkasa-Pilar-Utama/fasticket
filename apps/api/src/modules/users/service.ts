@@ -18,7 +18,10 @@ import { type RecordAuditInput, recordAudit } from "../audit/service";
 import { resolveSessionUserId, revokeAllSessions } from "../identity/service";
 import { type ActiveDivisionRef, findActiveDivisionById } from "../organization/service";
 import { hasTicketsForUser } from "../tickets/service";
-import { findUserDivisionIdById } from "./lookups";
+import {
+  findUserDivisionIdById,
+  findDivisionHeadUserIds as lookupDivisionHeadUserIds,
+} from "./lookups";
 import {
   drizzleUsersRepository,
   selectActorByUserId,
@@ -318,4 +321,12 @@ export async function findUsersSummaryByIds(
   executor?: DbExecutor,
 ): Promise<ReadonlyMap<string, UserSummaryRef>> {
   return selectUsersSummaryByIds(userIds, executor);
+}
+
+// Public Users lookup returning active Head of Division user IDs for a division.
+export async function findDivisionHeadUserIds(
+  divisionId: string,
+  executor?: DbExecutor,
+): Promise<string[]> {
+  return lookupDivisionHeadUserIds(divisionId, executor);
 }
