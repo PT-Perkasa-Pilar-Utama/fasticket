@@ -23,3 +23,7 @@ Evidence: FE-S1-20-live.png, FE-S1-20-live-result.json, FE-S1-20-sources.json an
 ## Accepted contract dependency: creator reply
 
 The canonical AC-20.02 requires User replies, but the current POST endpoint requires ticket.update and the seeded User role has only ticket.read/create. The frontend owner explicitly approved recording this gap and gating FE on actual permissions. A test-only permission grant in the guarded repository proves the permitted User path. Default User is truthfully read-only; unrestricted creator replies are not claimed complete. BE/TL must agree a safe comment-specific authorization contract before enabling default User replies. Granting broad ticket.update in production is not proposed here. See docs/api-specs/FE-S1-20-comment-access.md.
+
+## Independent merge verification
+
+All four current branches were merged sequentially on a detached dev checkout without conflicts. Comments mounts through ticket-detail/panels.tsx, Fixed owns its heading import, and completion mounts through ticket-detail/completion; sibling FE branch ancestry remains absent.
