@@ -1,0 +1,49 @@
+.monitor-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.monitor-dialog .modal-body {
+  gap: 24px;
+}
+.monitor-information {
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+  padding: 24px;
+}
+.monitor-information h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+.monitor-information dl {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  font-size: 12px;
+}
+.monitor-information dt {
+  color: #8391a7;
+}
+.monitor-information dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.monitor-dialog input {
+  font-family: inherit;
+}
+.monitor-dialog .form-footer {
+  margin: 0 24px;
+  padding: 24px 0;
+}
+@media (max-width: 480px) {
+  .monitor-information {
+    padding: 16px;
+  }
+  .monitor-information dl {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

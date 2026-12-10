@@ -1,0 +1,16 @@
+{
+  "devBase": "aaa412c5af339b026e9cd2e97b97dfb276326d91",
+  "integrationHead": "afbb66cbf7bfe209195646275e8d5f7353db39a4",
+  "backendHead": "6b641e9",
+  "normalization": "CRLF to LF",
+  "sourceFilesSha256": {
+    "apps\\web\\src\\features\\ticket-monitor\\api.ts": "462c372f554abb4ce58b49a03163258f062e9efe904b330c0f45aded43d404bb",
+    "apps\\web\\src\\features\\ticket-monitor\\dialog.tsx": "7f0c8b8fb0e02fc805fc4b950513e0bf6860d2c31f9e8140b47277044ec3bda3",
+    "apps\\web\\src\\features\\ticket-monitor\\information.tsx": "8900f893eb417efdeb3d223f747b0f02c29819b2afea8556265265bfde87c612",
+    "apps\\web\\src\\features\\ticket-monitor\\monitor.css": "7718ff27cc63207d6f041f547831d97022e02c1e2d0c0dfa06cae4950d5fd862",
+    "apps\\web\\src\\features\\ticket-monitor\\state.ts": "270b220b66d5771ac5d1afd04f9b1c3fd7cb050967227ade58d8040cc83fde43",
+    "apps\\web\\src\\features\\ticket-monitor\\trigger.tsx": "baeaa016eb55bb22a9f9eb0a73e919c1468cf208d5495670e5b9996e1105316a",
+    "apps/web/e2e/live/fe-16.live.ts": "4d7896354260cf2b217b8a0c318276b52986d1655b8f1bd2f8f5f52a661516b0",
+    "apps/web/e2e/live/fe-16.repository.ts": "06317cc2fb2b27cbde532bb9b382287410f626a57a1768514fb16df6bdb70361"
+  }
+}
