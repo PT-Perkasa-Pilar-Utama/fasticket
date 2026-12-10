@@ -1,6 +1,6 @@
 # FE-S1-16: Ticket-code monitoring (Round 1 revision)
 
-Date: 10 December 2026. Scope: AC-16.01-05. Branch starts directly from dev aaa412c; no sibling FE branch ancestry. Runtime dependencies remain BE #31 and dashboard BE #20. No BE implementation, permission, migration or demo runtime is part of this PR.
+Date: 10 December 2026. Scope: AC-16.01-05. Branch starts directly from dev and is synchronized with dev 4d791cc; no sibling FE branch ancestry. Dashboard BE #20 is now merged. Runtime dependency remains BE #31. No BE implementation, permission, migration or demo runtime is part of this PR.
 
 ## Behavior and accepted presentation
 
@@ -8,13 +8,13 @@ The existing Search Tickets field continues to filter the ten displayed Recent T
 
 ## Current verification
 
-All 87 E2E scenarios passed with bun run --cwd apps/web test:e2e, including both FE15 scenarios and all five AC-labelled monitoring scenarios. Workspace typecheck, live-fixture TypeScript check, 131 unit/API/shared/web tests and production build passed. Official Biome 2.6.10 WASM reports zero errors, warnings and formatting differences on the changed source/test files. Native local execution is restricted by Windows Application Control; GitHub CI verifies the native checks separately.
+All 87 E2E scenarios passed with bun run --cwd apps/web test:e2e, including both FE15 scenarios and all five AC-labelled monitoring scenarios. Workspace typecheck, live-fixture TypeScript check, 134 unit/API/shared/web tests and production build passed. Official Biome 2.6.10 WASM reports zero errors, warnings and formatting differences on the changed source/test files. Native local execution is restricted by Windows Application Control; GitHub CI verifies the native checks separately.
 
 A fresh real API/PostgreSQL run passed one scoped monitoring scenario (stats.expected=1, one test; no filtering or editing of the runner output). It proves normalized owner lookup, unchanged Open status after lookup, and identical missing/out-of-scope errors. No page.route HTTP fixtures are used. The live dialog and screenshot now both show Check.
 
-Tested feature source: 86a42d148a902750db8133b335a6c7b2f84e762b. Clean integration checkout: 9f634190ae7f76f2cbc9aa3757306b6944b43f5d, obtained by normally merging the feature source into backend integration baseline afbb66cbf7bfe209195646275e8d5f7353db39a4. That baseline contains pending BE endpoints; it is not a claim they are in dev. There were no uncommitted source overlays. FE-S1-16-sources.json records LF-normalized SHA-256 values for the feature, dashboard heading and its scoped/live tests, all verified equal between the feature and tested integration checkouts. Subsequent changes in this revision contain evidence/documentation only.
+Tested feature source: 0dd7fb497658e0f59a3bf5d8ea9e9c1a06692529. Clean integration checkout: 7b1039c0a5c32471ce511a38ca075e395a8bd37e, prepared by merging the feature source/current dev into backend integration baseline afbb66cbf7bfe209195646275e8d5f7353db39a4. The local verification merge resolved old backend dashboard differences using the current feature/dev versions of apps/api/package.json, apps/api/src/modules/tickets/dashboard-service.ts and docs/api-specs/_index.md. No backend resolution is part of this FE PR. Pending BE endpoints are not claimed in dev. There were no uncommitted source overlays during the successful run. FE-S1-16-sources.json records LF-normalized SHA-256 values for the feature, dashboard heading and its scoped/live tests, all verified equal between the feature and tested integration checkouts. Subsequent changes in this revision contain evidence/documentation only.
 
-Reproduce in a disposable checkout: start at the backend baseline, normally merge the feature source commit, install the frozen lockfile, then run bun apps/web/e2e/live/run.ts fe-16.live.ts. The runner owns and removes its isolated PostgreSQL 17 Compose project under its exclusive lock.
+Reproduce in a disposable checkout: start at the backend baseline, merge the feature source commit, select the feature/current-dev versions of the three baseline files listed above if conflicts occur, and commit the local integration merge. Install the frozen lockfile, then run bun apps/web/e2e/live/run.ts fe-16.live.ts. The runner owns and removes its isolated PostgreSQL 17 Compose project under its exclusive lock.
 
 ## Review resolution
 
