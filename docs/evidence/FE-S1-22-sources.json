@@ -1,0 +1,16 @@
+{
+  "devBase": "aaa412c5af339b026e9cd2e97b97dfb276326d91",
+  "integrationHead": "afbb66cbf7bfe209195646275e8d5f7353db39a4",
+  "backendHead": "6b641e9",
+  "normalization": "CRLF to LF",
+  "sourceFilesSha256": {
+    "apps\\web\\src\\features\\ticket-fixed\\access.ts": "5dd239f65a94102b60df0a5368b5ec3738cc375de77d51679b7f19e7b761a628",
+    "apps\\web\\src\\features\\ticket-fixed\\action.css": "ab88406fe43e25e59a181d09c08e801b50d3ba85fc8b7b4f8c529a6cdcb3285e",
+    "apps\\web\\src\\features\\ticket-fixed\\action.tsx": "72a376ad8f82fe8f8d5c4fe35db82a48220f1584d82f41d12e26af0121e6ad56",
+    "apps\\web\\src\\features\\ticket-fixed\\api.ts": "e759b96202b2044af027b452ae7ef0d1d1fec6eaff14c5d7120a2a2793f74841",
+    "apps\\web\\src\\features\\ticket-fixed\\confirmation-parts.tsx": "a30ee7c70e99b2d14663dc49455a54c051a7e91e103a6b32e1fc5ddb0f1ef731",
+    "apps\\web\\src\\features\\ticket-fixed\\state.ts": "9de4f5d20ae6ef005a99ecab737b6e10905868b5ed47505879103fbe559ed619",
+    "apps/web/e2e/live/fe-22.live.ts": "1377aa636dbae056738873006b3147774c21656dcc3e39e67b6ba68918b6e01b",
+    "apps/web/e2e/live/fe-22.repository.ts": "06317cc2fb2b27cbde532bb9b382287410f626a57a1768514fb16df6bdb70361"
+  }
+}
