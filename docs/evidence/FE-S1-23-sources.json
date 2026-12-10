@@ -1,0 +1,16 @@
+{
+  "devBase": "aaa412c5af339b026e9cd2e97b97dfb276326d91",
+  "integrationHead": "afbb66cbf7bfe209195646275e8d5f7353db39a4",
+  "backendHead": "6b641e9",
+  "normalization": "CRLF to LF",
+  "sourceFilesSha256": {
+    "apps\\web\\src\\features\\ticket-detail\\completion\\access.ts": "59a9c7e41752cf14184c8f9d9ef89c7a234b416d3f113c78a27b8967f9e7e146",
+    "apps\\web\\src\\features\\ticket-detail\\completion\\action.css": "f7ee8234bd6d53bfb9b83937d337e08e046a78048a2a26bc9848ab50e8f6ccbf",
+    "apps\\web\\src\\features\\ticket-detail\\completion\\action.tsx": "0fe82317142619d46cf265d74379b42c41be4aee1e83767e1669e8ed8905aa6b",
+    "apps\\web\\src\\features\\ticket-detail\\completion\\api.ts": "0bc2c3a6ea2db202af1c91c012f2d44677e14179e91e0ac3b2e6e5ae1c9ac88a",
+    "apps\\web\\src\\features\\ticket-detail\\completion\\confirmation-parts.tsx": "e0b53ef985103aa0b3645ef55b7879c72f7e805460d5fce4ab4b48cec19e25d4",
+    "apps\\web\\src\\features\\ticket-detail\\completion\\state.ts": "ccf4b2055008a9f76a28f028aaf56d6b470e22f0dfabd5ed525594e46841e482",
+    "apps/web/e2e/live/fe-23.live.ts": "b313fc64a4a2b4b3e95f16330c80a24d4645036f6f2d2d49e4c60f6f07068c57",
+    "apps/web/e2e/live/fe-23.repository.ts": "06317cc2fb2b27cbde532bb9b382287410f626a57a1768514fb16df6bdb70361"
+  }
+}
