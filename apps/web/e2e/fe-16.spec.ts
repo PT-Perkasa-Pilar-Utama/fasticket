@@ -25,10 +25,10 @@ for (const role of ["Admin", "User", "Agent", "Head of Division"]) {
     await page.getByRole("button", { name: "Search ticket", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check Ticket Status" })).toBeVisible();
     await page.getByLabel("Ticket ID", { exact: true }).fill(ticket.code.toLowerCase());
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.getByText(ticket.title, { exact: true })).toBeVisible();
     await expect(page.locator(".monitor-information .detail-status")).toHaveText("Pending");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.locator(".monitor-information .detail-status")).toHaveText("Fixed");
     await page.getByRole("dialog").screenshot({ path: "../../docs/evidence/FE-S1-16-monitor.png" });
     await page.keyboard.press("Escape");
@@ -57,12 +57,12 @@ test("missing and outside-scope ticket share safe error; invalid input sends no 
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();
-  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText("Format kode tiket tidak valid.");
   expect(calls).toBe(0);
   for (const code of ["TKT-20261210-9999", ticket.code]) {
     await page.getByLabel("Ticket ID", { exact: true }).fill(code);
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.getByRole("alert")).toHaveText(
       "Tiket tidak ditemukan atau Anda tidak memiliki akses",
     );

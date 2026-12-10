@@ -28,7 +28,7 @@ test("real scoped monitoring normalizes code and hides missing/unauthorized iden
   await page.goto("/");
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();
   await page.getByLabel("Ticket ID", { exact: true }).fill(state.ticket.code.toLowerCase());
-  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.locator(".monitor-information")).toContainText("Live deployment issue");
   await expect(page.locator(".monitor-information .detail-status")).toHaveText("Open");
   expect((await repository("inspect", state.ticket.id)).ticket.status).toBe("Open");
@@ -38,7 +38,7 @@ test("real scoped monitoring normalizes code and hides missing/unauthorized iden
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();
   for (const code of [state.ticket.code, "TKT-20261210-9999"]) {
     await page.getByLabel("Ticket ID", { exact: true }).fill(code);
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(
       "Tiket tidak ditemukan atau Anda tidak memiliki akses",
     );

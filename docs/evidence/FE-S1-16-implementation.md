@@ -6,7 +6,7 @@ Each feature branch starts directly from origin/dev aaa412c; no sibling FE branc
 
 ## Visual and copy baseline
 
-Supplied Figma PNG exports: US 16.png. Existing Source Sans 3, JetBrains Mono, 8px panel/modal radius, thin #dbe2ef borders and shared controls are reused. Wording follows the supplied Figma, including Search ticket, Check Ticket Status, Ticket ID, Title Status, Cancel and Create. Create performs a lookup GET only. Missing/out-of-scope uses the same real API message rather than exposing existence.
+Supplied Figma PNG exports: US 16.png. Existing Source Sans 3, JetBrains Mono, 8px panel/modal radius, thin #dbe2ef borders and shared controls are reused. Wording follows the supplied Figma, including Search ticket, Check Ticket Status, Ticket ID, Title Status, Cancel and Check. The owner requested Check according to the BA on 10 December 2026, overriding the Create label in the Figma export. Check performs a lookup GET only. Missing/out-of-scope uses the same real API message rather than exposing existence.
 
 ## Verification
 
@@ -23,3 +23,7 @@ Evidence: FE-S1-16-live.png, FE-S1-16-live-result.json, FE-S1-16-sources.json an
 ## Independent merge verification
 
 All four current branches were merged sequentially on a detached dev checkout without conflicts. Comments mounts through ticket-detail/panels.tsx, Fixed owns its heading import, and completion mounts through ticket-detail/completion; sibling FE branch ancestry remains absent.
+
+## BA button wording correction
+
+The submit label is now Check, as explicitly requested by the frontend owner. The five scoped UI scenarios were rerun and the modal screenshot refreshed. The original live report, live screenshot and source hashes remain evidence for the pre-copy-change revision; only the button label and matching test selectors changed afterward. API behavior is unchanged.
