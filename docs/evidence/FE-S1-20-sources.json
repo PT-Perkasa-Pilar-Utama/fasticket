@@ -1,0 +1,33 @@
+{
+  "featureSourceCommit": "e6759927d3e6aeeef76177a454fb4ac225909642",
+  "devBase": "18be344886b9000552b07de4c1c8e9ff650d17e7",
+  "backendHead": "466198694b017e82d3c2436cc8c9d2762a069712",
+  "integrationHead": "8fe62192e8650561632b9d1a30b395cb41332cd0",
+  "integrationTree": "6232e70f7d333c8fad077918f9eb2948cfe8afb6",
+  "replayMergeTree": "6232e70f7d333c8fad077918f9eb2948cfe8afb6",
+  "reproduction": "FE-S1-20-reproduce.md",
+  "execution": "Clean local merge of committed FE with unchanged BE #34, no source overlays. Replaying the two published inputs produces the same tracked tree.",
+  "normalization": "CRLF to LF",
+  "verification": {
+    "regularBrowser": "89 passed",
+    "liveAgentComment": "persisted with audit",
+    "liveCreatorWithoutUpdate": "composer hidden, direct POST 403, no extra comment/audit",
+    "fullLiveAC2002": "pending BE creator authorization; FE stays gated"
+  },
+  "sourceFilesSha256": {
+    "apps/web/src/features/ticket-comments/access.test.ts": "f3dad04844a8d9a07d2f1ab6be21881b43d39ab6897e8c5cf89e521662354c05",
+    "apps/web/src/features/ticket-comments/access.ts": "d423deb002b3a0519f7656996a8455d3e8fb05550e79225bdd08ffdfb2cd3a42",
+    "apps/web/src/features/ticket-comments/api.ts": "c2376359fefbf7b356244729e2fd1f2dfb9650e431c35368210a086a5c1e654f",
+    "apps/web/src/features/ticket-comments/card.tsx": "3e2ee4e1ec13653a630fed51f247589fd5cd5aad17cf17025f24018658d978ee",
+    "apps/web/src/features/ticket-comments/comments.css": "3c353325baa287c22fa545947159ea80ef703db2cfa5a4441f0fe7b42f10979f",
+    "apps/web/src/features/ticket-comments/compose.tsx": "133e3470f883d744a51ded4b6a6de13d0d069ab2b793e2356c65f6b74bc30e28",
+    "apps/web/src/features/ticket-comments/form.ts": "752b88add14456cb32f005bb719a799a594b2d2e729502e1871ccf0ea320ef33",
+    "apps/web/src/features/ticket-comments/list.tsx": "8b5125408fc2b177887d1852b3a98dde4b3fde8498216c92ea4ae2a895f9ecf8",
+    "apps/web/src/features/ticket-comments/panel.tsx": "65d5105a66e6f0474aac9f1afc416951c15ea8e026a62b6cbcad793b6ae60b7d",
+    "apps/web/src/features/ticket-comments/state.ts": "9bb72e155d9c4fc0f62ebc8f8cbf7743a1a5765ba68acbbe865ea037e798cc26",
+    "apps/web/src/features/ticket-detail/panels.tsx": "f41b716b179a94e13634fae3f597b22f9e28a13c1c5a8e08935b971c66aced30",
+    "apps/web/e2e/fe-20.spec.ts": "0512872c0d27cc57c7a167359b3a37f3d26cf0ecd958960db989548ea19465b1",
+    "apps/web/e2e/live/fe-20.live.ts": "1a3586eb06ce883b19aeb5408d27bbb566c89c51d4ca6216369fe40ebee0660e",
+    "apps/web/e2e/live/fe-20.repository.ts": "1e577af2ee14dedfb39c78db0cf4f2ca2481c4c3f46133a6b2d46bb6bd0109cc"
+  }
+}
