@@ -8,7 +8,7 @@ import { Elysia, t } from "elysia";
 import { authenticateRequest, type SessionResolver } from "../../shared/auth";
 import { validationError } from "../../shared/errors";
 import { resolveActorFromSession } from "../users/service";
-import { type AuditQueryService, auditQueryService } from "./service";
+import { type AuditQueryService, auditQueryService } from "./query-service";
 
 const ALLOWED_AUDIT_QUERY_KEYS = new Set([
   "from",

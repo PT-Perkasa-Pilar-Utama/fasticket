@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { ERROR_CODES } from "@fasticket/shared";
 import { eq, inArray } from "drizzle-orm";
-import { auditQueryService } from "../../src/modules/audit/service";
+import { auditQueryService } from "../../src/modules/audit/query-service";
 import type { Actor } from "../../src/shared/auth";
 import { db } from "../../src/shared/db/client";
 import { auditLogs, divisions, roles, users } from "../../src/shared/db/schema";
@@ -114,5 +114,46 @@ describe("PostgreSQL integration: Admin audit trail query (BE-S1-18)", () => {
     await expect(
       auditQueryService.listAuditLogs(userActor, { page: 1, pageSize: 20 }),
     ).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN, status: 403 });
+  });
+
+  it("purges audit logs older than 24 months while keeping current-year rows in PostgreSQL (AC-18.01)", async () => {
+    const expiredDate = new Date("2023-01-01T00:00:00.000Z");
+    const currentYearDate = new Date("2026-06-01T00:00:00.000Z");
+    const inserted = await db
+      .insert(auditLogs)
+      .values([
+        {
+          actorUserId: targetActorId,
+          action: "retention.expired_probe",
+          entityType: "ticket",
+          entityId: null,
+          ipAddress: "127.0.0.1",
+          userAgent: TEST_UA,
+          createdAt: expiredDate,
+        },
+        {
+          actorUserId: targetActorId,
+          action: "retention.current_year_probe",
+          entityType: "ticket",
+          entityId: null,
+          ipAddress: "127.0.0.1",
+          userAgent: TEST_UA,
+          createdAt: currentYearDate,
+        },
+      ])
+      .returning({ id: auditLogs.id, action: auditLogs.action });
+
+    const expiredId = inserted.find((r) => r.action === "retention.expired_probe")?.id;
+    const currentYearId = inserted.find((r) => r.action === "retention.current_year_probe")?.id;
+    if (!expiredId || !currentYearId) throw new Error("Failed to insert retention probe rows");
+
+    const deletedCount = await auditQueryService.purgeExpiredLogs();
+    expect(deletedCount).toBeGreaterThanOrEqual(1);
+
+    const remaining = await db
+      .select({ id: auditLogs.id })
+      .from(auditLogs)
+      .where(inArray(auditLogs.id, [expiredId, currentYearId]));
+    expect(remaining.map((r) => r.id)).toEqual([currentYearId]);
   });
 });

@@ -4,9 +4,13 @@ import { Elysia } from "elysia";
 import type { Actor } from "../../shared/auth";
 import { buildErrorResponse } from "../../shared/error-handler";
 import { createRequestId, SESSION_COOKIE_NAME } from "../../shared/http";
+import {
+  computeAuditRetentionCutoff,
+  createAuditQueryService,
+  startAuditRetentionCleanupSchedule,
+} from "./query-service";
 import type { AuditLogRecord, AuditRepository } from "./repository";
 import { createAuditRoutes } from "./routes";
-import { computeAuditRetentionCutoff, createAuditQueryService } from "./service";
 
 const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
 const BUDI_ID = "22222222-2222-4222-8222-222222222221";
@@ -181,5 +185,17 @@ describe("US-18 Audit Trail API", () => {
 
     const cutoff = computeAuditRetentionCutoff(new Date("2026-12-09T00:00:00.000Z"));
     expect(cutoff.getUTCFullYear()).toBe(2024);
+
+    let runs = 0;
+    const schedule = startAuditRetentionCleanupSchedule({
+      intervalMs: 10,
+      runCleanup: async () => {
+        runs += 1;
+        return 0;
+      },
+    });
+    await Bun.sleep(35);
+    schedule.stop();
+    expect(runs).toBeGreaterThanOrEqual(1);
   });
 });
