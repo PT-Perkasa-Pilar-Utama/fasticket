@@ -160,6 +160,27 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Traceability:** US-13; AC-13.01, AC-13.02.
 
+## 6.7a `GET /api/v1/tickets/:id/assignees`
+
+**Purpose:** list active Agents eligible to be assigned to the ticket.
+
+**Access:** `ticket.assign_member`; Head of Division of the destination division or Admin (same rule as 6.7).
+
+**Input:** none.
+
+**Behavior:**
+
+1. Authorize `ticket.assign_member` (`403 FORBIDDEN` when missing).
+2. Load the ticket under row scope (`404 NOT_FOUND` when outside scope).
+3. Reject actors who are neither the destination Head of Division nor Admin (`403 FORBIDDEN`). A Head of another division who created the ticket receives `403`; a Head of another division to whom it is invisible receives `404`.
+4. Select active users with role `Agent` in the ticket's destination division (not deleted), ordered by `name` ascending, using the same predicate as `POST /api/v1/tickets/:id/assign`. No status predicate is applied on the listing itself; the `Acknowledged` / `In Progress` guard remains on `POST /assign`.
+
+**Output:** `200` with `{ data: [{ id, name }] }` ordered by `name`; empty array when no Agent qualifies. Only `id` and `name` are returned.
+
+**Errors:** `NOT_FOUND`, `FORBIDDEN`.
+
+**Traceability:** US-13; AC-13.01.
+
 ## 6.8 `POST /api/v1/tickets/:id/priority`
 
 **Purpose:** set ticket priority.

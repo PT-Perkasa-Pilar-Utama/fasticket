@@ -132,3 +132,9 @@ export const TicketStatusMonitorDtoSchema = Type.Object({
   lastUpdatedAt: Type.String(),
 });
 export type TicketStatusMonitorDto = Static<typeof TicketStatusMonitorDtoSchema>;
+
+export const TicketAssigneeOptionSchema = Type.Object({
+  id: UuidStringSchema,
+  name: Type.String(),
+});
+export type TicketAssigneeOption = Static<typeof TicketAssigneeOptionSchema>;
