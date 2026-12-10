@@ -10,7 +10,7 @@
     "start": "bun --env-file=../../.env src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "test:integration": "bun test ./tests/integration/division-concurrency.pg.ts ./tests/integration/project-concurrency.pg.ts ./tests/integration/category-concurrency.pg.ts ./tests/integration/registration-concurrency.pg.ts ./tests/integration/ticket-create-concurrency.pg.ts ./tests/integration/ticket-list-scope.pg.ts ./tests/integration/ticket-filter-sort.pg.ts ./tests/integration/ticket-detail-acknowledge.pg.ts ./tests/integration/ticket-priority.pg.ts ./tests/integration/ticket-assign.pg.ts ./tests/integration/notifications.pg.ts ./tests/integration/dashboard-reporting.pg.ts ./tests/integration/ticket-monitor.pg.ts",
+    "test:integration": "bun test ./tests/integration/division-concurrency.pg.ts ./tests/integration/project-concurrency.pg.ts ./tests/integration/category-concurrency.pg.ts ./tests/integration/registration-concurrency.pg.ts ./tests/integration/ticket-create-concurrency.pg.ts ./tests/integration/ticket-list-scope.pg.ts ./tests/integration/ticket-filter-sort.pg.ts ./tests/integration/ticket-detail-acknowledge.pg.ts ./tests/integration/ticket-priority.pg.ts ./tests/integration/ticket-assign.pg.ts ./tests/integration/notifications.pg.ts ./tests/integration/dashboard-reporting.pg.ts ./tests/integration/ticket-monitor.pg.ts ./tests/integration/auth-logout.pg.ts",
     "db:generate": "bunx drizzle-kit generate",
     "db:migrate": "bunx drizzle-kit migrate",
     "db:seed": "bun --env-file=../../.env src/shared/db/seed.ts"
