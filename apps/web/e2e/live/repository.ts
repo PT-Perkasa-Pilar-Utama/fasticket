@@ -96,6 +96,8 @@ try {
   if (command === "setup") await setup();
   else if (command === "link-project" && id)
     await sql`update tickets set project_id=${id} where ticket_code='TKT-20261208-9900'`;
+  else if (command === "link-category" && id)
+    await sql`update tickets set category_id=${id} where ticket_code='TKT-20261208-9900'`;
   else if (command === "inspect" && id) await inspect(id);
   else if (command === "session" && id) console.log(await issueSession(id));
   else throw new Error("Unknown fixture repository command");

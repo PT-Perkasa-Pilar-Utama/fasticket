@@ -1,0 +1,35 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live categories",
+  "checkout": {
+    "head": "aaa412c5af339b026e9cd2e97b97dfb276326d91",
+    "workingTree": "M apps/web/e2e/live/repository.ts\n M apps/web/src/components/icon.tsx\n M apps/web/src/lib/navigation.ts\n?? apps/web/e2e/categories.spec.ts\n?? apps/web/e2e/fixtures/categories.ts\n?? apps/web/e2e/live/categories.live.ts\n?? apps/web/src/features/categories/\n?? docs/evidence/FE-S1-05-live-result.json\n?? docs/evidence/FE-S1-05-live.png"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-10T04:22:06.864Z",
+    "duration": 34871.757,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real category CRUD persists after reload (AC-05.01-09)",
+      "status": "passed",
+      "durationMs": 18801
+    },
+    {
+      "title": "active tickets block real deletion and a User cannot mutate categories (AC-05.10)",
+      "status": "passed",
+      "durationMs": 7783
+    },
+    {
+      "title": "a role that can only read categories opens the list without mutation controls (AC-05.01)",
+      "status": "passed",
+      "durationMs": 3768
+    }
+  ]
+}
