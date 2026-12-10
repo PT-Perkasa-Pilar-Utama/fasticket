@@ -51,3 +51,7 @@ See `docs/business/BA_FINDINGS.md`. Blocking findings F-01–F-04 are resolved; 
 ## US-12 priority copy
 
 See [the recorded owner decision](2026-12-09-us12-priority-copy.md) for retained Figma action and success wording in PR #26.
+
+## US-16 monitoring presentation
+
+See [the recorded owner decision](2026-12-10-us16-monitor-design.md) for the single Figma monitor trigger, retirement of the temporary Recent Tickets filter, and accepted copy policy in PR #41.

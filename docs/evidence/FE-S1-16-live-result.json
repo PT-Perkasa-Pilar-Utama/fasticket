@@ -1,0 +1,25 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live fe-16.live.ts",
+  "checkout": {
+    "head": "62b74d1ccdcab35d3cb5b80e4f5c38c64f50092b",
+    "workingTree": ""
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-10T06:18:02.334Z",
+    "duration": 4899.666,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real scoped monitoring normalizes code and hides missing/unauthorized identically (AC-16.01-05)",
+      "status": "passed",
+      "durationMs": 2083
+    }
+  ]
+}

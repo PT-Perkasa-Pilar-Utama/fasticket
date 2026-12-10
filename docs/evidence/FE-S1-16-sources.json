@@ -1,0 +1,27 @@
+{
+  "devBase": "acc74097f1d47046e7834ca450b2f665101c22c3",
+  "featureSourceCommit": "62b74d1ccdcab35d3cb5b80e4f5c38c64f50092b",
+  "integrationHead": "62b74d1ccdcab35d3cb5b80e4f5c38c64f50092b",
+  "execution": "Direct clean feature branch; no integration overlays or pending BE branches",
+  "normalization": "CRLF to LF",
+  "sourceFilesSha256": {
+    "apps/api/src/modules/tickets/index.ts": "c1ce27237be6daaddac733e1d9d80cb1afacf423ca06429cd888e761c6ed77f8",
+    "apps/api/src/modules/tickets/monitor-routes.ts": "226402c1484b53042a42f9be867cc827803e7b134fb48a6cdc62f9c2df77e27f",
+    "apps/api/src/modules/tickets/monitor-service.ts": "941efe93e06eec611bd96a4f76870f6a33fd2aada356b0950fc69ddff0782bc8",
+    "apps/web/e2e/fe-15.spec.ts": "2677c4b0bb34603abaa5c50bc7f1f97fa0a7da1cf1342658363a43b55b85d581",
+    "apps/web/e2e/fe-16.spec.ts": "fb97f0e51351b47e5d06962999207d153c15cc43c78b28cad76952632c67c4ba",
+    "apps/web/e2e/fixtures/fe-16.ts": "d8d7d987b2db9d865f2e73cc4827d0782b109ad5fb57af6c6b59a913918de26d",
+    "apps/web/e2e/live/fe-16.live.ts": "a166bc75388261af19722fb6a4413a5d174d4df93ddca492b18a370169fb9d35",
+    "apps/web/e2e/live/fe-16.repository.ts": "d796b5a4a856b71e4fc1ed28ce318adea68a1349c2e470f66ad14775a8cfd897",
+    "apps/web/src/features/dashboard/dashboard.css": "b84c0a43e9f5ee39e25be54b84110faa9543aef6ee3bad44e184bed2e8d3b791",
+    "apps/web/src/features/dashboard/heading.tsx": "516126da3d30ec19a4df157dfb11bd0e4d94c3e3c31179ef13eacea12e01da18",
+    "apps/web/src/features/dashboard/state.ts": "91e57c0f4586553019705b6f84216f805ca7b9dcfec67b0c33f0c6c574611306",
+    "apps/web/src/features/ticket-monitor/api.ts": "49e7956f4fbcff04eecd4ec51d0172409e669da6c115e91a0ee89b3f29badd0b",
+    "apps/web/src/features/ticket-monitor/dialog.tsx": "51101d5261e424a228daef52a44c58017176cfc4b281184dfd0dab79151e91aa",
+    "apps/web/src/features/ticket-monitor/information.tsx": "8900f893eb417efdeb3d223f747b0f02c29819b2afea8556265265bfde87c612",
+    "apps/web/src/features/ticket-monitor/monitor.css": "7718ff27cc63207d6f041f547831d97022e02c1e2d0c0dfa06cae4950d5fd862",
+    "apps/web/src/features/ticket-monitor/state.ts": "270b220b66d5771ac5d1afd04f9b1c3fd7cb050967227ade58d8040cc83fde43",
+    "apps/web/src/features/ticket-monitor/trigger.tsx": "baeaa016eb55bb22a9f9eb0a73e919c1468cf208d5495670e5b9996e1105316a",
+    "packages/shared/src/schemas/tickets.ts": "b80e8d556d992f0a9171e335e596322468470493c22b3a403ff484a97426ff24"
+  }
+}

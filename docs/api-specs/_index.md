@@ -64,9 +64,10 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | POST /api/v1/tickets | OK |
 | GET /api/v1/tickets | OK |
 | GET /api/v1/tickets/:id | OK |
-| GET /api/v1/tickets/by-code/:code | TODO |
+| GET /api/v1/tickets/by-code/:code | OK |
 | POST /api/v1/tickets/:id/acknowledge | OK |
 | POST /api/v1/tickets/:id/assign | OK |
+| GET /api/v1/tickets/:id/assignees | OK |
 | POST /api/v1/tickets/:id/priority | OK |
 | POST /api/v1/tickets/:id/pending | TODO |
 | POST /api/v1/tickets/:id/resume | TODO |
@@ -106,7 +107,7 @@ Legend: `OK` implemented and tested, `WIP` in progress, `TODO` not started, `SCA
 | Operation | Status |
 | --- | --- |
 | GET /api/v1/audit | TODO |
-| GET /api/v1/dashboard | TODO |
+| GET /api/v1/dashboard | OK |
 
 ### System
 
