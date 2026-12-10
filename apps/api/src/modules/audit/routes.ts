@@ -30,12 +30,25 @@ const ListAuditRouteQuerySchema = t.Object(
     action: t.Optional(t.String({ minLength: 1, maxLength: 80 })),
     entityType: t.Optional(t.String({ minLength: 1, maxLength: 40 })),
     entityId: t.Optional(UuidStringSchema),
-    page: t.Optional(t.Numeric({ minimum: 1 })),
-    pageSize: t.Optional(t.Numeric({ minimum: 1, maximum: AUDIT_MAX_PAGE_SIZE })),
+    page: t.Optional(t.Numeric({ minimum: 1, multipleOf: 1 })),
+    pageSize: t.Optional(t.Numeric({ minimum: 1, maximum: AUDIT_MAX_PAGE_SIZE, multipleOf: 1 })),
     order: t.Optional(SortOrderSchema),
   },
   { additionalProperties: false },
 );
+
+function assertIntegerPagination(page: number | undefined, pageSize: number | undefined): void {
+  const fields: Array<{ field: string; message: string }> = [];
+  if (page !== undefined && !Number.isInteger(page)) {
+    fields.push({ field: "page", message: "Halaman harus berupa bilangan bulat." });
+  }
+  if (pageSize !== undefined && !Number.isInteger(pageSize)) {
+    fields.push({ field: "pageSize", message: "Ukuran halaman harus berupa bilangan bulat." });
+  }
+  if (fields.length > 0) {
+    throw validationError("Parameter paginasi tidak valid.", fields);
+  }
+}
 
 function assertAllowedAuditQueryKeys(request: Request): void {
   const url = new URL(request.url);
@@ -59,6 +72,7 @@ export function createAuditRoutes(
     async ({ request, query }) => {
       const actor = await authenticateRequest(request, resolveSession);
       assertAllowedAuditQueryKeys(request);
+      assertIntegerPagination(query.page, query.pageSize);
       return service.listAuditLogs(actor, query);
     },
     { query: ListAuditRouteQuerySchema },

@@ -159,6 +159,26 @@ describe("US-18 Audit Trail API", () => {
     );
     expect(badQuery.status).toBe(422);
 
+    const fractionalPage = await app.handle(
+      new Request("http://localhost/api/v1/audit?page=1.5", {
+        headers: { cookie: `${SESSION_COOKIE_NAME}=admin` },
+      }),
+    );
+    expect(fractionalPage.status).toBe(422);
+    expect(((await fractionalPage.json()) as { error: { code: string } }).error.code).toBe(
+      ERROR_CODES.VALIDATION_ERROR,
+    );
+
+    const fractionalSize = await app.handle(
+      new Request("http://localhost/api/v1/audit?pageSize=2.5", {
+        headers: { cookie: `${SESSION_COOKIE_NAME}=admin` },
+      }),
+    );
+    expect(fractionalSize.status).toBe(422);
+    expect(((await fractionalSize.json()) as { error: { code: string } }).error.code).toBe(
+      ERROR_CODES.VALIDATION_ERROR,
+    );
+
     const cutoff = computeAuditRetentionCutoff(new Date("2026-12-09T00:00:00.000Z"));
     expect(cutoff.getUTCFullYear()).toBe(2024);
   });
