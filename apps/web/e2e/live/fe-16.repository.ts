@@ -98,7 +98,7 @@ async function setup() {
 }
 async function inspect(id: string) {
   const [ticket] =
-    await sql`select code,created_by,status,priority,acknowledged_at,fixed_at,done_at from tickets where id=${id}`;
+    await sql`select ticket_code as code,created_by_id as created_by,status,priority,acknowledged_at,fixed_at,done_at from tickets where id=${id}`;
   const audits = await sql`select action from audit_logs where entity_id=${id}`;
   const comments =
     await sql`select body from ticket_comments where ticket_id=${id} order by created_at`;
