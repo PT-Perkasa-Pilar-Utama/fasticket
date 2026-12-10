@@ -24,13 +24,25 @@ test("real scoped monitoring normalizes code and hides missing/unauthorized iden
   page,
 }, testInfo) => {
   const state = await repository("setup");
+  const seeded = (await repository("inspect", state.ticket.id)).ticket;
+  expect(seeded.code).toBe(state.ticket.code);
+  expect(seeded.created_by).toBe(state.accounts.user.id);
   await login(page, state.accounts.user.token);
   await page.goto("/");
   await expect(page.getByLabel("Search Tickets", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Search ticket", exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: "Search ticket", exact: true }).click();
   await page.getByLabel("Ticket ID", { exact: true }).fill(state.ticket.code.toLowerCase());
+  const lookup = page.waitForResponse(
+    (response) =>
+      response.request().method() === "GET" && response.url().includes("/tickets/by-code/"),
+  );
   await page.getByRole("button", { name: "Check", exact: true }).click();
+  const response = await lookup;
+  expect(response.status(), "The real monitoring route must be installed on this checkout").toBe(
+    200,
+  );
+  expect((await response.json()).data.code).toBe(state.ticket.code);
   await expect(page.locator(".monitor-information")).toContainText("Live deployment issue");
   await expect(page.locator(".monitor-information .detail-status")).toHaveText("Open");
   expect((await repository("inspect", state.ticket.id)).ticket.status).toBe("Open");
