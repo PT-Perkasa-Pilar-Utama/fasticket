@@ -19,7 +19,13 @@ import { resolveSessionUserId, revokeAllSessions } from "../identity/service";
 import { type ActiveDivisionRef, findActiveDivisionById } from "../organization/service";
 import { hasTicketsForUser } from "../tickets/service";
 import { findUserDivisionIdById } from "./lookups";
-import { drizzleUsersRepository, selectActorByUserId, type UsersRepository } from "./repository";
+import {
+  drizzleUsersRepository,
+  selectActorByUserId,
+  selectUsersSummaryByIds,
+  type UserSummaryRecord,
+  type UsersRepository,
+} from "./repository";
 
 const PG_UNIQUE_VIOLATION = "23505";
 
@@ -302,4 +308,14 @@ export async function findUserDivisionRef(
 ): Promise<UserDivisionRef | null> {
   const divisionId = await findUserDivisionIdById(userId, executor);
   return divisionId ? { userId, divisionId } : null;
+}
+
+export type UserSummaryRef = UserSummaryRecord;
+
+// Public Users lookup for historical actor/author display; includes archived/inactive users.
+export async function findUsersSummaryByIds(
+  userIds: readonly string[],
+  executor?: DbExecutor,
+): Promise<ReadonlyMap<string, UserSummaryRef>> {
+  return selectUsersSummaryByIds(userIds, executor);
 }

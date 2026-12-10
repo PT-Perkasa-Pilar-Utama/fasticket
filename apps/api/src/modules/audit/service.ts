@@ -9,7 +9,7 @@ import {
 import type { Actor } from "../../shared/auth";
 import type { DbExecutor } from "../../shared/db/client";
 import { forbiddenError, validationError } from "../../shared/errors";
-import { type ActiveAgentRef, findUsersSummaryByIds } from "../users/lookups";
+import { findUsersSummaryByIds, type UserSummaryRef } from "../users/service";
 import {
   type AuditLogRecord,
   type AuditRepository,
@@ -46,7 +46,7 @@ export interface AuditQueryServiceDeps {
   repository: AuditRepository;
   findUsersSummaryByIds: (
     userIds: readonly string[],
-  ) => Promise<ReadonlyMap<string, ActiveAgentRef>>;
+  ) => Promise<ReadonlyMap<string, UserSummaryRef>>;
   now?: () => Date;
 }
 
@@ -87,7 +87,7 @@ function parseDateBounds(
 
 function toAuditDto(
   row: AuditLogRecord,
-  actorsById: ReadonlyMap<string, ActiveAgentRef>,
+  actorsById: ReadonlyMap<string, UserSummaryRef>,
 ): AuditLogDto {
   const actor = row.actorUserId ? (actorsById.get(row.actorUserId) ?? null) : null;
   return {
