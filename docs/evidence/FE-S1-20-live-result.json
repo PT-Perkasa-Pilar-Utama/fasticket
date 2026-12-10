@@ -1,14 +1,14 @@
 {
   "command": "bun run --cwd apps/web test:e2e:live fe-20.live.ts",
   "checkout": {
-    "head": "ea48d52a3178dec09f985b3358e048b43b78ba9b",
+    "head": "8fe62192e8650561632b9d1a30b395cb41332cd0",
     "workingTree": ""
   },
   "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
   "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
   "stats": {
-    "startTime": "2026-12-10T06:56:43.799Z",
-    "duration": 5057.996,
+    "startTime": "2026-12-10T07:23:58.184Z",
+    "duration": 4928.832,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,
@@ -17,9 +17,9 @@
   "errors": [],
   "tests": [
     {
-      "title": "real Agent comment persists; read-only creator reply awaits BE authorization (AC-20.01-02)",
+      "title": "real Agent comment persists; read-only creator composer stays gated (AC-20.01-02)",
       "status": "passed",
-      "durationMs": 2257
+      "durationMs": 2234
     }
   ]
 }
