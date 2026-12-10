@@ -2,6 +2,7 @@ import { createMutation, createQuery, useQueryClient } from "@tanstack/solid-que
 import { createEffect, createMemo, createSignal, on } from "solid-js";
 import { getSession } from "../../lib/session";
 import type { TicketDetail } from "../ticket-detail/api";
+import { canComment } from "./access";
 import { addComment, listComments } from "./api";
 import { createCommentForm } from "./form";
 export function useComments(props: { ticket: TicketDetail }) {
@@ -10,7 +11,7 @@ export function useComments(props: { ticket: TicketDetail }) {
   const [page, setPage] = createSignal(1);
   const [validation, setValidation] = createSignal("");
   const actor = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
-  const canWrite = () => Boolean(actor.data?.permissions.includes("ticket.update"));
+  const canWrite = () => canComment(actor.data, props.ticket);
   const list = createQuery(() => ({
     queryKey: ["ticket-comments", id(), page()],
     queryFn: () => listComments(id(), page()),

@@ -8,9 +8,9 @@ const comment = {
   author: { id: "agent", name: "Rina Hartono", username: "rina" },
   createdAt: ticket.createdAt,
 };
-test("comment and creator reply render as plain text; failed post preserves draft", async ({
+test("comment and default creator User reply render as plain text; failed post preserves draft (AC-20.01-02)", async ({
   page,
-}) => {
+}, testInfo) => {
   await session(page, actor("Agent"));
   const comments: (typeof comment)[] = [];
   let failure = false;
@@ -44,7 +44,7 @@ test("comment and creator reply render as plain text; failed post preserves draf
   await page.getByRole("button", { name: "Submit comment" }).click();
   await expect(page.locator(".comment-card")).toHaveCount(1);
   await expect(page.getByLabel("Comment", { exact: true })).toHaveValue("");
-  await session(page, actor("User"));
+  await session(page, actor("User", "infra", false));
   await page.reload();
   failure = true;
   await page
@@ -58,10 +58,12 @@ test("comment and creator reply render as plain text; failed post preserves draf
   await expect(page.locator(".comment-card")).toHaveCount(2);
   await expect(page.locator(".comment-card img")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Comments (2)", exact: true })).toBeVisible();
-  await page.screenshot({ path: "../../docs/evidence/FE-S1-20-comments.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("comments.png"), fullPage: true });
 });
-test("read-only permission, list retry, pagination and mobile", async ({ page }) => {
-  await session(page, actor("User", "infra", false));
+test("noncreator read-only permission, list retry, pagination and mobile (AC-20.01-02)", async ({
+  page,
+}) => {
+  await session(page, { ...actor("User", "infra", false), id: "read-only-observer" });
   let fail = true;
   await page.route("**/api/v1/tickets/" + id, (route) => route.fulfill({ json: { data: ticket } }));
   await page.route("**/api/v1/tickets/" + id + "/comments**", (route) => {

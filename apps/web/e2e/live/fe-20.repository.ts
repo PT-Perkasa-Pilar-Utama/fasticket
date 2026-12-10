@@ -1,4 +1,5 @@
 import { hashSessionToken } from "../../../api/src/modules/identity/service";
+import { formatTicketCode, getJakartaDayParts } from "../../../api/src/modules/tickets/ticket-code";
 import { queryClient as sql } from "../../../api/src/shared/db/client";
 
 if (
@@ -16,7 +17,7 @@ async function session(userId: string) {
   return token;
 }
 async function code() {
-  const day = new Date().toISOString().slice(0, 10);
+  const { isoDay: day, compactDay } = getJakartaDayParts();
   const row = required(
     (
       await sql<
@@ -24,7 +25,7 @@ async function code() {
       >`insert into ticket_code_counters(day,last_number) values(${day},1) on conflict(day) do update set last_number=ticket_code_counters.last_number+1 returning last_number`
     )[0],
   );
-  return "TKT-" + day.replaceAll("-", "") + "-" + String(row.last_number).padStart(4, "0");
+  return formatTicketCode(compactDay, row.last_number);
 }
 async function references() {
   const division = required(
@@ -90,7 +91,6 @@ async function setup() {
   const ref = await references();
   const users = await accounts(ref);
   const rows = await tickets(ref, users);
-  await sql`insert into role_permissions(role_id,permission_id) select u.role_id,p.id from users u cross join permissions p where u.id=${required(users.user).id} and p.key='ticket.update' on conflict do nothing`;
   const head = required(users.head);
   const owner = required(users.user);
   await sql`insert into notifications(user_id,ticket_id,type,title,body) values(${head.id},${rows.ticket.id},'ticket_created','New ticket received','Live deployment issue'),(${head.id},${rows.assigned.id},'ticket_created','Second ticket received','Assigned deployment issue'),(${owner.id},${rows.ticket.id},'ticket_pending','Ticket pending','Live deployment issue')`;

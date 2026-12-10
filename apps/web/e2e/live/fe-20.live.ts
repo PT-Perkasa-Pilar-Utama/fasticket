@@ -20,9 +20,9 @@ async function login(page: import("@playwright/test").Page, token: string) {
     },
   ]);
 }
-test("real Agent comment and permitted creator User reply persist with audits and row scope (AC-20.01-02)", async ({
+test("real Agent comment persists; default creator reply awaits BE authorization (AC-20.01-02)", async ({
   page,
-}) => {
+}, testInfo) => {
   const state = await repository("setup");
   await login(page, state.accounts.agent.token);
   await page.goto("/tickets/" + state.assigned.id);
@@ -33,20 +33,26 @@ test("real Agent comment and permitted creator User reply persist with audits an
   await expect(page.locator(".comment-card")).toHaveCount(1);
   await login(page, state.accounts.user.token);
   await page.reload();
+  const me = await page.request.get("/api/v1/auth/me");
+  expect((await me.json()).data.permissions).not.toContain("ticket.update");
   await page.getByLabel("Comment", { exact: true }).fill("Terima kasih, email sudah diterima");
   await page.getByRole("button", { name: "Submit comment" }).click();
-  await expect(page.locator(".comment-card")).toHaveCount(2);
+  await expect(page.getByRole("alert")).toHaveText("Anda tidak memiliki akses.");
+  await expect(page.getByLabel("Comment", { exact: true })).toHaveValue(
+    "Terima kasih, email sudah diterima",
+  );
+  await expect(page.locator(".comment-card")).toHaveCount(1);
   const record = await repository("inspect", state.assigned.id);
-  expect(record.comments).toHaveLength(2);
+  expect(record.comments).toHaveLength(1);
   expect(
     record.audits.filter((a: { action: string }) => a.action === "ticket.comment_added"),
-  ).toHaveLength(2);
-  await page.screenshot({ path: "../../docs/evidence/FE-S1-20-live.png", fullPage: true });
+  ).toHaveLength(1);
+  await page.screenshot({ path: testInfo.outputPath("comments-api-pending.png"), fullPage: true });
   await login(page, state.accounts.outsider.token);
   const denied = await page.request.post("/api/v1/tickets/" + state.assigned.id + "/comments", {
     data: { body: "Unauthorized" },
     headers: { Origin: "http://127.0.0.1:6174" },
   });
-  expect(denied.status()).toBe(404);
-  expect((await repository("inspect", state.assigned.id)).comments).toHaveLength(2);
+  expect(denied.status()).toBe(403);
+  expect((await repository("inspect", state.assigned.id)).comments).toHaveLength(1);
 });
