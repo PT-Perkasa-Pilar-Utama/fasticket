@@ -1,5 +1,5 @@
 import type { AuthMeDto, UserDto } from "@fasticket/shared";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { divisions, permissions, rolePermissions, roles, users } from "../../shared/db/schema";
 
@@ -7,6 +7,12 @@ export interface UserCredentialRecord {
   user: UserDto;
   passwordHash: string;
   permissions: string[];
+}
+
+export interface ActiveUserEmailRecord {
+  id: string;
+  email: string;
+  name: string;
 }
 
 async function selectPermissionKeysForRole(
@@ -102,4 +108,43 @@ export async function getAuthMeByUserId(
     division: { id: row.divisionId, name: row.divisionName },
     permissions: permissionKeys,
   };
+}
+
+export async function findActiveUserByEmail(
+  email: string,
+  executor: DbExecutor = db,
+): Promise<ActiveUserEmailRecord | null> {
+  const normalized = email.trim().toLowerCase();
+  const rows = await executor
+    .select({
+      id: users.id,
+      email: users.email,
+      name: users.name,
+    })
+    .from(users)
+    .where(
+      and(
+        eq(sql`lower(${users.email})`, normalized),
+        eq(users.isActive, true),
+        isNull(users.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  return rows[0] ?? null;
+}
+
+export async function updateActiveUserPasswordHash(
+  userId: string,
+  passwordHash: string,
+  updatedAt: Date,
+  executor: DbExecutor = db,
+): Promise<boolean> {
+  const rows = await executor
+    .update(users)
+    .set({ passwordHash, updatedAt })
+    .where(and(eq(users.id, userId), eq(users.isActive, true), isNull(users.deletedAt)))
+    .returning({ id: users.id });
+
+  return rows.length > 0;
 }
