@@ -7,6 +7,7 @@ const execute = promisify(execFile);
 export async function state() {
   return JSON.parse(await readFile("test-results/live-state.json", "utf8")) as {
     adminId: string;
+    adminEmail: string;
     adminToken: string;
     userId: string;
     userToken: string;

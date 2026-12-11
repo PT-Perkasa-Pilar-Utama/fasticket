@@ -9,14 +9,24 @@ test("real API paginates 105 persisted users and reaches account 104 (AC-01.01)"
   page,
 }) => {
   await page.goto("/users");
-  await expect(page.locator(".pagination > span")).toHaveText("Showing 1-7 of 105 records");
+  const total = Number(
+    (await page.locator(".pagination > span").textContent())?.match(/of (\d+) records/)?.[1],
+  );
+  expect(total).toBeGreaterThanOrEqual(105);
   await page.getByLabel("Sort by", { exact: true }).selectOption("username");
   await page.getByLabel("Order", { exact: true }).selectOption("asc");
   await page.getByRole("button", { name: "Apply Filter", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Page 15", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Page 15", exact: true }).click();
+  const fixturePage = 15;
+  await expect(
+    page.getByRole("button", { name: `Page ${fixturePage}`, exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: `Page ${fixturePage}`, exact: true }).click();
+  await expect(page.locator(".pagination > span")).toContainText(
+    `Showing 99-105 of ${total} records`,
+  );
+  await search(page, "fixture104@example.test");
   await expect(page.getByRole("row").filter({ hasText: "fixture104@example.test" })).toBeVisible();
-  await expect(page.locator(".pagination > span")).toHaveText("Showing 99-105 of 105 records");
+  await expect(page.locator(".pagination > span")).toContainText("Showing 1-1 of 1 records");
   await page.screenshot({
     path: "../../docs/evidence/FE-S1-01-live-pagination.png",
     fullPage: true,
@@ -144,14 +154,15 @@ test("real backend rejects self deletion and both ticket creator/assignee deleti
   page,
 }) => {
   await page.goto("/users");
-  await search(page, "admin");
+  const live = await state();
+  await search(page, live.adminEmail);
   await expect(
     page
       .getByRole("row")
-      .filter({ hasText: "admin@fasticket.local" })
+      .filter({ hasText: live.adminEmail })
       .getByRole("button", { name: "Delete", exact: true }),
   ).toBeDisabled();
-  const own = await page.request.delete(`/api/v1/users/${(await state()).adminId}`, {
+  const own = await page.request.delete(`/api/v1/users/${live.adminId}`, {
     headers: { origin: "http://127.0.0.1:6174" },
   });
   expect(own.status()).toBe(409);

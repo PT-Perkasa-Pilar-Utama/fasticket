@@ -67,14 +67,14 @@ async function accounts(ref: Refs) {
   const result: Accounts = {};
   const marker = crypto.randomUUID().slice(0, 8);
   const passwordHash = await Bun.password.hash(crypto.randomUUID(), { algorithm: "argon2id" });
-  for (const [key, name, division] of [
-    ["admin", "Admin", ref.other],
-    ["head", "Head of Division", ref.division],
-    ["agent", "Agent", ref.division],
-    ["agent2", "Agent", ref.division],
-    ["foreign", "Agent", ref.other],
-    ["user", "User", ref.other],
-    ["outsider", "Head of Division", ref.other],
+  for (const [key, name, division, displayName] of [
+    ["admin", "Admin", ref.other, "Live Admin"],
+    ["head", "Head of Division", ref.division, "Live Head"],
+    ["agent", "Agent", ref.division, "Live Agent A"],
+    ["agent2", "Agent", ref.division, "Live Agent B"],
+    ["foreign", "Agent", ref.other, "Live Foreign Agent"],
+    ["user", "User", ref.other, "Live User"],
+    ["outsider", "Head of Division", ref.other, "Live Outsider Head"],
   ] as const) {
     const role = required(
       (await sql<{ id: string }[]>`select id from roles where name=${name}`)[0],
@@ -87,7 +87,7 @@ async function accounts(ref: Refs) {
       (
         await sql<
           { id: string }[]
-        >`insert into users(username,name,email,password_hash,role_id,division_id) values(${username},${`Live ${key}`},${`${username}@example.test`},${passwordHash},${role.id},${division}) returning id`
+        >`insert into users(username,name,email,password_hash,role_id,division_id) values(${username},${displayName},${`${username}@example.test`},${passwordHash},${role.id},${division}) returning id`
       )[0],
     );
     result[key] = { id: user.id, token: await session(user.id) };

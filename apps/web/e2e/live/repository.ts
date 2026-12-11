@@ -19,8 +19,8 @@ async function setup() {
   const admin = required(
     (
       await sql<
-        { id: string; division_id: string }[]
-      >`select id, division_id from users where username='admin'`
+        { id: string; division_id: string; email: string }[]
+      >`select id, division_id, email from users where username='admin'`
     )[0],
   );
   const role = required(
@@ -45,6 +45,7 @@ async function setup() {
   await sql`insert into tickets (ticket_code,title,description,category_id,destination_division_id,created_by_id,assignee_id) values ('TKT-20261208-9900','Live deletion guard','Seeded relation for AC-01.14',${category.id},${admin.division_id},${creator},${assignee})`;
   const state = {
     adminId: admin.id,
+    adminEmail: admin.email,
     adminToken: await issueSession(admin.id),
     userId: creator,
     userToken: await issueSession(creator),
