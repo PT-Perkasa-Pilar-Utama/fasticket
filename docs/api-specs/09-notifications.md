@@ -13,7 +13,7 @@ In-app notifications for the current user. All endpoints are under `/api/v1/noti
 | Field | Type | Notes |
 | --- | --- | --- |
 | id | uuid | |
-| type | enum | ticket_created, ticket_assigned, ticket_pending, ticket_fixed, ticket_done |
+| type | enum | ticket_created, ticket_assigned, ticket_pending, ticket_fixed, ticket_done, ticket_reopened |
 | title | string | |
 | body | string or null | |
 | ticketId | uuid or null | |

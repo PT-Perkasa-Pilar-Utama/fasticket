@@ -200,5 +200,21 @@ describe("US-20 Ticket Comments API", () => {
     expect(((await fractionalSize.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.VALIDATION_ERROR,
     );
+
+    const extraField = await app.handle(
+      new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/comments`, {
+        method: "POST",
+        headers: {
+          cookie: `${SESSION_COOKIE_NAME}=hr`,
+          origin: ORIGIN,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ body: "Halo", ticketId: TICKET_ID }),
+      }),
+    );
+    expect(extraField.status).toBe(422);
+    expect(((await extraField.json()) as { error: { code: string } }).error.code).toBe(
+      ERROR_CODES.VALIDATION_ERROR,
+    );
   });
 });

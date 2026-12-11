@@ -3,7 +3,7 @@ import { createServer } from "node:net";
 import { resolveSmtpTransportMode, sendSmtpMessage } from "./mailer";
 
 describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
-  it("selects implicit TLS on port 465, STARTTLS for non-local/production/authenticated relays, and local-plain only for dev Mailpit", () => {
+  it("requires implicit TLS on port 465 and STARTTLS in staging, production, non-local, or authenticated relays", () => {
     expect(
       resolveSmtpTransportMode({
         host: "smtp.example.com",
@@ -11,7 +11,7 @@ describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
         user: "u",
         pass: "p",
         from: "no-reply@example.com",
-        isProduction: true,
+        appEnv: "production",
       }),
     ).toBe("implicit-tls");
 
@@ -22,7 +22,7 @@ describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
         user: "",
         pass: "",
         from: "no-reply@example.com",
-        isProduction: false,
+        appEnv: "dev",
       }),
     ).toBe("starttls-required");
 
@@ -33,7 +33,18 @@ describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
         user: "",
         pass: "",
         from: "no-reply@fasticket.local",
-        isProduction: true,
+        appEnv: "staging",
+      }),
+    ).toBe("starttls-required");
+
+    expect(
+      resolveSmtpTransportMode({
+        host: "localhost",
+        port: 1025,
+        user: "",
+        pass: "",
+        from: "no-reply@fasticket.local",
+        appEnv: "production",
       }),
     ).toBe("starttls-required");
 
@@ -44,20 +55,24 @@ describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
         user: "smtp-user",
         pass: "smtp-pass",
         from: "no-reply@fasticket.local",
-        isProduction: false,
+        appEnv: "dev",
       }),
     ).toBe("starttls-required");
+  });
 
-    expect(
-      resolveSmtpTransportMode({
-        host: "localhost",
-        port: 1025,
-        user: "",
-        pass: "",
-        from: "no-reply@fasticket.local",
-        isProduction: false,
-      }),
-    ).toBe("local-plain");
+  it("allows plaintext only for trusted unauthenticated local Mailpit in dev/test", () => {
+    for (const host of ["localhost", "127.0.0.1", "mailpit"]) {
+      expect(
+        resolveSmtpTransportMode({
+          host,
+          port: 1025,
+          user: "",
+          pass: "",
+          from: "no-reply@fasticket.local",
+          appEnv: "dev",
+        }),
+      ).toBe("local-plain");
+    }
   });
 
   it("aborts before sending credentials or reset token when STARTTLS is required but not advertised", async () => {
@@ -92,7 +107,7 @@ describe("SMTP transport TLS policy (BE-S1-24, SEC-12)", () => {
             user: "smtp-user",
             pass: "smtp-secret-pass",
             from: "no-reply@fasticket.local",
-            isProduction: false,
+            appEnv: "dev",
           },
         ),
       ).rejects.toThrow("STARTTLS");

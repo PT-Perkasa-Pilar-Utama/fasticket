@@ -1,4 +1,4 @@
-import { CreateTicketCommentInputSchema, IdParamSchema, SortOrderSchema } from "@fasticket/shared";
+import { IdParamSchema, SortOrderSchema } from "@fasticket/shared";
 import { Elysia, t } from "elysia";
 import { authorizeRequest, type SessionResolver } from "../../shared/auth";
 import { validationError } from "../../shared/errors";
@@ -43,6 +43,33 @@ function assertAllowedCommentQueryKeys(request: Request): void {
   }
 }
 
+const MAX_COMMENT_BODY_LENGTH = 5000;
+
+function parseCommentBody(raw: unknown): string {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw validationError("Validasi gagal.", [
+      { field: "body", message: "Komentar wajib berupa teks." },
+    ]);
+  }
+  const record = raw as Record<string, unknown>;
+  const unknownFields = Object.keys(record)
+    .filter((key) => key !== "body")
+    .map((key) => ({ field: key, message: "Field tidak dikenal." }));
+  if (unknownFields.length > 0) {
+    throw validationError("Validasi gagal.", unknownFields);
+  }
+  if (
+    typeof record.body !== "string" ||
+    record.body.length < 1 ||
+    record.body.length > MAX_COMMENT_BODY_LENGTH
+  ) {
+    throw validationError("Validasi gagal.", [
+      { field: "body", message: "Komentar harus terdiri dari 1 hingga 5.000 karakter." },
+    ]);
+  }
+  return record.body;
+}
+
 export function createTicketCommentsRoutes(
   service: TicketCommentsService = ticketCommentsService,
   resolveSession: SessionResolver = resolveActorFromSession,
@@ -62,12 +89,13 @@ export function createTicketCommentsRoutes(
       "/:id/comments",
       async ({ request, params, body, set }) => {
         const actor = await authorizeRequest(request, "ticket", "update", resolveSession);
+        const commentBody = parseCommentBody(body);
         const meta = extractRequestMeta(request, createRequestId());
-        const data = await service.addComment(actor, params.id, body.body, meta);
+        const data = await service.addComment(actor, params.id, commentBody, meta);
         set.status = 201;
         return { data };
       },
-      { params: IdParamSchema, body: CreateTicketCommentInputSchema },
+      { params: IdParamSchema, body: t.Unknown() },
     );
 }
 

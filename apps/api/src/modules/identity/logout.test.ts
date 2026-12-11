@@ -44,7 +44,7 @@ function createLogoutHarness() {
     recordAudit: async (event) => {
       auditEvents.push(event);
     },
-    emitLoginEvent: async (type, payload) => {
+    emitAuthEvent: async (type, payload) => {
       emittedEvents.push({ type, payload });
     },
     rateLimiter: { consume: () => ({ allowed: true, retryAfterSeconds: 0 }) },

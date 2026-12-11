@@ -84,7 +84,7 @@ function buildConfirmNotifications(
   return [...recipients].map((userId) => ({
     userId,
     ticketId: ticket.id,
-    type: "ticket_done",
+    type: completed ? "ticket_done" : "ticket_reopened",
     title,
     body: ticket.title,
   }));

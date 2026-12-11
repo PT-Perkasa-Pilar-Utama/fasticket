@@ -157,54 +157,65 @@ describe("US-22 Mark Ticket Fixed API", () => {
     }
   });
 
-  it("returns 403 FORBIDDEN for creator, 404 NOT_FOUND for missing or out-of-scope ticket, and 409 CONFLICT on concurrent status change (AC-22.01)", async () => {
-    const { app } = createFixedHarness("In Progress");
-
-    const forbiddenRes = await app.handle(
+  it("returns 403 FORBIDDEN when the ticket creator attempts to mark Fixed (AC-22.01)", async () => {
+    const { app, notifications, audits } = createFixedHarness("In Progress");
+    const res = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/fixed`, {
         method: "POST",
         headers: { cookie: `${SESSION_COOKIE_NAME}=creator`, origin: ORIGIN },
       }),
     );
-    expect(forbiddenRes.status).toBe(403);
-    expect(((await forbiddenRes.json()) as { error: { code: string } }).error.code).toBe(
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.FORBIDDEN,
     );
+    expect(notifications).toHaveLength(0);
+    expect(audits).toHaveLength(0);
+  });
 
-    const outOfScopeRes = await app.handle(
+  it("returns 404 NOT_FOUND for an out-of-scope Agent (AC-22.01)", async () => {
+    const { app } = createFixedHarness("In Progress");
+    const res = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/fixed`, {
         method: "POST",
         headers: { cookie: `${SESSION_COOKIE_NAME}=other-agent`, origin: ORIGIN },
       }),
     );
-    expect(outOfScopeRes.status).toBe(404);
-    expect(((await outOfScopeRes.json()) as { error: { code: string } }).error.code).toBe(
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.NOT_FOUND,
     );
+  });
 
-    const missingRes = await app.handle(
+  it("returns 404 NOT_FOUND for a missing ticket ID (AC-22.01)", async () => {
+    const { app } = createFixedHarness("In Progress");
+    const res = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${MISSING_TICKET_ID}/fixed`, {
         method: "POST",
         headers: { cookie: `${SESSION_COOKIE_NAME}=agent`, origin: ORIGIN },
       }),
     );
-    expect(missingRes.status).toBe(404);
-    expect(((await missingRes.json()) as { error: { code: string } }).error.code).toBe(
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.NOT_FOUND,
     );
+  });
 
-    const conflictHarness = createFixedHarness("In Progress", { simulateConflict: true });
-    const conflictRes = await conflictHarness.app.handle(
+  it("returns 409 CONFLICT on concurrent status change with zero side effects (AC-22.01)", async () => {
+    const { app, notifications, audits } = createFixedHarness("In Progress", {
+      simulateConflict: true,
+    });
+    const res = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/fixed`, {
         method: "POST",
         headers: { cookie: `${SESSION_COOKIE_NAME}=agent`, origin: ORIGIN },
       }),
     );
-    expect(conflictRes.status).toBe(409);
-    expect(((await conflictRes.json()) as { error: { code: string } }).error.code).toBe(
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.CONFLICT,
     );
-    expect(conflictHarness.notifications).toHaveLength(0);
-    expect(conflictHarness.audits).toHaveLength(0);
+    expect(notifications).toHaveLength(0);
+    expect(audits).toHaveLength(0);
   });
 });

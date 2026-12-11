@@ -131,11 +131,12 @@ describe("US-23 Ticket Completion Confirmation API", () => {
     expect(body.data.status).toBe("Done");
     expect(body.data.doneAt).toBe("2026-02-05T04:00:00.000Z");
     expect(notifications.map((n) => n.userId).sort()).toEqual([AGENT_ID, HEAD_ID]);
+    expect(notifications.every((n) => n.type === "ticket_done")).toBe(true);
     expect(audits).toHaveLength(1);
   });
 
-  it("moves Fixed -> In Progress and clears fixedAt when creator confirms completed=false (AC-23.03)", async () => {
-    const { app } = createConfirmHarness("Fixed");
+  it("moves Fixed -> In Progress, clears fixedAt, and sends ticket_reopened notifications when completed=false (AC-23.03)", async () => {
+    const { app, notifications } = createConfirmHarness("Fixed");
 
     const res = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/confirm`, {
@@ -152,9 +153,11 @@ describe("US-23 Ticket Completion Confirmation API", () => {
     const body = (await res.json()) as { data: TicketDto };
     expect(body.data.status).toBe("In Progress");
     expect(body.data.fixedAt).toBeNull();
+    expect(notifications.map((n) => n.userId).sort()).toEqual([AGENT_ID, HEAD_ID]);
+    expect(notifications.every((n) => n.type === "ticket_reopened")).toBe(true);
   });
 
-  it("rejects confirm from all non-Fixed statuses and forbids non-creator (AC-23.04)", async () => {
+  it("rejects confirm from all non-Fixed statuses with 422 INVALID_TRANSITION (AC-23.04)", async () => {
     const illegalStatuses: TicketDto["status"][] = [
       "Open",
       "Acknowledged",
@@ -180,9 +183,11 @@ describe("US-23 Ticket Completion Confirmation API", () => {
         ERROR_CODES.INVALID_TRANSITION,
       );
     }
+  });
 
-    const { app: fixedApp } = createConfirmHarness("Fixed");
-    const forbidden = await fixedApp.handle(
+  it("returns 403 FORBIDDEN when a non-creator attempts to confirm (AC-23.04)", async () => {
+    const { app } = createConfirmHarness("Fixed");
+    const forbidden = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/confirm`, {
         method: "POST",
         headers: {
@@ -199,7 +204,7 @@ describe("US-23 Ticket Completion Confirmation API", () => {
     );
   });
 
-  it("returns 404 NOT_FOUND for missing or out-of-scope ticket and 409 CONFLICT on concurrent status change (AC-23.01, AC-23.04)", async () => {
+  it("returns 404 NOT_FOUND for missing or out-of-scope ticket (AC-23.01)", async () => {
     const { app } = createConfirmHarness("Fixed");
     const body = JSON.stringify({ completed: true });
 
@@ -231,9 +236,13 @@ describe("US-23 Ticket Completion Confirmation API", () => {
       }),
     );
     expect(outOfScope.status).toBe(404);
+  });
 
-    const conflictHarness = createConfirmHarness("Fixed", { simulateConflict: true });
-    const conflict = await conflictHarness.app.handle(
+  it("returns 409 CONFLICT on concurrent status change with zero side effects (AC-23.04)", async () => {
+    const { app, notifications, audits } = createConfirmHarness("Fixed", {
+      simulateConflict: true,
+    });
+    const conflict = await app.handle(
       new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/confirm`, {
         method: "POST",
         headers: {
@@ -241,15 +250,15 @@ describe("US-23 Ticket Completion Confirmation API", () => {
           origin: ORIGIN,
           "content-type": "application/json",
         },
-        body,
+        body: JSON.stringify({ completed: true }),
       }),
     );
     expect(conflict.status).toBe(409);
     expect(((await conflict.json()) as { error: { code: string } }).error.code).toBe(
       ERROR_CODES.CONFLICT,
     );
-    expect(conflictHarness.notifications).toHaveLength(0);
-    expect(conflictHarness.audits).toHaveLength(0);
+    expect(notifications).toHaveLength(0);
+    expect(audits).toHaveLength(0);
   });
 
   it("rejects missing or non-boolean completed payloads with 422 VALIDATION_ERROR and zero side effects (AC-23.01)", async () => {

@@ -130,14 +130,22 @@ export const auditQueryService = createAuditQueryService({
 
 export interface AuditRetentionScheduleOptions {
   intervalMs?: number;
+  runOnStart?: boolean;
   runCleanup?: () => Promise<number>;
   onError?: (error: unknown) => void;
 }
 
+/**
+ * Enforces the 24-month audit retention policy (technical spec 15.5 / NFR 8.7).
+ * Uses a daily check interval (safely below the 32-bit setInterval cap) and
+ * executes one non-blocking startup pass by default so restarts never defer
+ * monthly cleanup indefinitely.
+ */
 export function startAuditRetentionCleanupSchedule(options: AuditRetentionScheduleOptions = {}): {
   stop: () => void;
 } {
   const intervalMs = options.intervalMs ?? DEFAULT_AUDIT_RETENTION_INTERVAL_MS;
+  const runOnStart = options.runOnStart ?? true;
   const runCleanup = options.runCleanup ?? (() => auditQueryService.purgeExpiredLogs());
   const onError =
     options.onError ??
@@ -146,7 +154,7 @@ export function startAuditRetentionCleanupSchedule(options: AuditRetentionSchedu
     });
 
   let running = false;
-  const timer = setInterval(() => {
+  const triggerCleanup = () => {
     if (running) return;
     running = true;
     void runCleanup()
@@ -154,7 +162,12 @@ export function startAuditRetentionCleanupSchedule(options: AuditRetentionSchedu
       .finally(() => {
         running = false;
       });
-  }, intervalMs);
+  };
+
+  if (runOnStart) {
+    triggerCleanup();
+  }
+  const timer = setInterval(triggerCleanup, intervalMs);
 
   timer.unref?.();
   return { stop: () => clearInterval(timer) };

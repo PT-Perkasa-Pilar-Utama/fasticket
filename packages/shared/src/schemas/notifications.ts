@@ -7,6 +7,7 @@ export const NOTIFICATION_TYPES = [
   "ticket_pending",
   "ticket_fixed",
   "ticket_done",
+  "ticket_reopened",
 ] as const;
 
 export const NotificationTypeSchema = Type.Union([
@@ -15,6 +16,7 @@ export const NotificationTypeSchema = Type.Union([
   Type.Literal("ticket_pending"),
   Type.Literal("ticket_fixed"),
   Type.Literal("ticket_done"),
+  Type.Literal("ticket_reopened"),
 ]);
 
 export type NotificationType = Static<typeof NotificationTypeSchema>;

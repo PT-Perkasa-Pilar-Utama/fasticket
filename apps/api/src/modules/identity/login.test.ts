@@ -69,7 +69,7 @@ function createLoginHarness() {
     recordAudit: async (event) => {
       auditEvents.push(event);
     },
-    emitLoginEvent: async () => {},
+    emitAuthEvent: async () => {},
     rateLimiter: createMemoryRateLimiter(),
     now: () => new Date("2026-02-05T08:00:00.000Z"),
   });

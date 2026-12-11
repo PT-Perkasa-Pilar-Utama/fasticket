@@ -36,7 +36,7 @@ export interface LoginServiceDeps {
   deleteSessionByTokenHash: (tokenHash: string, tx?: DbExecutor) => Promise<void>;
   resolveSessionUserId: (rawToken: string, now?: Date) => Promise<string | null>;
   recordAudit: (input: RecordAuditInput, tx?: DbExecutor) => Promise<void>;
-  emitLoginEvent: (
+  emitAuthEvent: (
     type: "auth.login_succeeded" | "auth.login_failed" | "auth.logged_out",
     payload: unknown,
   ) => Promise<void>;
@@ -97,7 +97,7 @@ async function recordFailedLoginBestEffort(
       ipAddress: meta.ipAddress,
       userAgent: meta.userAgent,
     });
-    await deps.emitLoginEvent("auth.login_failed", { username });
+    await deps.emitAuthEvent("auth.login_failed", { username });
   } catch (error) {
     console.error({ event: "login_failed_audit_error", requestId: meta.requestId, error });
   }
@@ -160,7 +160,7 @@ export function createLoginService(deps: LoginServiceDeps): LoginService {
         );
       });
 
-      await deps.emitLoginEvent("auth.login_succeeded", { userId: credential.user.id });
+      await deps.emitAuthEvent("auth.login_succeeded", { userId: credential.user.id });
 
       return {
         user: credential.user,
@@ -193,7 +193,7 @@ export function createLoginService(deps: LoginServiceDeps): LoginService {
       });
 
       try {
-        await deps.emitLoginEvent("auth.logged_out", { userId });
+        await deps.emitAuthEvent("auth.logged_out", { userId });
       } catch (error) {
         console.error({ event: "logout_event_emit_error", requestId: meta.requestId, error });
       }
@@ -222,7 +222,7 @@ export const loginService: LoginService = createLoginService({
   deleteSessionByTokenHash,
   resolveSessionUserId,
   recordAudit,
-  emitLoginEvent: async (type, payload) => {
+  emitAuthEvent: async (type, payload) => {
     await emitDomainEvent({ type, payload, occurredAt: new Date() });
   },
   rateLimiter: defaultRateLimiter,
