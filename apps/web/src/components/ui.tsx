@@ -100,8 +100,8 @@ export function Actions(props: {
 export function PageHeading(props: {
   title: string;
   subtitle: string;
-  action: string;
-  onAction: () => void;
+  action?: string;
+  onAction?: () => void;
   canCreate?: boolean;
 }) {
   return (
@@ -110,7 +110,7 @@ export function PageHeading(props: {
         <h1>{props.title}</h1>
         <p>{props.subtitle}</p>
       </div>
-      <Show when={props.canCreate !== false}>
+      <Show when={props.action && props.canCreate !== false}>
         <button type="button" class="primary" onClick={props.onAction}>
           <Icon name="plus" />
           {props.action}

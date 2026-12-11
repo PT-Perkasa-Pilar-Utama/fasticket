@@ -1,0 +1,30 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live fe-18.live.ts",
+  "checkout": {
+    "head": "9be812716f9142a11b1ca99295c71272a04916e4",
+    "workingTree": "M apps/web/e2e/fe-18.spec.ts\n M apps/web/e2e/live/fe-18.live.ts\n M apps/web/src/components/ui.tsx\n M apps/web/src/features/audit/api.ts\n M apps/web/src/features/audit/audit.test.ts\n M apps/web/src/features/audit/route.tsx\n M apps/web/src/features/audit/rules.ts\n M apps/web/src/features/audit/state.ts\n M apps/web/src/features/audit/views.tsx\n M docs/evidence/FE-S1-08-copy-toast.png\n M docs/evidence/FE-S1-14-icons-review.png\n M docs/evidence/FE-S1-18-implementation.md\n M docs/evidence/FE-S1-18-live.png\n M docs/evidence/FE-S1-22-confirm.png\n M docs/evidence/FE-S1-23-confirm.png\n M docs/evidence/FE-role-review-add.png\n M docs/evidence/FE-role-review-edit.png\n M docs/evidence/FE-role-review-view.png\n?? docs/evidence/FE-S1-18-live-result.json"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-11T02:45:35.504Z",
+    "duration": 7120.488,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "real activity is recorded and browsable by date and actor (AC-18.01-04)",
+      "status": "passed",
+      "durationMs": 3072
+    },
+    {
+      "title": "real API keeps the audit trail for Admin only (AC-18.01)",
+      "status": "passed",
+      "durationMs": 1646
+    }
+  ]
+}

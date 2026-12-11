@@ -24,6 +24,12 @@ export const navigation: { title: string; links: NavigationLink[] }[] = [
         icon: "division",
         permission: "division.read",
       },
+      {
+        title: "Record Activity",
+        path: "/audit",
+        icon: "record",
+        permission: "role.assign_permission",
+      },
     ],
   },
   {
