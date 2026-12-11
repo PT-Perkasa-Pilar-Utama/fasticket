@@ -8,7 +8,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { tickets } from "../../shared/db/schema";
-import { DomainError, notFoundError } from "../../shared/errors";
+import { DomainError, notFoundError, validationError } from "../../shared/errors";
 import { emitDomainEvent } from "../../shared/events";
 import type { RequestMeta } from "../../shared/http";
 import { type RecordAuditInput, recordAudit } from "../audit/service";
@@ -108,9 +108,27 @@ async function loadVisibleTicket(
   return ticket;
 }
 
+const PENDING_REASON_MIN_LENGTH = 3;
+const PENDING_REASON_MAX_LENGTH = 1000;
+
+function normalizePendingReason(rawReason: string): string {
+  const trimmed = rawReason.trim();
+  if (trimmed.length < PENDING_REASON_MIN_LENGTH || trimmed.length > PENDING_REASON_MAX_LENGTH) {
+    throw validationError("Alasan pending harus terdiri dari 3 hingga 1.000 karakter.", [
+      {
+        field: "reason",
+        message: "Alasan pending harus terdiri dari 3 hingga 1.000 karakter.",
+      },
+    ]);
+  }
+  return trimmed;
+}
+
 export function createTicketPendingService(deps: TicketPendingServiceDeps): TicketPendingService {
   return {
     async markPending(actor, ticketId, input, meta) {
+      const normalizedReason = normalizePendingReason(input.reason);
+      const normalizedInput: PendingTicketInput = { ...input, reason: normalizedReason };
       const ticket = await loadVisibleTicket(deps.repository, actor, ticketId);
       const decision = evaluateTicketTransition(
         actor,
@@ -126,7 +144,7 @@ export function createTicketPendingService(deps: TicketPendingServiceDeps): Tick
       await deps.repository.runInTransaction(async (tx) => {
         const updated = await deps.repository.conditionalMarkPending(
           ticketId,
-          input,
+          normalizedInput,
           deps.now(),
           tx,
         );
@@ -141,7 +159,7 @@ export function createTicketPendingService(deps: TicketPendingServiceDeps): Tick
               ticketId: ticket.id,
               type: "ticket_pending",
               title: `Tiket ${ticket.code} berstatus Pending`,
-              body: input.reason.trim(),
+              body: normalizedReason,
             },
           ],
           tx,
