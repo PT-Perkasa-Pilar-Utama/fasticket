@@ -215,7 +215,7 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Output:** `200` Ticket DTO.
 
-**Errors:** `INVALID_TRANSITION`, `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`.
+**Errors:** `INVALID_TRANSITION`, `VALIDATION_ERROR`, `CONFLICT`, `FORBIDDEN`, `NOT_FOUND`.
 
 **Traceability:** US-21; AC-21.01 to AC-21.04 (renumbered), AC-20.03.
 
@@ -231,7 +231,7 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Output:** `200` Ticket DTO.
 
-**Errors:** `INVALID_TRANSITION`, `FORBIDDEN`, `NOT_FOUND`.
+**Errors:** `INVALID_TRANSITION`, `CONFLICT`, `FORBIDDEN`, `NOT_FOUND`.
 
 **Traceability:** US-21; AC-21.04 (renumbered), AC-20.04.
 
