@@ -23,6 +23,7 @@ async function sendReset(token: string, password: string): Promise<Outcome> {
   }
 }
 
+// [COPY-TBD Q-NN] Title, subtitle, placeholder, button and link text await BA approval.
 export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();

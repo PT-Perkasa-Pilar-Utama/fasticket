@@ -12,10 +12,15 @@ Submit buttons read "Send Reset Link" and "Reset Password" (mockup: "Log In"). T
 
 ## Open points
 
-- The link format `/reset-password?token=` is assumed.
 - No endpoint checks a token on open, so "Link expired" shows only when the token is missing or after a rejected submit.
 
 ## Verification
 
 Unit: `features/auth/reset.test.ts` (email and password validation).
-Not done: browser tests, and any check against the real API, because BE-S1-24 is not merged into dev.
+Browser: `e2e/fe-24.spec.ts` (stubbed). Live: `e2e/live/fe-24.live.ts`. The live test inserts reset tokens directly, so email delivery is not verified.
+
+## Review round 1
+
+- Browser tests: `e2e/fe-24.spec.ts` covers AC-24.01 to AC-24.06 and AC-24.09 to AC-24.11 against a stubbed API. AC-24.07 and AC-24.08 (login with the new or old password) need the real API.
+- Expiry is known only after submit: the spec has no token check, so a non-empty expired token shows the form first. This needs owner approval or a BE contract change.
+- Copy is not confirmed yet. The link format matches the BE email link.

@@ -5,6 +5,7 @@ import { AuthLayout, LINK_CLASS, PRIMARY_BUTTON_CLASS, TextField, Toast } from "
 import { COPY } from "./copy";
 import { emailError } from "./reset-schema";
 
+// [COPY-TBD Q-NN] Title, subtitle, placeholder, button and link text await BA approval.
 export function ForgotPasswordPage() {
   const [email, setEmail] = createSignal("");
   const [error, setError] = createSignal<string>();
