@@ -27,6 +27,23 @@ export const LoginInputSchema = Type.Object(
 );
 export type LoginInput = Static<typeof LoginInputSchema>;
 
+export const ForgotPasswordInputSchema = Type.Object(
+  {
+    email: Type.String({ pattern: EMAIL_PATTERN, maxLength: 255 }),
+  },
+  { additionalProperties: false },
+);
+export type ForgotPasswordInput = Static<typeof ForgotPasswordInputSchema>;
+
+export const ResetPasswordInputSchema = Type.Object(
+  {
+    token: Type.String({ minLength: 1, maxLength: 256 }),
+    newPassword: Type.String({ minLength: PASSWORD_MIN_LENGTH, maxLength: PASSWORD_MAX_LENGTH }),
+  },
+  { additionalProperties: false },
+);
+export type ResetPasswordInput = Static<typeof ResetPasswordInputSchema>;
+
 export interface AuthMeDto {
   id: string;
   username: string;

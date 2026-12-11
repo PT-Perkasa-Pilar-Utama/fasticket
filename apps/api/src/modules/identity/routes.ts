@@ -1,4 +1,9 @@
-import { LoginInputSchema, RegisterInputSchema } from "@fasticket/shared";
+import {
+  ForgotPasswordInputSchema,
+  LoginInputSchema,
+  RegisterInputSchema,
+  ResetPasswordInputSchema,
+} from "@fasticket/shared";
 import { Elysia } from "elysia";
 import {
   assertCsrfOrigin,
@@ -8,11 +13,13 @@ import {
   SESSION_COOKIE_NAME,
 } from "../../shared/http";
 import { type LoginService, loginService } from "./login-service";
+import { type PasswordResetService, passwordResetService } from "./password-reset-service";
 import { type RegistrationService, registrationService } from "./register-service";
 
 export function createIdentityRoutes(
   regService: RegistrationService = registrationService,
   authLoginService: LoginService = loginService,
+  resetService: PasswordResetService = passwordResetService,
 ) {
   return new Elysia({ name: "identity-routes", prefix: "/api/v1/auth" })
     .get("/divisions", async ({ request }) => {
@@ -64,7 +71,28 @@ export function createIdentityRoutes(
       const rawToken = extractCookieValue(request.headers.get("cookie"), SESSION_COOKIE_NAME);
       const actor = await authLoginService.getCurrentActor(rawToken);
       return { data: actor };
-    });
+    })
+    .post(
+      "/forgot-password",
+      async ({ request, body, set }) => {
+        assertCsrfOrigin(request);
+        const meta = extractRequestMeta(request, createRequestId());
+        const result = await resetService.forgotPassword(body, meta);
+        set.status = 202;
+        return { data: result };
+      },
+      { body: ForgotPasswordInputSchema },
+    )
+    .post(
+      "/reset-password",
+      async ({ request, body }) => {
+        assertCsrfOrigin(request);
+        const meta = extractRequestMeta(request, createRequestId());
+        const result = await resetService.resetPassword(body, meta);
+        return { data: result };
+      },
+      { body: ResetPasswordInputSchema },
+    );
 }
 
 export const identityRoutes = createIdentityRoutes();
