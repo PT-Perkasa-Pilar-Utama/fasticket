@@ -251,4 +251,34 @@ describe("US-23 Ticket Completion Confirmation API", () => {
     expect(conflictHarness.notifications).toHaveLength(0);
     expect(conflictHarness.audits).toHaveLength(0);
   });
+
+  it("rejects missing or non-boolean completed payloads with 422 VALIDATION_ERROR and zero side effects (AC-23.01)", async () => {
+    const { app, notifications, audits } = createConfirmHarness("Fixed");
+    const headers = {
+      cookie: `${SESSION_COOKIE_NAME}=creator`,
+      origin: ORIGIN,
+      "content-type": "application/json",
+    };
+
+    for (const payload of [
+      {},
+      { completed: "yes" },
+      { completed: 1 },
+      { completed: true, extra: 1 },
+    ]) {
+      const res = await app.handle(
+        new Request(`http://localhost/api/v1/tickets/${TICKET_ID}/confirm`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+        }),
+      );
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+        ERROR_CODES.VALIDATION_ERROR,
+      );
+    }
+    expect(notifications).toHaveLength(0);
+    expect(audits).toHaveLength(0);
+  });
 });
