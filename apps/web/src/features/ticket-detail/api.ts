@@ -23,6 +23,7 @@ export interface TicketDetail {
   attachmentCount: number;
   commentCount: number;
   attachments?: Attachment[];
+  pending?: { estimate: number; range: string; reason: string; pendingAt: string } | null;
 }
 type Routes = {
   api: {

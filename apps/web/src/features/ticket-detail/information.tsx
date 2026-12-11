@@ -30,6 +30,17 @@ export function Information(props: { ticket: TicketDetail }) {
       </dl>
       <p class="detail-label">Description</p>
       <p class="detail-description">{props.ticket.description}</p>
+      <Show when={props.ticket.status === "Pending" && props.ticket.pending}>
+        {(info) => (
+          <div class="detail-pending">
+            <p class="detail-label">Pending Information</p>
+            <p>
+              Estimasi: {info().estimate} {info().range}
+            </p>
+            <p class="detail-description">{info().reason}</p>
+          </div>
+        )}
+      </Show>
       <Show when={props.ticket.project}>
         <span class="sr-only">Project ticket</span>
       </Show>

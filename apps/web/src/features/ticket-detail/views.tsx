@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { getSession } from "../../lib/session";
 import FixedTicketAction from "../ticket-fixed/action";
+import PendingTicketAction from "../ticket-pending/action";
 import type { TicketDetail } from "./api";
 import { Attachments } from "./attachments";
 import ConfirmTicketAction from "./completion/action";
@@ -20,12 +21,7 @@ function RoleActions(props: { ticket: TicketDetail }) {
     <div class="detail-role-actions">
       <ConfirmTicketAction ticket={props.ticket} />
       <Show when={handler()}>
-        <button type="button" class="secondary" disabled>
-          Pending
-        </button>
-        <button type="button" class="secondary" disabled>
-          Lanjutkan
-        </button>
+        <PendingTicketAction ticket={props.ticket} />
         <FixedTicketAction ticket={props.ticket} />
       </Show>
     </div>
