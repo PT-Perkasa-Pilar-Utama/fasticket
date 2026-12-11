@@ -1,29 +1,30 @@
-import { ROLES } from "@fasticket/shared";
+import type { RoleName } from "@fasticket/shared";
 import type { Actor } from "../../lib/session";
-import type { AuditRow } from "./api";
 
-const [ADMIN] = ROLES;
+const ADMIN: RoleName = "Admin";
 
 export const AUDIT_PAGE_SIZE = 7;
 
-export type AuditSortBy = "" | "date" | "activity" | "username";
 export type AuditOrder = "desc" | "asc";
 
 export interface AuditFilters {
   q: string;
   date: string;
-  sortBy: AuditSortBy;
   order: AuditOrder;
 }
 
 export const EMPTY_FILTERS: AuditFilters = {
   q: "",
   date: "",
-  sortBy: "",
   order: "desc",
 };
 
 const ACTION_LABELS: Record<string, string> = {
+  "auth.password_reset_requested": "Reset email requested",
+  "auth.password_reset_completed": "Password changed through reset",
+  "ticket.comment_added": "Comment submitted",
+  "ticket.attachment_added": "Attachment uploaded",
+  "workflow.executed": "Execution result",
   "auth.login_succeeded": "Login",
   "auth.login_failed": "Login Failed",
   "auth.logged_out": "Logout",
@@ -73,16 +74,22 @@ export function usernameLabel(actor: { username?: string; name?: string } | null
   return actor?.username || actor?.name || "-";
 }
 
-export function resolveActorId(
+export type ActorSearch =
+  | { kind: "all" }
+  | { kind: "actor"; actorId: string }
+  | { kind: "none" }
+  | { kind: "unknown" };
+
+// The API only filters by actorId, so Search accepts an exact username.
+export function searchActor(
   keyword: string,
-  actors: readonly { id: string; name: string; username?: string }[] | undefined,
-): string | undefined {
+  actors: readonly { id: string; username: string }[] | undefined,
+): ActorSearch {
   const needle = keyword.trim().toLowerCase();
-  if (!needle || !actors?.length) return undefined;
-  const exact = actors.find(
-    (item) => item.username?.toLowerCase() === needle || item.name.toLowerCase() === needle,
-  );
-  return exact?.id;
+  if (!needle) return { kind: "all" };
+  if (!actors) return { kind: "unknown" };
+  const found = actors.find((item) => item.username.toLowerCase() === needle);
+  return found ? { kind: "actor", actorId: found.id } : { kind: "none" };
 }
 
 export function auditQuery(page: number, filters: AuditFilters, actorId?: string) {
@@ -134,41 +141,4 @@ export function formatTimeActivity(value: string): string {
   const parts = parseJakartaParts(value);
   if (!parts) return value;
   return `${parts.hour}:${parts.minute}:${parts.second} (GMT +7)`;
-}
-
-export function filterAndSortRows(
-  rows: readonly AuditRow[],
-  filters: AuditFilters,
-  resolvedActorId?: string,
-): AuditRow[] {
-  const needle = filters.q.trim().toLowerCase();
-  const filtered =
-    needle && !resolvedActorId
-      ? rows.filter((row) => {
-          const haystack = [
-            activityLabel(row.action),
-            row.action,
-            row.actor?.username ?? "",
-            row.actor?.name ?? "",
-            row.entityType,
-            row.entityId ?? "",
-          ]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(needle);
-        })
-      : [...rows];
-
-  if (!filters.sortBy) return filtered;
-
-  const direction = filters.order === "asc" ? 1 : -1;
-  return filtered.sort((left, right) => {
-    if (filters.sortBy === "activity") {
-      return activityLabel(left.action).localeCompare(activityLabel(right.action)) * direction;
-    }
-    if (filters.sortBy === "username") {
-      return usernameLabel(left.actor).localeCompare(usernameLabel(right.actor)) * direction;
-    }
-    return left.createdAt.localeCompare(right.createdAt) * direction;
-  });
 }

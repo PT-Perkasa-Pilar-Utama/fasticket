@@ -16,8 +16,13 @@ async function repository(command: string, id = "") {
   return JSON.parse(output.stdout);
 }
 
-const day = (offset: number) =>
-  new Date(Date.now() + offset * MINUTE_DAY).toISOString().slice(0, 10);
+const jakartaDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const day = (offset: number) => jakartaDay.format(new Date(Date.now() + offset * MINUTE_DAY));
 
 async function createDivisions(page: Page, token: string, prefix: string, count: number) {
   await login(page, token);

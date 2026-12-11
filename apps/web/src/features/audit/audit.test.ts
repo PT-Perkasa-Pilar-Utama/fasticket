@@ -7,10 +7,9 @@ import {
   auditQuery,
   canViewAudit,
   EMPTY_FILTERS,
-  filterAndSortRows,
   formatDateActivity,
   formatTimeActivity,
-  resolveActorId,
+  searchActor,
   usernameLabel,
 } from "./rules";
 
@@ -81,19 +80,30 @@ describe("AC-18.01 audit list formatting", () => {
   });
 });
 
-describe("AC-18.02 and AC-18.03 filters and sorting", () => {
-  it("sends single-day from/to range, resolved actorId, and order", () => {
-    const actors = [{ id: "actor-1", name: "Andi Pratama", username: "andi.pratama" }];
-    const actorId = resolveActorId("andi.pratama", actors);
-    expect(actorId).toBe("actor-1");
+describe("AC-18.01 action labels", () => {
+  it("uses the wording of catalog 15.3", () => {
+    expect(activityLabel("auth.password_reset_requested")).toBe("Reset email requested");
+    expect(activityLabel("auth.password_reset_completed")).toBe("Password changed through reset");
+    expect(activityLabel("ticket.comment_added")).toBe("Comment submitted");
+    expect(activityLabel("ticket.attachment_added")).toBe("Attachment uploaded");
+    expect(activityLabel("workflow.executed")).toBe("Execution result");
+  });
+});
 
-    const filters = {
-      q: "andi.pratama",
-      date: "2026-11-30",
-      sortBy: "username" as const,
-      order: "asc" as const,
-    };
-    expect(auditQuery(1, filters, actorId)).toEqual({
+describe("AC-18.02 and AC-18.03 filters", () => {
+  const actors = [{ id: "actor-1", username: "andi.pratama" }];
+
+  it("accepts only an exact username", () => {
+    expect(searchActor("  ", actors)).toEqual({ kind: "all" });
+    expect(searchActor(" Andi.Pratama ", actors)).toEqual({ kind: "actor", actorId: "actor-1" });
+    expect(searchActor("andi", actors)).toEqual({ kind: "none" });
+    expect(searchActor("Create Ticket", actors)).toEqual({ kind: "none" });
+    expect(searchActor("andi.pratama", undefined)).toEqual({ kind: "unknown" });
+  });
+
+  it("sends a single-day range, actorId, and order", () => {
+    const filters = { q: "andi.pratama", date: "2026-11-30", order: "asc" as const };
+    expect(auditQuery(1, filters, "actor-1")).toEqual({
       page: 1,
       pageSize: 7,
       from: "2026-11-30",
@@ -101,48 +111,5 @@ describe("AC-18.02 and AC-18.03 filters and sorting", () => {
       actorId: "actor-1",
       order: "asc",
     });
-  });
-
-  it("filters by keyword and sorts rows client-side when sortBy is selected", () => {
-    const sample = [
-      {
-        id: "1",
-        actor: { id: "u2", name: "Siti Rahma", username: "siti.rahma" },
-        action: "ticket.created",
-        entityType: "ticket",
-        entityId: null,
-        metadata: null,
-        ipAddress: null,
-        userAgent: null,
-        createdAt: "2026-11-30T13:30:20.000Z",
-      },
-      {
-        id: "2",
-        actor: { id: "u1", name: "Andi Pratama", username: "andi.pratama" },
-        action: "auth.login_succeeded",
-        entityType: "auth",
-        entityId: null,
-        metadata: null,
-        ipAddress: null,
-        userAgent: null,
-        createdAt: "2026-11-30T13:30:20.000Z",
-      },
-    ];
-
-    const sorted = filterAndSortRows(sample, {
-      q: "",
-      date: "",
-      sortBy: "username",
-      order: "asc",
-    });
-    expect(sorted.map((row) => row.actor?.username)).toEqual(["andi.pratama", "siti.rahma"]);
-
-    const searched = filterAndSortRows(sample, {
-      q: "Create Ticket",
-      date: "",
-      sortBy: "",
-      order: "desc",
-    });
-    expect(searched.map((row) => row.id)).toEqual(["1"]);
   });
 });

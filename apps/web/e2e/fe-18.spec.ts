@@ -30,10 +30,11 @@ function matching(params: URLSearchParams) {
   const from = params.get("from");
   const to = params.get("to");
   const actorId = params.get("actorId");
-  return ROWS.filter((row) => {
+  const found = ROWS.filter((row) => {
     const day = row.createdAt.slice(0, 10);
     return (!from || day >= from) && (!to || day <= to) && (!actorId || row.actor?.id === actorId);
   });
+  return params.get("order") === "asc" ? found.reverse() : found;
 }
 
 function audit(route: Route, options: Options, calls: URLSearchParams[]) {
@@ -142,15 +143,27 @@ test("AC-18.02 filters the audit trail by Date Activity", async ({ page }) => {
   expect(lastCall(calls)?.get("to")).toBe("2026-12-09");
 });
 
-test("AC-18.01 sorts rows by Username and sends order parameter", async ({ page }) => {
+test("AC-18.01 Order is applied by the server", async ({ page }) => {
   const calls = await stub(page);
   await stubAuthenticatedSession(page);
   await page.goto("/audit");
-  await page.getByLabel("Sort by", { exact: true }).selectOption("username");
   await page.getByLabel("Order", { exact: true }).selectOption("asc");
   await filter(page).click();
+  await expect(rows(page).first()).toContainText("08/12/2026");
   expect(lastCall(calls)?.get("order")).toBe("asc");
-  await expect(rows(page).first().getByRole("cell").nth(1)).toHaveText("-");
+});
+
+test("AC-18.03 a keyword that is not a username shows no records", async ({ page }) => {
+  const calls = await stub(page);
+  await stubAuthenticatedSession(page);
+  await page.goto("/audit");
+  await expect(records(page, "Showing 1-7 of 23 records")).toBeVisible();
+  const before = calls.length;
+  await page.getByLabel("Search", { exact: true }).fill("Update Ticket Status");
+  await filter(page).click();
+  await expect(records(page, "Showing 0-0 of 0 records")).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+  expect(calls.length).toBe(before);
 });
 
 test("AC-18.03 filters the audit trail by actor username and returns to the first page", async ({

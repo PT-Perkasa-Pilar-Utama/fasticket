@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { Notice } from "../../components/ui";
+import { Notice, PageHeading } from "../../components/ui";
 import { useAudit } from "./state";
 import { AuditFilterForm, AuditResults } from "./views";
 import "./audit.css";
@@ -10,12 +10,7 @@ function AuditTrail() {
   const m = useAudit();
   return (
     <>
-      <header class="page-heading">
-        <div>
-          <h1>All Record</h1>
-          <p>{SUBTITLE}</p>
-        </div>
-      </header>
+      <PageHeading title="All Record" subtitle={SUBTITLE} />
       <Show when={!m.session.isPending} fallback={<p role="status">Memuat sesi...</p>}>
         <Show when={m.allowed()} fallback={<Notice text="Anda tidak memiliki akses." error />}>
           <AuditFilterForm model={m} />

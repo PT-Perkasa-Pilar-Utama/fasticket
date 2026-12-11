@@ -2,13 +2,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { createSignal } from "solid-js";
 import { getSession } from "../../lib/session";
 import { type AuditRow, listActors, listAudit } from "./api";
-import {
-  type AuditFilters,
-  canViewAudit,
-  EMPTY_FILTERS,
-  filterAndSortRows,
-  resolveActorId,
-} from "./rules";
+import { type AuditFilters, canViewAudit, EMPTY_FILTERS, searchActor } from "./rules";
 
 export function useAudit() {
   const session = createQuery(() => ({ queryKey: ["session"], queryFn: getSession }));
@@ -25,18 +19,21 @@ export function useAudit() {
     retry: false,
   }));
 
-  const appliedActorId = () => resolveActorId(applied().q, actors.data);
+  const search = () => searchActor(applied().q, actors.data);
+  const actorId = () => {
+    const found = search();
+    return found.kind === "actor" ? found.actorId : undefined;
+  };
 
   const rows = createQuery(() => ({
-    queryKey: ["audit", page(), applied(), appliedActorId() ?? ""],
-    queryFn: () => listAudit(page(), applied(), appliedActorId()),
-    enabled: allowed(),
+    queryKey: ["audit", page(), applied(), actorId() ?? ""],
+    queryFn: () => listAudit(page(), applied(), actorId()),
+    enabled: allowed() && (search().kind === "all" || search().kind === "actor"),
     retry: false,
   }));
 
-  const visibleRows = () => filterAndSortRows(rows.data?.data ?? [], applied(), appliedActorId());
-
   function apply() {
+    if (actors.isError) void actors.refetch();
     setApplied(draft());
     setPage(1);
   }
@@ -51,7 +48,7 @@ export function useAudit() {
     draft,
     change,
     rows,
-    visibleRows,
+    search,
     actors,
     page,
     setPage,

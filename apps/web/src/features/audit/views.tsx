@@ -1,13 +1,11 @@
-import * as Dialog from "@kobalte/core/dialog";
-import { For, Show } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import { Icon } from "../../components/icon";
-import { Field, Notice, Pagination } from "../../components/ui";
+import { Field, Modal, Notice, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
 import type { AuditRow } from "./api";
 import {
   AUDIT_PAGE_SIZE,
   type AuditOrder,
-  type AuditSortBy,
   activityLabel,
   formatDateActivity,
   formatTimeActivity,
@@ -33,13 +31,13 @@ export function AuditFilterForm(props: Props) {
           <input
             type="search"
             list="audit-actor-suggestions"
-            placeholder="Search keywords"
+            placeholder="Exact username"
             value={m.draft().q}
             onInput={(event) => m.change("q", event.currentTarget.value)}
           />
           <datalist id="audit-actor-suggestions">
             <For each={m.actors.data ?? []}>
-              {(actor) => <option value={actor.username ?? actor.name}>{actor.name}</option>}
+              {(actor) => <option value={actor.username}>{actor.name}</option>}
             </For>
           </datalist>
         </Field>
@@ -50,17 +48,6 @@ export function AuditFilterForm(props: Props) {
             value={m.draft().date}
             onInput={(event) => m.change("date", event.currentTarget.value)}
           />
-        </Field>
-        <Field label="Sort by">
-          <select
-            value={m.draft().sortBy}
-            onChange={(event) => m.change("sortBy", event.currentTarget.value as AuditSortBy)}
-          >
-            <option value="">No sort</option>
-            <option value="date">Date Activity</option>
-            <option value="activity">Activity Type</option>
-            <option value="username">Username</option>
-          </select>
         </Field>
         <Field label="Order">
           <select
@@ -126,117 +113,107 @@ function AuditTable(props: { rows: AuditRow[]; onInspect: (row: AuditRow) => voi
 
 function RecordDetailDialog(props: { row: AuditRow; onClose: () => void }) {
   return (
-    <Dialog.Root
-      open
-      onOpenChange={(open) => {
-        if (!open) props.onClose();
-      }}
+    <Modal
+      title="Record Activity Detail"
+      subtitle={`${activityLabel(props.row.action)} (${props.row.action})`}
+      onClose={props.onClose}
+      class="audit-detail-dialog"
+      wide
     >
-      <Dialog.Portal>
-        <Dialog.Overlay class="modal-overlay" />
-        <div class="modal-position">
-          <Dialog.Content class="ticket-dialog audit-detail-dialog">
-            <header>
-              <div>
-                <Dialog.Title>Record Activity Detail</Dialog.Title>
-                <Dialog.Description>
-                  {activityLabel(props.row.action)} ({props.row.action})
-                </Dialog.Description>
-              </div>
-              <Dialog.CloseButton class="icon-button" aria-label="Close">
-                <Icon name="close" size={16} />
-              </Dialog.CloseButton>
-            </header>
-            <dl class="audit-detail-grid">
-              <div>
-                <dt>Activity Type</dt>
-                <dd>{activityLabel(props.row.action)}</dd>
-              </div>
-              <div>
-                <dt>Username</dt>
-                <dd>{usernameLabel(props.row.actor)}</dd>
-              </div>
-              <div>
-                <dt>Actor Name</dt>
-                <dd>{props.row.actor?.name ?? "-"}</dd>
-              </div>
-              <div>
-                <dt>Date Activity</dt>
-                <dd>{formatDateActivity(props.row.createdAt)}</dd>
-              </div>
-              <div>
-                <dt>Time Activity</dt>
-                <dd>{formatTimeActivity(props.row.createdAt)}</dd>
-              </div>
-              <div>
-                <dt>IP Address</dt>
-                <dd>{props.row.ipAddress ?? "-"}</dd>
-              </div>
-              <div>
-                <dt>Entity</dt>
-                <dd>
-                  {props.row.entityType}
-                  <Show when={props.row.entityId}> ({props.row.entityId})</Show>
-                </dd>
-              </div>
-              <div>
-                <dt>Record ID</dt>
-                <dd class="audit-mono">{props.row.id}</dd>
-              </div>
-              <Show when={props.row.userAgent}>
-                <div class="audit-detail-full">
-                  <dt>User Agent</dt>
-                  <dd>{props.row.userAgent}</dd>
-                </div>
+      <div class="modal-body">
+        <dl class="audit-detail-grid">
+          <div>
+            <dt>Activity Type</dt>
+            <dd>{activityLabel(props.row.action)}</dd>
+          </div>
+          <div>
+            <dt>Username</dt>
+            <dd>{usernameLabel(props.row.actor)}</dd>
+          </div>
+          <div>
+            <dt>Actor Name</dt>
+            <dd>{props.row.actor?.name ?? "-"}</dd>
+          </div>
+          <div>
+            <dt>Date Activity</dt>
+            <dd>{formatDateActivity(props.row.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>Time Activity</dt>
+            <dd>{formatTimeActivity(props.row.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>IP Address</dt>
+            <dd>{props.row.ipAddress ?? "-"}</dd>
+          </div>
+          <div>
+            <dt>Entity</dt>
+            <dd>
+              {props.row.entityType}
+              <Show when={props.row.entityId}> ({props.row.entityId})</Show>
+            </dd>
+          </div>
+          <div>
+            <dt>Record ID</dt>
+            <dd class="audit-mono">{props.row.id}</dd>
+          </div>
+          <Show when={props.row.userAgent}>
+            <div class="audit-detail-full">
+              <dt>User Agent</dt>
+              <dd>{props.row.userAgent}</dd>
+            </div>
+          </Show>
+          <div class="audit-detail-full">
+            <dt>Metadata</dt>
+            <dd>
+              <Show when={props.row.metadata} fallback="-">
+                <pre class="audit-metadata">{JSON.stringify(props.row.metadata, null, 2)}</pre>
               </Show>
-              <div class="audit-detail-full">
-                <dt>Metadata</dt>
-                <dd>
-                  <Show when={props.row.metadata} fallback="-">
-                    <pre class="audit-metadata">{JSON.stringify(props.row.metadata, null, 2)}</pre>
-                  </Show>
-                </dd>
-              </div>
-            </dl>
-          </Dialog.Content>
-        </div>
-      </Dialog.Portal>
-    </Dialog.Root>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </Modal>
   );
 }
 
 export function AuditResults(props: Props) {
   const m = props.model;
+  const inspect = (row: AuditRow) => m.setSelectedRow(row);
   return (
-    <Show when={!m.rows.isPending} fallback={<p role="status">Memuat audit...</p>}>
-      <Show
-        when={!m.rows.isError}
-        fallback={
+    <Switch>
+      <Match when={m.search().kind === "none"}>
+        <AuditTable rows={[]} onInspect={inspect} />
+        <Pagination page={1} total={0} size={AUDIT_PAGE_SIZE} onPage={m.setPage} />
+      </Match>
+      <Match when={m.search().kind === "unknown" && m.actors.isError}>
+        <p class="empty">Pencarian tidak dapat dijalankan.</p>
+      </Match>
+      <Match when={m.search().kind === "unknown" || m.rows.isPending}>
+        <p role="status">Memuat audit...</p>
+      </Match>
+      <Match when={m.rows.isError}>
+        <Notice text={message(m.rows.error)} error />
+        <button type="button" onClick={() => void m.rows.refetch()}>
+          Coba lagi
+        </button>
+      </Match>
+      <Match when={m.rows.data}>
+        {(result) => (
           <>
-            <Notice text={message(m.rows.error)} error />
-            <button type="button" onClick={() => void m.rows.refetch()}>
-              Coba lagi
-            </button>
+            <AuditTable rows={result().data} onInspect={inspect} />
+            <Pagination
+              page={m.page()}
+              total={result().meta.total}
+              size={AUDIT_PAGE_SIZE}
+              onPage={m.setPage}
+            />
+            <Show when={m.selectedRow()}>
+              {(row) => <RecordDetailDialog row={row()} onClose={() => m.setSelectedRow(null)} />}
+            </Show>
           </>
-        }
-      >
-        <Show when={m.rows.data}>
-          {(result) => (
-            <>
-              <AuditTable rows={m.visibleRows()} onInspect={(row) => m.setSelectedRow(row)} />
-              <Pagination
-                page={m.page()}
-                total={result().meta.total}
-                size={AUDIT_PAGE_SIZE}
-                onPage={m.setPage}
-              />
-              <Show when={m.selectedRow()}>
-                {(row) => <RecordDetailDialog row={row()} onClose={() => m.setSelectedRow(null)} />}
-              </Show>
-            </>
-          )}
-        </Show>
-      </Show>
-    </Show>
+        )}
+      </Match>
+    </Switch>
   );
 }

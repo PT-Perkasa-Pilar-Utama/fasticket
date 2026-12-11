@@ -1,5 +1,6 @@
 import { contractClient, type Endpoint, unwrap } from "../../lib/client";
 import { type Collection, collectPages, type Option } from "../../lib/resources";
+import { listUsers } from "../users/api";
 import { type AuditFilters, auditQuery } from "./rules";
 
 export interface AuditRow {
@@ -17,7 +18,7 @@ export interface AuditRow {
 export type AuditPage = Required<Collection<AuditRow>>;
 
 export interface ActorOption extends Option {
-  username?: string;
+  username: string;
 }
 
 type Routes = {
@@ -31,7 +32,6 @@ type Routes = {
 };
 
 const audit = contractClient<Routes>().api.v1.audit;
-const users = contractClient<unknown>().api.v1.users;
 
 export async function listAudit(
   page: number,
@@ -44,16 +44,8 @@ export async function listAudit(
 }
 
 export async function listActors(): Promise<ActorOption[]> {
-  const rows = await collectPages(async (page) =>
-    unwrap(await users.get({ query: { page, pageSize: 100 } })),
-  );
+  const rows = await collectPages((page) => listUsers({ page, pageSize: 100 }));
   return rows
-    .map((user) => ({
-      id: user.id,
-      name: user.name,
-      username: "username" in user && typeof user.username === "string" ? user.username : undefined,
-    }))
-    .sort((left, right) =>
-      (left.username ?? left.name).localeCompare(right.username ?? right.name),
-    );
+    .map(({ id, name, username }) => ({ id, name, username }))
+    .sort((left, right) => left.username.localeCompare(right.username));
 }
