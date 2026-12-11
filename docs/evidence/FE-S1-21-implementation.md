@@ -20,6 +20,6 @@ AC-21.01 to AC-21.04, on the ticket detail screen. Endpoints: `POST /tickets/:id
 
 Unit: `features/ticket-pending/rules.test.ts`. Browser: `e2e/fe-21.spec.ts`. Live: `e2e/live/fe-21.live.ts` (uses the FE-22 fixture repository).
 
-## Not yet verified
+## Live verification
 
-BE-S1-21 is not merged into dev. The live test is marked `test.fixme`, so AC-21.01 to AC-21.04 are covered by stubbed browser tests only. Remove the `fixme` and run it after BE-S1-21 is merged.
+Run after rebasing on dev with BE-S1-21: `bun run --cwd apps/web test:e2e:live fe-21.live.ts`, 1 passed. Pending and resume ran against the real API and database; status, audit entry, and `ticket_pending` notification were checked. Screenshot: `FE-S1-21-live.png`.

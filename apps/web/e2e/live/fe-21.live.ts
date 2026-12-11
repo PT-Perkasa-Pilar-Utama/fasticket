@@ -10,8 +10,7 @@ async function repository(command: string, id = "") {
   return JSON.parse(output.stdout);
 }
 
-// Blocked: BE-S1-21 is not merged into dev.
-test.fixme("real pending and resume persist status, audit, and notification (AC-21.01-04)", async ({
+test("real pending and resume persist status, audit, and notification (AC-21.01-04)", async ({
   page,
 }) => {
   const state = await repository("setup");
