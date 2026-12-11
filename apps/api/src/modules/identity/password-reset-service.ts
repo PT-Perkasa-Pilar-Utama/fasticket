@@ -20,8 +20,8 @@ import {
 } from "./password-reset-repository";
 import { hashSessionToken, revokeAllSessions } from "./service";
 
-const FORGOT_MAX_ATTEMPTS = 5;
-const FORGOT_WINDOW_MS = 60 * 60 * 1000;
+const FORGOT_MAX_ATTEMPTS = 3;
+const FORGOT_WINDOW_MS = 15 * 60 * 1000;
 const RESET_MAX_ATTEMPTS = 10;
 const RESET_WINDOW_MS = 15 * 60 * 1000;
 const MS_PER_MINUTE = 60_000;
@@ -179,7 +179,7 @@ export function createPasswordResetService(deps: PasswordResetServiceDeps): Pass
         if (!consumed) {
           throw new DomainError(
             ERROR_CODES.INVALID_OR_EXPIRED_TOKEN,
-            400,
+            422,
             INVALID_RESET_TOKEN_MESSAGE,
           );
         }
@@ -193,7 +193,7 @@ export function createPasswordResetService(deps: PasswordResetServiceDeps): Pass
         if (!updated) {
           throw new DomainError(
             ERROR_CODES.INVALID_OR_EXPIRED_TOKEN,
-            400,
+            422,
             INVALID_RESET_TOKEN_MESSAGE,
           );
         }

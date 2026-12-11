@@ -7,7 +7,7 @@ import { createRequestId } from "../../shared/http";
 import { createMemoryRateLimiter } from "../../shared/rate-limit";
 import type { RecordAuditInput } from "../audit/service";
 import type { ActiveUserEmailRecord } from "../users/credentials";
-import type { LoginService } from "./login-service";
+import { createLoginService } from "./login-service";
 import type { PasswordResetMailPayload } from "./mailer";
 import {
   createPasswordResetService,
@@ -42,7 +42,7 @@ function buildTestHarness(options?: {
   const audits: RecordAuditInput[] = [];
   const sentEmails: PasswordResetMailPayload[] = [];
   const revokedUserIds: string[] = [];
-  let updatedHash: string | null = null;
+  let currentPasswordHash = "hashed:OldPassword123";
   let currentNow = options?.now ? options.now() : new Date("2026-12-09T10:00:00.000Z");
 
   const resetService = createPasswordResetService({
@@ -51,7 +51,7 @@ function buildTestHarness(options?: {
       user && user.email.toLowerCase() === email.toLowerCase() ? user : null,
     updateActiveUserPasswordHash: async (userId, passwordHash) => {
       if (!user || user.id !== userId) return false;
-      updatedHash = passwordHash;
+      currentPasswordHash = passwordHash;
       return true;
     },
     insertResetToken: async (input) => {
@@ -97,33 +97,57 @@ function buildTestHarness(options?: {
     },
     listDivisions: async () => [],
   };
-  const noopLogin: LoginService = {
-    login: async () => {
-      throw new Error("not used");
-    },
-    logout: async () => {
-      throw new Error("not used");
-    },
-    getCurrentActor: async () => {
-      throw new Error("not used");
-    },
-  };
+  const loginService = createLoginService({
+    runInTransaction: (fn) => fn({} as DbExecutor),
+    getCredentialByUsername: async (username) =>
+      user && username === "budi"
+        ? {
+            passwordHash: currentPasswordHash,
+            user: {
+              id: user.id,
+              username: "budi",
+              name: user.name,
+              email: user.email,
+              division: { id: "00000000-0000-4000-8000-000000000010", name: "HR" },
+              role: { id: "00000000-0000-4000-8000-000000000020", name: "User" },
+              isActive: true,
+              createdAt: "2026-01-01T00:00:00.000Z",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+            },
+            permissions: ["ticket.read"],
+          }
+        : null,
+    getAuthMeByUserId: async () => null,
+    verifyPassword: async (password, hash) => hash === `hashed:${password}`,
+    generateRawToken: () => "session-token-mock",
+    insertSession: async () => {},
+    deleteSessionByTokenHash: async () => {},
+    resolveSessionUserId: async () => null,
+    recordAudit: async () => {},
+    emitLoginEvent: async () => {},
+    rateLimiter: createMemoryRateLimiter(),
+    now: () => currentNow,
+  });
 
   const app = new Elysia()
     .onError(({ code, error, set }) => {
       const result = buildErrorResponse(code, error, createRequestId());
       set.status = result.status;
+      if (result.retryAfterSeconds !== undefined) {
+        set.headers["retry-after"] = String(result.retryAfterSeconds);
+      }
       return result.body;
     })
-    .use(createIdentityRoutes(noopReg, noopLogin, resetService));
+    .use(createIdentityRoutes(noopReg, loginService, resetService));
 
   return {
     app,
+    resetService,
     tokens,
     audits,
     sentEmails,
     revokedUserIds,
-    getUpdatedHash: () => updatedHash,
+    getUpdatedHash: () => currentPasswordHash,
     advanceMinutes: (minutes: number) => {
       currentNow = new Date(currentNow.getTime() + minutes * 60_000);
     },
@@ -180,7 +204,7 @@ describe("POST /api/v1/auth/forgot-password & /reset-password (US-24)", () => {
     expect(body.error.code).toBe(ERROR_CODES.VALIDATION_ERROR);
   });
 
-  it("resets password, revokes sessions, audits completion, and rejects replay (AC-24.06, AC-24.09, AC-24.10)", async () => {
+  it("resets password, revokes sessions, audits completion, and rejects replay with 422 (AC-24.06, AC-24.09)", async () => {
     const harness = buildTestHarness();
 
     await harness.app.handle(
@@ -208,12 +232,40 @@ describe("POST /api/v1/auth/forgot-password & /reset-password (US-24)", () => {
         newPassword: "AnotherPassword456",
       }),
     );
-    expect(resReplay.status).toBe(400);
+    expect(resReplay.status).toBe(422);
     const replayBody = (await resReplay.json()) as { error: { code: string } };
     expect(replayBody.error.code).toBe(ERROR_CODES.INVALID_OR_EXPIRED_TOKEN);
   });
 
-  it("rejects expired or unknown reset tokens (AC-24.09)", async () => {
+  it("rejects login with the old password after reset and accepts the new password (AC-24.08)", async () => {
+    const harness = buildTestHarness();
+
+    await harness.app.handle(
+      postJson("/api/v1/auth/forgot-password", { email: "budi@fasticket.local" }),
+    );
+    const resetRes = await harness.app.handle(
+      postJson("/api/v1/auth/reset-password", {
+        token: "raw-reset-token-32bytes-mock",
+        newPassword: "NewStrongPassword123",
+      }),
+    );
+    expect(resetRes.status).toBe(200);
+
+    const oldLogin = await harness.app.handle(
+      postJson("/api/v1/auth/login", { username: "budi", password: "OldPassword123" }),
+    );
+    expect(oldLogin.status).toBe(401);
+    expect(((await oldLogin.json()) as { error: { code: string } }).error.code).toBe(
+      ERROR_CODES.INVALID_CREDENTIALS,
+    );
+
+    const newLogin = await harness.app.handle(
+      postJson("/api/v1/auth/login", { username: "budi", password: "NewStrongPassword123" }),
+    );
+    expect(newLogin.status).toBe(200);
+  });
+
+  it("rejects expired or unknown reset tokens with 422 (AC-24.09)", async () => {
     const harness = buildTestHarness();
 
     await harness.app.handle(
@@ -227,40 +279,57 @@ describe("POST /api/v1/auth/forgot-password & /reset-password (US-24)", () => {
         newPassword: "NewStrongPassword123",
       }),
     );
-    expect(resExpired.status).toBe(400);
+    expect(resExpired.status).toBe(422);
     const body = (await resExpired.json()) as { error: { code: string } };
     expect(body.error.code).toBe(ERROR_CODES.INVALID_OR_EXPIRED_TOKEN);
   });
 
-  it("rejects short newPassword with 422 VALIDATION_ERROR (AC-24.08)", async () => {
+  it("rejects empty, missing, or short reset-password fields with 422 VALIDATION_ERROR (AC-24.10)", async () => {
     const harness = buildTestHarness();
 
-    const res = await harness.app.handle(
-      postJson("/api/v1/auth/reset-password", {
-        token: "some-token",
-        newPassword: "short",
-      }),
-    );
-    expect(res.status).toBe(422);
-    const body = (await res.json()) as { error: { code: string } };
-    expect(body.error.code).toBe(ERROR_CODES.VALIDATION_ERROR);
+    const invalidPayloads: unknown[] = [
+      { token: "some-token" },
+      { newPassword: "NewStrongPassword123" },
+      { token: "", newPassword: "" },
+      { token: "some-token", newPassword: "short" },
+    ];
+    for (const payload of invalidPayloads) {
+      const res = await harness.app.handle(postJson("/api/v1/auth/reset-password", payload));
+      expect(res.status).toBe(422);
+      const body = (await res.json()) as { error: { code: string } };
+      expect(body.error.code).toBe(ERROR_CODES.VALIDATION_ERROR);
+    }
   });
 
-  it("enforces rate limiting on forgot-password requests", async () => {
-    const harness = buildTestHarness();
-
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const res = await harness.app.handle(
-        postJson("/api/v1/auth/forgot-password", { email: "budi@fasticket.local" }),
+  it("enforces SEC-38 rate limit of 3 requests per 15 minutes per IP and per email", async () => {
+    const ipHarness = buildTestHarness();
+    for (let i = 1; i <= 3; i += 1) {
+      const res = await ipHarness.app.handle(
+        postJson("/api/v1/auth/forgot-password", { email: `user${i}@fasticket.local` }),
       );
       expect(res.status).toBe(202);
     }
-
-    const blocked = await harness.app.handle(
-      postJson("/api/v1/auth/forgot-password", { email: "budi@fasticket.local" }),
+    const ipBlocked = await ipHarness.app.handle(
+      postJson("/api/v1/auth/forgot-password", { email: "user4@fasticket.local" }),
     );
-    expect(blocked.status).toBe(429);
-    const body = (await blocked.json()) as { error: { code: string } };
-    expect(body.error.code).toBe(ERROR_CODES.RATE_LIMITED);
+    expect(ipBlocked.status).toBe(429);
+    expect(ipBlocked.headers.get("retry-after")).toBeTruthy();
+    expect(((await ipBlocked.json()) as { error: { code: string } }).error.code).toBe(
+      ERROR_CODES.RATE_LIMITED,
+    );
+
+    const emailHarness = buildTestHarness();
+    for (let i = 1; i <= 3; i += 1) {
+      await emailHarness.resetService.forgotPassword(
+        { email: "budi@fasticket.local" },
+        { requestId: `r-${i}`, ipAddress: `10.0.0.${i}`, userAgent: "test" },
+      );
+    }
+    await expect(
+      emailHarness.resetService.forgotPassword(
+        { email: "budi@fasticket.local" },
+        { requestId: "r-4", ipAddress: "10.0.0.4", userAgent: "test" },
+      ),
+    ).rejects.toMatchObject({ code: ERROR_CODES.RATE_LIMITED, status: 429 });
   });
 });

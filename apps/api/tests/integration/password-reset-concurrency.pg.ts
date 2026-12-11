@@ -106,7 +106,7 @@ function assertSingleWinner(
   const reason = rejected[0]?.reason;
   expect(reason).toBeInstanceOf(DomainError);
   expect((reason as DomainError).code).toBe(ERROR_CODES.INVALID_OR_EXPIRED_TOKEN);
-  expect((reason as DomainError).status).toBe(400);
+  expect((reason as DomainError).status).toBe(422);
 }
 
 afterAll(async () => {
@@ -118,7 +118,7 @@ afterAll(async () => {
   await db.delete(auditLogs).where(eq(auditLogs.userAgent, TEST_USER_AGENT));
 });
 
-describe("PostgreSQL integration: concurrent single-use password reset token consumption (BE-S1-24, AC-24.06, AC-24.09, AC-24.10)", () => {
+describe("PostgreSQL integration: concurrent single-use password reset token consumption (BE-S1-24, AC-24.06, AC-24.09)", () => {
   it("allows at most one concurrent resetPassword request to consume a token and revokes all prior sessions", async () => {
     const suffix = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const { userId, rawToken } = await seedResetTestUser(suffix);
@@ -162,7 +162,7 @@ describe("PostgreSQL integration: concurrent single-use password reset token con
       service.resetPassword({ token: rawToken, newPassword: "ThirdAttempt789" }, metaA),
     ).rejects.toMatchObject({
       code: ERROR_CODES.INVALID_OR_EXPIRED_TOKEN,
-      status: 400,
+      status: 422,
     });
   });
 });
