@@ -263,7 +263,7 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Output:** `200` Ticket DTO.
 
-**Errors:** `INVALID_TRANSITION`, `FORBIDDEN`, `NOT_FOUND`.
+**Errors:** `INVALID_TRANSITION`, `CONFLICT`, `FORBIDDEN`, `NOT_FOUND`.
 
 **Traceability:** US-23; AC-23.01 to AC-23.04 (renumbered), AC-22.03, AC-22.04.
 
