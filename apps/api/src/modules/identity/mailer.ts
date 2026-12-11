@@ -14,7 +14,7 @@ export interface SmtpTransportConfig {
   user: string;
   pass: string;
   from: string;
-  isProduction: boolean;
+  appEnv: "dev" | "test" | "staging" | "production";
 }
 
 export interface PasswordResetMailPayload {
@@ -34,7 +34,8 @@ export function isLocalRelayHost(host: string): boolean {
 
 export function resolveSmtpTransportMode(config: SmtpTransportConfig): SmtpTransportMode {
   if (config.port === IMPLICIT_TLS_PORT) return "implicit-tls";
-  if (config.isProduction || !isLocalRelayHost(config.host)) return "starttls-required";
+  const isTrustedLocalDev = config.appEnv === "dev" || config.appEnv === "test";
+  if (!isTrustedLocalDev || !isLocalRelayHost(config.host)) return "starttls-required";
   if (config.user || config.pass) return "starttls-required";
   return "local-plain";
 }
@@ -159,7 +160,7 @@ export async function sendSmtpMessage(
     user: env.SMTP_USER,
     pass: env.SMTP_PASS,
     from: env.SMTP_FROM,
-    isProduction: env.IS_PRODUCTION,
+    appEnv: env.APP_ENV,
   },
 ): Promise<void> {
   const mode = resolveSmtpTransportMode(config);

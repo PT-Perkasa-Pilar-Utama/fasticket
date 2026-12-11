@@ -162,6 +162,14 @@ describe("PostgreSQL integration: ticket completion confirmation (BE-S1-23)", ()
     expect(reopened.status).toBe("In Progress");
     expect(reopened.fixedAt).toBeNull();
 
+    const reopenNotifs = await db
+      .select({ userId: notifications.userId, type: notifications.type })
+      .from(notifications)
+      .where(eq(notifications.ticketId, reopenTicketId));
+    expect(
+      reopenNotifs.some((n) => n.userId === assigneeActor.userId && n.type === "ticket_reopened"),
+    ).toBe(true);
+
     await expect(
       ticketConfirmService.confirmTicket(creatorActor, reopenTicketId, true, meta),
     ).rejects.toMatchObject({ code: ERROR_CODES.INVALID_TRANSITION });

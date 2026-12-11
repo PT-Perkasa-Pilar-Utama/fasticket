@@ -1,16 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import type { TicketPriority, TicketStatus } from "@fasticket/shared";
-import { inArray } from "drizzle-orm";
 import { ticketListService } from "../../src/modules/tickets/list-service";
 import type { Actor } from "../../src/shared/auth";
-import { db } from "../../src/shared/db/client";
-import { categories, divisions, roles, tickets, users } from "../../src/shared/db/schema";
+import { createTicketPgFixtureTracker } from "./ticket-pg-fixtures";
 
-const createdTicketIds: string[] = [];
-const createdCategoryIds: string[] = [];
-const createdUserIds: string[] = [];
-const createdRoleIds: string[] = [];
-const createdDivisionIds: string[] = [];
+const tracker = createTicketPgFixtureTracker();
 
 interface FilterFixtures {
   prefix: string;
@@ -31,105 +24,27 @@ interface FilterFixtures {
 
 let fx: FilterFixtures;
 
-async function insertDivision(name: string): Promise<string> {
-  const [row] = await db.insert(divisions).values({ name }).returning({ id: divisions.id });
-  if (!row) throw new Error("Failed to insert test division");
-  createdDivisionIds.push(row.id);
-  return row.id;
-}
-
-async function insertCategory(name: string): Promise<string> {
-  const [row] = await db.insert(categories).values({ name }).returning({ id: categories.id });
-  if (!row) throw new Error("Failed to insert test category");
-  createdCategoryIds.push(row.id);
-  return row.id;
-}
-
-async function insertActor(
-  username: string,
-  divisionId: string,
-  roleId: string,
-  roleName: Actor["roleName"],
-): Promise<Actor> {
-  const [row] = await db
-    .insert(users)
-    .values({
-      username,
-      email: `${username}@fasticket.local`,
-      name: username,
-      passwordHash: "not-used-in-test",
-      divisionId,
-      roleId,
-      isActive: true,
-    })
-    .returning({ id: users.id });
-  if (!row) throw new Error("Failed to insert test user");
-  createdUserIds.push(row.id);
-  return {
-    userId: row.id,
-    roleId,
-    roleName,
-    divisionId,
-    permissions: new Set(["ticket.read"]),
-  };
-}
-
-async function insertTicket(params: {
-  code: string;
-  title: string;
-  description: string;
-  categoryId: string;
-  destinationDivisionId: string;
-  createdById: string;
-  priority: TicketPriority;
-  status: TicketStatus;
-}): Promise<string> {
-  const [row] = await db
-    .insert(tickets)
-    .values({
-      ticketCode: params.code,
-      title: params.title,
-      description: params.description,
-      categoryId: params.categoryId,
-      projectId: null,
-      destinationDivisionId: params.destinationDivisionId,
-      createdById: params.createdById,
-      priority: params.priority,
-      status: params.status,
-    })
-    .returning({ id: tickets.id });
-  if (!row) throw new Error("Failed to insert test ticket");
-  createdTicketIds.push(row.id);
-  return row.id;
-}
-
 beforeAll(async () => {
   const tag = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
   const prefix = `PGFLT_${tag}`;
   const codeBase = `TKT-2098${String(Date.now()).slice(-4)}`;
 
-  const divInfra = await insertDivision(`PgFltInfra_${tag}`);
-  const divMarketing = await insertDivision(`PgFltMkt_${tag}`);
-  const catEmail = await insertCategory(`PgFltEmail_${tag}`);
-  const catNetwork = await insertCategory(`PgFltNet_${tag}`);
+  const divInfra = await tracker.insertDivision(`PgFltInfra_${tag}`);
+  const divMarketing = await tracker.insertDivision(`PgFltMkt_${tag}`);
+  const catEmail = await tracker.insertCategory(`PgFltEmail_${tag}`);
+  const catNetwork = await tracker.insertCategory(`PgFltNet_${tag}`);
+  const roleId = await tracker.insertRole(`PgFltRole_${tag}`);
 
-  const [roleRow] = await db
-    .insert(roles)
-    .values({ name: `PgFltRole_${tag}`, isSystem: false })
-    .returning({ id: roles.id });
-  if (!roleRow) throw new Error("Failed to insert test role");
-  createdRoleIds.push(roleRow.id);
-
-  const adminActor = await insertActor(`pgflt_adm_${tag}`, divInfra, roleRow.id, "Admin");
-  const headInfraActor = await insertActor(
+  const adminActor = await tracker.insertActor(`pgflt_adm_${tag}`, divInfra, roleId, "Admin");
+  const headInfraActor = await tracker.insertActor(
     `pgflt_hod_${tag}`,
     divInfra,
-    roleRow.id,
+    roleId,
     "Head of Division",
   );
-  const userOther = await insertActor(`pgflt_usr_${tag}`, divMarketing, roleRow.id, "User");
+  const userOther = await tracker.insertActor(`pgflt_usr_${tag}`, divMarketing, roleId, "User");
 
-  const lowOpen = await insertTicket({
+  const lowOpen = await tracker.insertTicket({
     code: `${codeBase}-0001`,
     title: `${prefix} VPN Alpha`,
     description: "Cannot reach intranet gateway",
@@ -139,7 +54,7 @@ beforeAll(async () => {
     priority: "Low",
     status: "Open",
   });
-  const mediumInProgress = await insertTicket({
+  const mediumInProgress = await tracker.insertTicket({
     code: `${codeBase}-0002`,
     title: `${prefix} Mailbox Provisioning`,
     description: "Onboarding mailbox for HR staff",
@@ -149,7 +64,7 @@ beforeAll(async () => {
     priority: "Medium",
     status: "In Progress",
   });
-  const highFixed = await insertTicket({
+  const highFixed = await tracker.insertTicket({
     code: `${codeBase}-0003`,
     title: `${prefix} Campaign Asset`,
     description: "Need banner upload fix keyword_unique_desc",
@@ -160,7 +75,7 @@ beforeAll(async () => {
     status: "Fixed",
   });
   const codeUrgent = `${codeBase}-0004`;
-  const urgentDone = await insertTicket({
+  const urgentDone = await tracker.insertTicket({
     code: codeUrgent,
     title: `${prefix} Core Switch Outage`,
     description: "Critical datacenter packet loss",
@@ -184,23 +99,7 @@ beforeAll(async () => {
   };
 });
 
-afterAll(async () => {
-  if (createdTicketIds.length > 0) {
-    await db.delete(tickets).where(inArray(tickets.id, createdTicketIds));
-  }
-  if (createdCategoryIds.length > 0) {
-    await db.delete(categories).where(inArray(categories.id, createdCategoryIds));
-  }
-  if (createdUserIds.length > 0) {
-    await db.delete(users).where(inArray(users.id, createdUserIds));
-  }
-  if (createdRoleIds.length > 0) {
-    await db.delete(roles).where(inArray(roles.id, createdRoleIds));
-  }
-  if (createdDivisionIds.length > 0) {
-    await db.delete(divisions).where(inArray(divisions.id, createdDivisionIds));
-  }
-});
+afterAll(() => tracker.cleanup());
 
 describe("PostgreSQL integration: ticket SQL filtering and rank sorting (BE-S1-10)", () => {
   it("filters by q across title, description, and ticket code in PostgreSQL (AC-10.01, AC-10.04)", async () => {
@@ -234,7 +133,6 @@ describe("PostgreSQL integration: ticket SQL filtering and rank sorting (BE-S1-1
     expect(combined.data.map((t) => t.id)).toEqual([fx.ids.mediumInProgress]);
     expect(combined.meta.total).toBe(1);
 
-    // Client-supplied out-of-scope divisionId must narrow, never widen, Head of Division row scope.
     const outOfScopeDivision = await ticketListService.listTickets(fx.headInfraActor, {
       q: fx.prefix,
       divisionId: fx.divMarketing,

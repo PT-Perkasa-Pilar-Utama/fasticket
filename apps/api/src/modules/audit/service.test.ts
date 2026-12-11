@@ -188,14 +188,16 @@ describe("US-18 Audit Trail API", () => {
 
     let runs = 0;
     const schedule = startAuditRetentionCleanupSchedule({
-      intervalMs: 10,
+      intervalMs: 15,
+      runOnStart: true,
       runCleanup: async () => {
         runs += 1;
         return 0;
       },
     });
-    await Bun.sleep(35);
+    expect(runs).toBe(1);
+    await Bun.sleep(40);
     schedule.stop();
-    expect(runs).toBeGreaterThanOrEqual(1);
+    expect(runs).toBeGreaterThanOrEqual(2);
   });
 });
