@@ -13,6 +13,7 @@ export type Endpoint<Body, Data, Query = Record<string, string | number | undefi
   response: {
     200: Data;
     201: Data;
+    202: Data;
     204: undefined;
     400: ApiErrorBody;
     401: ApiErrorBody;
@@ -25,7 +26,12 @@ export type Endpoint<Body, Data, Query = Record<string, string | number | undefi
 const fetcher = Object.assign(
   async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const response = await globalThis.fetch(input, init);
-    if (response.status === 401 && !["/login", "/register"].includes(window.location.pathname))
+    if (
+      response.status === 401 &&
+      !["/login", "/register", "/forgot-password", "/reset-password"].includes(
+        window.location.pathname,
+      )
+    )
       await endSession();
     return response;
   },

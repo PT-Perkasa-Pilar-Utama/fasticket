@@ -25,4 +25,8 @@ export const COPY = {
     divisionId: "Division is Required",
   } satisfies Record<FieldName, string>,
   registered: "Account was Registered",
+  resetRequested: "If the email is registered, a reset link has been sent",
+  passwordReset: "Password Reset Successfully",
+  // [COPY-TBD Q-NN]
+  invalidToken: "Reset link is invalid or has expired",
 } as const;

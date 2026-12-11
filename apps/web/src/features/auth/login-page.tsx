@@ -17,11 +17,14 @@ import { type FieldErrors, toLoginInput, validateLogin } from "./schema";
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const location = useLocation<{ registered?: boolean }>();
+  const location = useLocation<{ registered?: boolean; passwordReset?: boolean }>();
   const [errors, setErrors] = createSignal<FieldErrors>({});
   const [failure, setFailure] = createSignal("");
   const [busy, setBusy] = createSignal(false);
-  const notice = () => (location.state?.registered ? COPY.registered : "");
+  const notice = () => {
+    if (location.state?.passwordReset) return COPY.passwordReset;
+    return location.state?.registered ? COPY.registered : "";
+  };
 
   const form = createForm(() => ({
     defaultValues: { username: "", password: "" },

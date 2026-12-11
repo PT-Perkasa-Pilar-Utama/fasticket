@@ -5,8 +5,10 @@ import { Shell } from "./components/shell";
 import { features } from "./lib/feature-routes";
 import { queryClient } from "./lib/query-client";
 import Dashboard from "./routes/Dashboard";
+import ForgotPassword from "./routes/ForgotPassword";
 import Login from "./routes/Login";
 import Register from "./routes/Register";
+import ResetPassword from "./routes/ResetPassword";
 
 function NotFound() {
   return (
@@ -36,6 +38,8 @@ export default function App() {
         </Route>
         <Route path="/login" component={Login} />
         <Route path="/register" component={Register} />
+        <Route path="/forgot-password" component={ForgotPassword} />
+        <Route path="/reset-password" component={ResetPassword} />
         <Route path="*" component={NotFound} />
       </Router>
     </QueryClientProvider>

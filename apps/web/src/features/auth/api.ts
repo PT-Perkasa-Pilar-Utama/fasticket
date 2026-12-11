@@ -24,6 +24,10 @@ type AuthRoutes = {
         login: { post: Endpoint<LoginInput, { data: LoginResult }> };
         register: { post: Endpoint<RegisterInput, { data: AuthUser }> };
         divisions: { get: Endpoint<unknown, { data: Option[] }> };
+        "forgot-password": { post: Endpoint<{ email: string }, { data: { message: string } }> };
+        "reset-password": {
+          post: Endpoint<{ token: string; newPassword: string }, { data: { message: string } }>;
+        };
       };
     };
   };
@@ -49,4 +53,12 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
 
 export async function listRegistrationDivisions(): Promise<Option[]> {
   return payload(await auth().divisions.get()).data;
+}
+
+export async function forgotPassword(email: string): Promise<void> {
+  payload(await auth()["forgot-password"].post({ email }));
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  payload(await auth()["reset-password"].post({ token, newPassword }));
 }
