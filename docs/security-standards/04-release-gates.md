@@ -18,7 +18,7 @@ The MVP may face the internal network only when every internal gate is green and
 | Production compose | `docker compose --profile tools -f infra/compose.yaml -f infra/compose.prod.yaml config` | Exit 0 with required values | Green |
 | TLS config | `nginx -t` with a certificate and `nginx.ssl.conf` | Syntax OK | Green |
 | API tracker | `docs/api-specs/_index.md` | No `TODO` remains; Workflow is `OUT-OF-SCOPE` | Green |
-| AC evidence | `docs/review-design/` | 139 in-scope `AC-*.png`, no US-19 folder | Green |
+| AC evidence | Review workspace (outside the repository) | 139 in-scope `AC-*.png`, no US-19 folder | Green |
 
 ## External gates
 

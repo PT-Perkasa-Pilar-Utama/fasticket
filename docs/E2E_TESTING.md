@@ -104,7 +104,7 @@ A live run is evidence only when the JSON result exists and reports zero unexpec
 apps/web/test-results/live-results.json
 ```
 
-Per-AC visual evidence lives in `docs/review-design/US-xx-*/AC-xx.yy.png`. The AC-to-test matrix is `docs/review-design/AC-TEST-MATRIX.md`. Screenshots are an index of the reviewed state, not a substitute for the behavioral assertion.
+The review workspace keeps per-AC visual evidence (`US-xx-*/AC-xx.yy.png`) and `AC-TEST-MATRIX.md` outside this repository. They are not committed to `dev` or `main`. Screenshots are an index of the reviewed state, not a substitute for the behavioral assertion.
 
 ## 10. CI
 
@@ -123,4 +123,4 @@ CI runs `quality`, `shared`, `api`, `web`, and `image`. The live suite is a rele
 - Playwright is installed and the live suite is tracked.
 - The last full run on the fixture-fix branch passed 34/34 tests, 0 skipped, 0 unexpected, 0 flaky.
 - The runner uses real PostgreSQL, the real API, and the real web build; it does not use HTTP stubs.
-- `docs/review-design/` contains 139 in-scope AC screenshots.
+- The review workspace contains 139 in-scope AC screenshots outside the repository; they are not shipped to the deploy branches.

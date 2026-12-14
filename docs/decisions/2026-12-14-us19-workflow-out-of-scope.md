@@ -7,7 +7,7 @@
 
 ## Decision
 
-US-19 Workflow Management and AC-19.01 to AC-19.12 are removed from the MVP scope. No BE or FE Workflow card is part of Sprint 1. The workflow API endpoints are marked `OUT-OF-SCOPE` in `docs/api-specs/_index.md`, and the Workflow screen and AC-19 evidence are removed from `docs/review-design/`.
+US-19 Workflow Management and AC-19.01 to AC-19.12 are removed from the MVP scope. No BE or FE Workflow card is part of Sprint 1. The workflow API endpoints are marked `OUT-OF-SCOPE` in `docs/api-specs/_index.md`. AC-19 evidence is removed from the review workspace; the whole review-design folder is kept outside the repository and is not committed to `dev` or `main`.
 
 ## Context
 
@@ -28,4 +28,4 @@ The BA scope was reduced to 23 user stories and 139 acceptance criteria. The imp
 - `docs/business/acceptance-criteria.md` has 139 AC rows.
 - `docs/task-breakdown/sprint-1.md` has no BE-S1-19 or FE-S1-19 row.
 - `docs/api-specs/_index.md` marks all Workflow operations `OUT-OF-SCOPE`.
-- `docs/review-design/` contains 139 in-scope `AC-*.png` files and no `US-19-workflow/` folder.
+- The review workspace contains 139 in-scope `AC-*.png` files and no `US-19-workflow/` folder, outside the repository.
