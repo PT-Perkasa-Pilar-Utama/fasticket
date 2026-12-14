@@ -40,11 +40,11 @@ test("real assignment persists, moves the ticket to In Progress, notifies and au
   await expect(page.locator(".detail-status")).toHaveText("Acknowledged");
   expect((await page.request.get("/api/v1/users")).status()).toBe(403);
   const options = await select(page).locator("option").allTextContents();
-  expect(options).toContain("Live agent");
-  expect(options).toContain("Live agent2");
-  expect(options).not.toContain("Live foreign");
-  expect(options).not.toContain("Live user");
-  await select(page).selectOption({ label: "Live agent" });
+  expect(options).toContain("Live Agent A");
+  expect(options).toContain("Live Agent B");
+  expect(options).not.toContain("Live Foreign Agent");
+  expect(options).not.toContain("Live User");
+  await select(page).selectOption(state.accounts.agent.id);
   await page.getByRole("button", { name: "Assign Member", exact: true }).click();
   await expect(statusToast(page)).toHaveText("Member was Assigned");
   await expect(page.locator(".detail-status")).toHaveText("In Progress");
