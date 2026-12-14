@@ -1,184 +1,126 @@
 # E2E Testing Guide — FasTicket
 
-**Version:** 1.0  
-**Date:** 2026-12-07  
+**Version:** 2.0
+**Date:** 2026-12-14
 **Author:** Tech Lead  
-**Status:** Planned  
-**Phase:** Build
+**Status:** Active
+**Phase:** Release
 
-Panduan ini menetapkan cara membangun dan menjalankan E2E FasTicket. **Playwright belum terpasang** di repo; harness ditambahkan oleh FE card pertama yang membutuhkan bukti end-to-end.
+This guide describes the live Playwright harness that ships with the repository. The harness proves flows that only work when the SPA, API, session, database, and permissions run together. It is not a replacement for unit or integration tests.
 
 ## 1. Scope
 
-E2E membuktikan alur yang hanya benar saat FE, API, session, database, dan permission berjalan bersama. E2E bukan pengganti unit atau integration test.
-
-Alur minimum:
-
-1. Login berhasil dan gagal.
-2. User membuat tiket dan mendapatkan ticket code.
-3. Head of Division acknowledge dan assign Agent.
-4. Agent Pending, resume, dan Fixed.
-5. Pembuat tiket konfirmasi No lalu Yes.
-6. Permission failure: User tidak bisa assign atau membuka menu Admin.
-7. Search ticket code, termasuk kode di luar scope.
-8. Attachment valid dan invalid.
-9. Workflow simulation.
+The live suite covers the in-scope user stories: auth, master data, ticket creation and listing, detail, priority, assignment, notifications, dashboard, ticket-code monitoring, logout, audit, comments, pending/resume, fixed, confirmation, password reset, and file attachments. Workflow (US-19) is out of scope and has no live test.
 
 ## 2. Install
 
-Saat card pertama membutuhkan E2E:
-
 ```bash
-bun add -d @playwright/test
-bunx playwright install --with-deps chromium
+bun install --frozen-lockfile
+bunx playwright install chromium
 ```
 
-Tambahkan script root:
-
-```json
-{
-  "scripts": {
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
-  }
-}
-```
+Docker Desktop must be running. The runner starts its own PostgreSQL 17 container, applies migrations, seeds the database, and removes the container when the run ends.
 
 ## 3. Layout
 
 ```text
 apps/web/
 ├─ e2e/
-│  ├─ auth.setup.ts
-│  ├─ fixtures/
-│  │  └─ users.ts
-│  ├─ login.spec.ts
-│  ├─ ticket-lifecycle.spec.ts
-│  ├─ permissions.spec.ts
-│  └─ workflow.spec.ts
+│  ├─ live/
+│  │  ├─ run.ts                 # Docker + migrate + seed + Playwright
+│  │  ├─ compose.yaml           # disposable PostgreSQL
+│  │  ├─ repository.ts          # main live fixture
+│  │  ├─ helpers.ts             # state, login, selectors, toasts
+│  │  ├─ *.live.ts              # one file per FE card or flow
+│  │  └─ *.repository.ts        # per-flow fixture setup
+│  └─ ...
+├─ playwright.live.config.ts
 └─ playwright.config.ts
 ```
 
-## 4. Configuration
+The live runner writes `test-results/live-results.json` and `test-results/live-state.json` under `apps/web/`.
 
-`apps/web/playwright.config.ts`:
-
-```ts
-import { defineConfig, devices } from "@playwright/test";
-
-export default defineConfig({
-  testDir: "./e2e",
-  fullyParallel: false,
-  retries: 0,
-  workers: 1,
-  reporter: [["list"], ["html", { open: "never" }]],
-  use: {
-    baseURL: "http://localhost:5173",
-    trace: "retain-on-failure",
-    video: "retain-on-failure",
-    screenshot: "only-on-failure",
-  },
-  projects: [
-    { name: "setup", testMatch: /auth\.setup\.ts/ },
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/user.json" },
-      dependencies: ["setup"],
-    },
-  ],
-  webServer: [
-    {
-      command: "bun run dev:api",
-      url: "http://localhost:3000/healthz",
-      reuseExistingServer: true,
-    },
-    {
-      command: "bun run dev:web",
-      url: "http://localhost:5173",
-      reuseExistingServer: true,
-    },
-  ],
-});
-```
-
-`workers: 1` karena skenario tiket mengubah state bersama. Naikkan hanya setelah data test terisolasi.
-
-## 5. Test Data and Auth
-
-- Seed DB sebelum run: `bun run db:migrate && bun run db:seed`.
-- User demo mengikuti `docs/DEVELOPMENT_SCENARIO_GUIDE.md`.
-- `auth.setup.ts` login sebagai user yang dibutuhkan dan simpan `storageState`.
-- Jangan hardcode password production; gunakan env test.
-- Setiap test membuat data dengan judul unik berisi timestamp untuk menghindari bentrok.
-- Untuk reset antar suite: `POST /__test/reset-state` dengan `x-reset-token` di environment test.
-
-## 6. Selectors
-
-- Prioritaskan `getByRole`, `getByLabel`, `getByText` sesuai UI.
-- Tambahkan `data-testid` hanya untuk elemen yang tidak punya label stabil.
-- Jangan memilih berdasarkan class Tailwind atau struktur DOM.
-- Teks tombol mengikuti AC verbatim.
-
-## 7. Assertions
-
-- Gunakan web-first assertion (`expect(locator).toBeVisible()`, `toHaveText`) yang auto-wait.
-- Jangan memakai `waitForTimeout` sebagai sinkronisasi.
-- Assert status tiket, ticket code, notifikasi, dan pesan error yang terlihat.
-- Untuk permission failure, assert kontrol tidak ada atau disabled, bukan hanya response API.
-- Untuk API error, assert kode yang tampil ke user dan `requestId` bila ada.
-
-## 8. Commands
+## 4. Commands
 
 ```bash
-bun run test:e2e                 # semua spec
-bun run test:e2e:ui              # mode UI
-bunx playwright test e2e/ticket-lifecycle.spec.ts
-bunx playwright test --headed
-bunx playwright show-report
+# Full tracked live suite (34 tests)
+bun run --cwd apps/web test:e2e:live
+
+# One file
+bun run --cwd apps/web test:e2e:live fe-13.live.ts
+
+# Normal Playwright config, when a browser-only spec is added
+bun run --cwd apps/web test:e2e
 ```
 
-Saat debugging:
+The live runner accepts Playwright arguments after the script name. It always uses one worker because ticket flows share state.
 
-```bash
-bunx playwright test --debug
-bunx playwright test --grep "ticket lifecycle"
+## 5. Configuration
+
+`apps/web/playwright.live.config.ts`:
+
+- `testDir: ./e2e/live`
+- `testMatch: **/*.live.ts`
+- one worker, zero retries
+- Chrome channel, base URL `http://127.0.0.1:6174`
+- trace retained on failure
+- JSON reporter at `test-results/live-results.json`
+
+`run.ts` owns the environment:
+
+- `APP_ENV=test`
+- `DATABASE_URL=postgres://fasticket:...@127.0.0.1:55432/fasticket_fe01_e2e`
+- `CORS_ORIGINS=http://127.0.0.1:6174`
+- disposable compose project per run
+
+## 6. Test Data and Auth
+
+- The main fixture seeds four roles and the master data needed by the suite.
+- Each flow creates the accounts and tickets it needs with unique names or a run marker.
+- Tests authenticate by issuing a session directly in the fixture and setting the `ft_session` cookie through `login()`.
+- Do not hardcode the production admin email. Read the live state (`adminEmail`, `adminId`) when a test needs the seeded admin.
+- Reset between suites with the disposable database, not by deleting rows from a shared database.
+
+## 7. Selectors
+
+- Prefer `getByRole`, `getByLabel`, and stable text from the AC.
+- Use `data-testid` only when no stable label exists.
+- Do not select by Tailwind class or DOM position.
+- For assignment, select by account ID, not by a display-name substring.
+
+## 8. Assertions
+
+- Use web-first assertions that auto-wait.
+- Do not use `waitForTimeout` as synchronization.
+- Assert the visible status, ticket code, notification, toast, error code, and audit effect.
+- For permission failures, assert the control is absent or disabled and, where relevant, the API status.
+- For downloads, assert `Content-Disposition`, `Content-Type`, and `X-Content-Type-Options`.
+
+## 9. Evidence
+
+A live run is evidence only when the JSON result exists and reports zero unexpected and zero flaky tests:
+
+```text
+apps/web/test-results/live-results.json
 ```
 
-## 9. CI
+Per-AC visual evidence lives in `docs/review-design/US-xx-*/AC-xx.yy.png`. The AC-to-test matrix is `docs/review-design/AC-TEST-MATRIX.md`. Screenshots are an index of the reviewed state, not a substitute for the behavioral assertion.
 
-CI saat ini hanya menjalankan `quality`, `shared`, `api`, dan `web`. E2E ditambahkan sebagai job terpisah saat harness siap:
+## 10. CI
 
-1. Service PostgreSQL 17.
-2. `bun install --frozen-lockfile`.
-3. `bun run db:migrate && bun run db:seed`.
-4. `bunx playwright install --with-deps chromium`.
-5. `bun run test:e2e`.
-6. Upload `playwright-report/` dan `test-results/` saat gagal.
-
-Job E2E harus menjadi required check hanya setelah stabil. Jangan menambah retry untuk menutupi flake.
-
-## 10. Evidence and Definition of Done
-
-Sebuah FE card yang menyentuh integrasi dianggap selesai jika:
-
-- [ ] Alur AC terkait berjalan terhadap API asli, bukan mock.
-- [ ] E2E atau bukti HTTP/DB dilampirkan di PR.
-- [ ] Trace/screenshot tersedia saat gagal.
-- [ ] Test tidak memakai sleep arbitrer atau selector class.
-- [ ] Data test dibersihkan atau memakai data unik.
-- [ ] `bun run test:e2e` lulus lokal dan di CI (setelah job aktif).
+CI runs `quality`, `shared`, `api`, `web`, and `image`. The live suite is a release gate because it needs Docker and a browser; run it on the gate host before promoting `dev` to `main`. It is not a required GitHub check yet because a Docker-in-Docker browser job would slow every pull request.
 
 ## 11. Flake Policy
 
-- Retry 0 di lokal; flake diperbaiki, bukan di-retry.
-- Satu worker untuk alur stateful.
-- Tidak ada dependensi antar spec; setiap spec menyiapkan datanya sendiri.
-- Jika sebuah test gagal karena data lama, reset/reseed lebih dulu.
-- Test yang gagal sementara tanpa perubahan perilaku dihapus atau diperbaiki.
+- Zero retries locally and in the release gate.
+- One worker for stateful ticket flows.
+- Every spec prepares its own data; no spec depends on another spec's rows.
+- A test that fails because of stale data is fixed by isolating the fixture, not by widening the assertion.
+- A flaky test is fixed or removed before the release. It is not accepted as "known flaky".
 
 ## 12. Current Status
 
-- Playwright belum terpasang.
-- Belum ada folder `apps/web/e2e/` atau `playwright.config.ts`.
-- Belum ada job E2E di CI.
-- Harness ditambahkan bersama FE card pertama yang membutuhkan bukti end-to-end; sampai itu, gunakan skenario manual di `docs/DEVELOPMENT_SCENARIO_GUIDE.md`.
+- Playwright is installed and the live suite is tracked.
+- The last full run on the fixture-fix branch passed 34/34 tests, 0 skipped, 0 unexpected, 0 flaky.
+- The runner uses real PostgreSQL, the real API, and the real web build; it does not use HTTP stubs.
+- `docs/review-design/` contains 139 in-scope AC screenshots.

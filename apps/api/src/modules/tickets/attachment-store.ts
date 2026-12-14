@@ -4,7 +4,7 @@ import { ATTACHMENT_MAX_TOTAL_BYTES, ERROR_CODES } from "@fasticket/shared";
 import { env } from "../../shared/env";
 import { DomainError } from "../../shared/errors";
 
-const ATTACHMENT_ERROR_MSG = "Please Upload File in JPG, JPEG, PNG with Size Maximum 10 Mb";
+export const ATTACHMENT_ERROR_MSG = "Please Upload File in JPG, JPEG, PNG with Size Maximum 10 Mb";
 
 export interface SniffedImage {
   mimeType: "image/jpeg" | "image/png";

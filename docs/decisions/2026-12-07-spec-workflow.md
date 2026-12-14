@@ -1,5 +1,8 @@
 # Spec Decision — Workflow Execution
 
+> **Superseded 2026-12-14:** US-19 Workflow is out of scope. See `2026-12-14-us19-workflow-out-of-scope.md`. This record is retained as the design rationale for a future decision.
+
+
 | Field | Content |
 | --- | --- |
 | **Decision** | Every active matching workflow runs in ascending `execution_order`, once per triggering event; the last assignment wins and every matching notification is sent. |

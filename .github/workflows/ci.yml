@@ -44,3 +44,31 @@ jobs:
       - run: bun run --cwd apps/web typecheck
       - run: bun run --cwd apps/web test
       - run: bun run --cwd apps/web build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API runtime image
+        run: docker build -f infra/api.Dockerfile --target runtime -t fasticket-api:ci .
+      - name: Build API migrate image
+        run: docker build -f infra/api.Dockerfile --target migrate -t fasticket-api-migrate:ci .
+      - name: Validate base compose
+        run: docker compose -f infra/compose.yaml config > /dev/null
+      - name: Validate production compose
+        env:
+          APP_DOMAIN: ci.example.test
+          TLS_CERT_DIR: /tmp/fasticket-certs
+          POSTGRES_PASSWORD: ci-password
+          SMTP_HOST: smtp.example.test
+          SMTP_PORT: "587"
+          SMTP_USER: ci-user
+          SMTP_PASS: ci-pass
+          SMTP_FROM: no-reply@example.test
+          SEED_ADMIN_PASSWORD: ci-seed-password
+        run: mkdir -p /tmp/fasticket-certs && docker compose --profile tools -f infra/compose.yaml -f infra/compose.prod.yaml config > /dev/null
+      - name: Validate TLS proxy config
+        run: |
+          mkdir -p /tmp/fasticket-certs
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj "/CN=localhost" -keyout /tmp/fasticket-certs/privkey.pem -out /tmp/fasticket-certs/fullchain.pem
+          docker run --rm --add-host api:127.0.0.1 -v /tmp/fasticket-certs:/etc/nginx/certs:ro -v "$PWD/infra/nginx.ssl.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t

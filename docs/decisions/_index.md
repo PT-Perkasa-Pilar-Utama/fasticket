@@ -28,6 +28,8 @@ One decision per dated file. The newest decisions are listed last. A gate that i
 | 22 | 2026-12-07 | Branch model | `main` primary/release, `dev` daily integration | `2026-12-07-branch-model.md` |
 | 23 | 2026-12-07 | BA revision 2 | Copy 2 is identical; canonical count remains 24 after fixing duplicate US-19 | `2026-12-07-ba-revision-2.md` |
 | 24 | 2026-12-07 | CI | Four always-on jobs: quality, shared, api, web | `2026-12-07-ci-four-jobs.md` |
+| 25 | 2026-12-14 | Release scope | US-19 Workflow and AC-19.01-12 removed; canonical scope is 23 US / 139 AC | `2026-12-14-us19-workflow-out-of-scope.md` |
+| 26 | 2026-12-14 | API contract | Ticket archive delete and post-create attachment upload implemented; Q-27 resolved | `2026-12-14-ticket-delete-and-attachment-upload.md` |
 
 ## Open assumptions
 

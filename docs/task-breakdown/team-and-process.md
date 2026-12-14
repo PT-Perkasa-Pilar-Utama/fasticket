@@ -29,7 +29,7 @@ No fullstack cards. A card belongs to one track and one owner.
 ## Capacity and Spillover
 
 - Capacity: 30 dev-days (3 developers x 10 days).
-- Planned: about 93 dev-days (BE 45.5, FE 47.5).
+- Planned: about 85 dev-days (BE 41.5, FE 43.5) after US-19 removal.
 - The gap is accepted by decision Q-30. Daily triage decides which cards move to the next sprint.
 - A card is never marked done without its AC evidence, tests, and review.
 
@@ -45,7 +45,7 @@ No fullstack cards. A card belongs to one track and one owner.
 
 ## Status Markers
 
-The board starts with every card in `TODO`. Status changes:
+All in-scope cards are merged to `dev`. New cards start in `TODO`. Status changes:
 - `WIP` when a branch exists and the card is being implemented.
 - `OK` when the DoD is met and the PR is merged.
 - `SCAFFOLD` for Tech Lead stubs; none in this board.

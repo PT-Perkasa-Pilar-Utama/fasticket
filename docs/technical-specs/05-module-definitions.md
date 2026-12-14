@@ -115,7 +115,9 @@ Every module owns its tables and exposes a small public surface. The surface inc
 
 **Why it is deep:** the state machine, scope rules, code counter, and attachment policy sit behind a handful of operations; routes stay thin.
 
-## 5.5 Workflow
+## 5.5 Workflow (out of scope)
+
+US-19 Workflow is out of scope by `../decisions/2026-12-14-us19-workflow-out-of-scope.md`. This section is retained as the module design record; no workflow endpoint or screen is delivered in the MVP.
 
 **Responsibility:** ordered automation triggered by ticket events, with a dry run and an execution log.
 

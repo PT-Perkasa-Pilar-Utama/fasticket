@@ -1,6 +1,6 @@
 # FasTicket
 
-Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk mengelola permintaan dukungan internal dalam satu alur tiket: pembuat mengirim tiket ke divisi tujuan, Head of Division mengakui dan menugaskan Agent, Agent memproses sampai Fixed, lalu pembuat mengonfirmasi Done. Sistem mencakup role dan permission dinamis, komentar, attachment, notifikasi in-app, workflow otomatis, dashboard, monitoring kode tiket, dan audit trail.
+Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk mengelola permintaan dukungan internal dalam satu alur tiket: pembuat mengirim tiket ke divisi tujuan, Head of Division mengakui dan menugaskan Agent, Agent memproses sampai Fixed, lalu pembuat mengonfirmasi Done. Sistem mencakup role dan permission dinamis, komentar, attachment, notifikasi in-app, dashboard, monitoring kode tiket, dan audit trail.
 
 <table>
   <tr>
@@ -11,9 +11,9 @@ Aplikasi internal **PT. Perkasa Pilar Utama** (Product ID: **PRD-009**) untuk me
   </tr>
 </table>
 
-**Status Repositori:** Fondasi selesai. Monorepo Bun workspaces, API Elysia dengan `/healthz` dan `/readyz`, delapan stub modul domain, shell SolidJS + Vite, kontrak shared constants, schema identity/organization (9 tabel) + migrasi Drizzle, seeder idempoten, CI 4 job (quality, shared, api, web), Docker Compose + Nginx, dan Mailpit dev. Dokumen bisnis, 15 technical spec, 12 API spec, 49 card (satu BE + satu FE per US + app shell), serta coding standard + review checklist sudah tersedia.
+**Status Repositori:** MVP selesai untuk **23 user story** dan **139 acceptance criteria**. Monorepo Bun workspaces, API Elysia dengan 50 operasi `OK`, shell SolidJS + Vite, schema Drizzle + migrasi, seeder idempoten, CI 5 job (quality, shared, api, web, image), live E2E Playwright 34 test hijau, Docker Compose + Nginx/TLS, dan Mailpit dev. Dokumen bisnis, 15 technical spec, 12 API spec, 47 card, coding standard, review checklist, dan security standard sudah tersedia.
 
-Fitur bisnis pada modul API dan halaman frontend menunggu card `BE-*` dan `FE-*`. Board berisi 24 US dan 151 AC; 59 operasi domain masih `TODO`, dua health endpoint `OK`, dan reset-state `SCAFFOLD`. Satu sprint 10 hari dengan spillover yang disetujui (`docs/decisions/2026-12-07-plan-single-sprint.md`), karena kapasitas 30 dev-days sementara estimasi sekitar 90 dev-days.
+Fitur bisnis sudah terintegrasi dari API sampai UI. Board berisi 23 US dan 139 AC; tidak ada operasi domain `TODO`, reset-state tetap `SCAFFOLD`, dan Workflow (US-19) `OUT-OF-SCOPE` sesuai `docs/decisions/2026-12-14-us19-workflow-out-of-scope.md`. Satu sprint 10 hari dengan spillover yang disetujui (`docs/decisions/2026-12-07-plan-single-sprint.md`); estimasi in-scope 85 dev-days.
 
 > **Privasi:** repositori ini **private**. File BA asli disimpan **lokal** di `docs/business/Doc_BA_Ticketing_Support_System.xlsx` dan **tidak di-commit** (gitignored); jangan pindahkan ke repo public. `.env` juga tidak pernah di-commit.
 
@@ -91,7 +91,7 @@ GET http://localhost:3000/healthz  -> {"status":"ok"}
 GET http://localhost:3000/readyz   -> {"status":"ready", checks:{...}}
 ```
 
-Mailpit Web UI: `http://localhost:8025`. Reset password lewat email akan memakai Mailpit saat card `BE-S1-03` selesai.
+Mailpit Web UI: `http://localhost:8025`. Reset password memakai Mailpit di development.
 
 Vite mem-proxy `/api` ke `http://localhost:3000`, jadi browser tetap memakai satu origin saat development.
 
@@ -103,6 +103,8 @@ bun run lint        # Biome lint + format check + complexity 10
 bun run format      # Biome format write
 bun run test        # bun:test (shared/api) + Vitest (web)
 bun run build       # build web
+bun run --cwd apps/api test:integration   # PostgreSQL nyata (butuh Docker)
+bun run --cwd apps/web test:e2e:live      # Playwright live: web + API + PostgreSQL disposable
 bun run check       # typecheck + lint + test + build
 ```
 
@@ -122,7 +124,7 @@ bun run check       # typecheck + lint + test + build
 | Auth | Hashed server-side session | Cookie HttpOnly, Argon2id, RBAC dua lapis |
 | Test | bun:test, Vitest, Playwright | Boundary, service, dan e2e per wiring card |
 | Lint & Format | Biome 2.6 | Complexity 10, no `any`, no non-null assertion |
-| Deployment | Docker Compose + Nginx | Satu VPS, satu domain, upload 15 MB |
+| Deployment | Docker Compose + Nginx/TLS | Satu VPS, satu domain, upload 15 MB |
 | Email | SMTP perusahaan + Mailpit dev | Reset password, bukan notifikasi tiket |
 
 ---
@@ -304,22 +306,24 @@ bun run check
 
 | Dokumen | Deskripsi |
 | --- | --- |
-| [User Stories](docs/business/user-story.md) | 24 US dengan ID hasil koreksi Gate 0.10b |
-| [Acceptance Criteria](docs/business/acceptance-criteria.md) | 151 AC; gap yang disengaja tetap terlihat |
+| [User Stories](docs/business/user-story.md) | 23 US in-scope dengan ID hasil koreksi Gate 0.10b |
+| [Acceptance Criteria](docs/business/acceptance-criteria.md) | 139 AC in-scope; gap yang disengaja tetap terlihat |
 | [BA Findings](docs/business/BA_FINDINGS.md) | Temuan dokumen BA dan statusnya |
 | [Sprint Breakdown](docs/business/sprint-breakdown.md) | Satu sprint 10 hari, spillover diterima |
 | [Technical Specs](docs/technical-specs/_index.md) | Arsitektur, modul, data model, security, NFR, auth, environment (01-15) |
-| [API Specs](docs/api-specs/_index.md) | 62 operasi REST + Operation Status Tracker |
-| [Task Breakdown](docs/task-breakdown/_index.md) | 49 card (24 BE + 25 FE), satu per US, urut dokumen BA + app shell |
+| [API Specs](docs/api-specs/_index.md) | 55 operasi REST + Operation Status Tracker |
+| [Task Breakdown](docs/task-breakdown/_index.md) | 47 card (23 BE + 24 FE), satu per US in-scope + app shell |
 | [Deployment Plan](docs/DEPLOYMENT_PLAN.md) | VPS, Nginx, TLS, backup, release, rollback |
 | [Onboarding Guide](docs/ONBOARDING_GUIDE.md) | Setup lokal, repo tour, first-day checklist |
 | [Development Scenario Guide](docs/DEVELOPMENT_SCENARIO_GUIDE.md) | Skenario UAT/demo per alur |
-| [E2E Testing](docs/E2E_TESTING.md) | Rencana dan konvensi Playwright |
+| [E2E Testing](docs/E2E_TESTING.md) | Live Playwright: konvensi dan perintah |
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
+| [Security Standard](docs/security-standards/_index.md) | Mapping OWASP API Top 10, OWASP Web Top 10, ASVS, dan release gate |
+| [Review Evidence](docs/review-design/AC-TEST-MATRIX.md) | 139 AC -> screenshot + test, laporan re-run live |
 | [Troubleshooting Guide](docs/TROUBLESHOOTING_GUIDE.md) | Gejala dan perbaikan per seam |
 | [Glossary](docs/GLOSSARY.md) | Istilah domain, role, status, workflow, dan istilah teknis |
-| [Decision Log](docs/decisions/_index.md) | 24 keputusan bertanggal |
+| [Decision Log](docs/decisions/_index.md) | 26 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
 

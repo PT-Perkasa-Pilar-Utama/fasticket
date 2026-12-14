@@ -65,6 +65,8 @@ Domain terms used across the BA, specs, API contracts, code, and UI. UI labels s
 
 ## 4. Workflow, Notifications, and Audit
 
+> Workflow terms below are retained for a future decision. US-19 Workflow is out of scope by `decisions/2026-12-14-us19-workflow-out-of-scope.md`; no workflow feature is delivered in the MVP.
+
 | Term (UI label) | Meaning | Code / DB |
 | --- | --- | --- |
 | Workflow | Admin-defined automation triggered by a ticket event | `workflows` |
