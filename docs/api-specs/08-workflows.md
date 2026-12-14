@@ -3,8 +3,10 @@
 **Version:** 0.1  
 **Date:** 2026-12-07  
 **Author:** Tech Lead  
-**Status:** Draft for review  
-**Phase:** Spec
+**Status:** Out of scope (US-19 removed 2026-12-14)
+**Phase:** Archived design record
+
+This contract is not implemented. US-19 Workflow Management and AC-19.01 to AC-19.12 were removed from the MVP by `../decisions/2026-12-14-us19-workflow-out-of-scope.md`. The file is retained so a future decision can start from a reviewed contract instead of inventing one.
 
 Admin automation. All endpoints are under `/api/v1/workflows`. Execution rules live in `../technical-specs/12-workflow-engine.md`; this file defines the wire contract.
 

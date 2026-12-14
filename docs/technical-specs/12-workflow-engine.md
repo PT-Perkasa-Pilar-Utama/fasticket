@@ -3,10 +3,10 @@
 **Version:** 0.1  
 **Date:** 2026-12-07  
 **Author:** Tech Lead  
-**Status:** Draft for review  
-**Phase:** Spec
+**Status:** Out of scope (US-19 removed 2026-12-14)
+**Phase:** Archived design record
 
-This document is the single source of truth for US-19 workflow execution. Other documents cite it instead of restating its rules.
+This document is retained as the design record for a future Workflow decision. It is not part of the MVP and no workflow endpoint or screen is delivered. See `../decisions/2026-12-14-us19-workflow-out-of-scope.md`. The original text below is preserved for that future decision.
 
 ## 12.1 Concern
 

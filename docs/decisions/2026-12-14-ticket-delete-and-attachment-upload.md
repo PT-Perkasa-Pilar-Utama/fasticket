@@ -1,7 +1,7 @@
 # Ticket delete and post-create attachment upload
 
-**Date:** 2026-12-14  
-**Status:** Accepted  
+**Date:** 2026-12-14
+**Status:** Accepted
 **Owner:** Tech Lead
 
 ## Decision

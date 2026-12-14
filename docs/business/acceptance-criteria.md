@@ -3,10 +3,10 @@
 **Version:** 1.0  
 **Date:** 2026-12-07  
 **Author:** Tech Lead  
-**Status:** Corrected numbering from Gate 0.10b  
+**Status:** Corrected numbering from Gate 0.10b; US-19 removed 2026-12-14
 **Phase:** Spec
 
-Source: the local BA workbook (gitignored; not committed). The AC IDs below use the corrected US/AC mapping from `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`. The five missing criteria after AC-11.04 are intentional (finding F-04).
+Source: the local BA workbook (gitignored; not committed). The AC IDs below use the corrected US/AC mapping from `docs/decisions/2026-12-07-gate-10b-ba-resolution.md`. The five missing criteria after AC-11.04 are intentional (finding F-04). AC-19.01 to AC-19.12 are removed with US-19 by `docs/decisions/2026-12-14-us19-workflow-out-of-scope.md`, leaving 139 in-scope acceptance criteria.
 
 | AC ID | US | Scenario |
 | --- | --- | --- |
@@ -126,18 +126,6 @@ Source: the local BA workbook (gitignored; not committed). The AC IDs below use 
 | AC-18.02 | US-18 | Melihat audit trail berdasarkan tanggal |
 | AC-18.03 | US-18 | Melihat audit trail berdasarkan process's owner |
 | AC-18.04 | US-18 | Sistem mencatat aktivitas secara otomatis |
-| AC-19.01 | US-19 | Mengakses menu Workflow |
-| AC-19.02 | US-19 | Melihat modal "Create Workflow" |
-| AC-19.03 | US-19 | Menambahkan workflow yang baru |
-| AC-19.04 | US-19 | Mengatur status aktivasi workflow |
-| AC-19.05 | US-19 | Melihat modal "Edit Workflow" |
-| AC-19.06 | US-19 | Mengubah workflow yang sudah ditambahkan |
-| AC-19.07 | US-19 | Melihat modal konfirmasi penghapusan workflow |
-| AC-19.08 | US-19 | Menghapus workflow yang sudah ditambahkan |
-| AC-19.09 | US-19 | Batal menghapus workflow |
-| AC-19.10 | US-19 | Melihat modal "Test Workflow" |
-| AC-19.11 | US-19 | Menguji workflow yang sudah dibuat |
-| AC-19.12 | US-19 | Batal menguji workflow yang dibuat |
 | AC-20.01 | US-20 | Memberi komentar |
 | AC-20.02 | US-20 | User membalas komentar |
 | AC-21.01 | US-21 | Melihat modal Pending |

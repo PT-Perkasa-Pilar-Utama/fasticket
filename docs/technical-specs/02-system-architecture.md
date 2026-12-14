@@ -8,7 +8,7 @@
 
 ## 2.1 Style
 
-A **modular monolith**: one Elysia application on Bun, one PostgreSQL database, eight domain modules, and one deployable container. Modules are folders with a public service surface, not separate services.
+A **modular monolith**: one Elysia application on Bun, one PostgreSQL database, eight reserved domain module names, and one deployable container. Modules are folders with a public service surface, not separate services. Workflow is out of scope for the MVP by `../decisions/2026-12-14-us19-workflow-out-of-scope.md`; seven modules are delivered.
 
 ## 2.2 Why This Shape
 

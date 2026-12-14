@@ -6,16 +6,16 @@
 **Status:** Active  
 **Phase:** Build
 
-Panduan skenario manual untuk demo, UAT, dan verifikasi AC sebelum kartu ditutup. Skenario menjadi executable saat kartu US terkait selesai; sampai saat itu, dokumen ini adalah naskah UAT.
+Panduan skenario manual untuk demo, UAT, dan verifikasi AC. Semua skenario in-scope dapat dijalankan pada MVP; US-19 Workflow out of scope.
 
 ## 1. Current Seed and Scenario Users
 
-Seed development saat ini membuat **admin** dan master data. Belum ada User, Agent, atau Head of Division demo.
+Seed development membuat **admin** dan master data. Akun User, Agent, dan Head of Division untuk demo dibuat lewat layar Admin atau oleh live fixture di database disposable.
 
 | User | Role | Division | Dibuat oleh |
 | --- | --- | --- | --- |
 | `admin` | Admin | HR | Seed (`Admin123!`) |
-| `head.infra` | Head of Division | Infrastructure | Admin → Users, atau extend seed pada kartu US-01 |
+| `head.infra` | Head of Division | Infrastructure | Admin → Users, atau live fixture |
 | `agent.infra` | Agent | Infrastructure | Admin → Users |
 | `user.hr` | User | HR | Register atau Admin → Users |
 | `user.eng` | User | Engineer | Register atau Admin → Users |
@@ -61,22 +61,20 @@ Master data yang sudah di-seed:
 
 **Bukti:** screenshot matrix, menu sebelum/sesudah, dan audit `role.permissions_changed`.
 
-## 4. Scenario C — Workflow Automation
+## 4. Scenario C — Audit Trail (US-18)
 
-**Tujuan:** membuktikan US-19 dan urutan eksekusi.
+**Tujuan:** membuktikan audit trail mencatat pelaku, aksi, entitas, dan waktu.
 
-1. Admin membuat workflow `Auto Assign Urgent`:
-   - Trigger: From Open, To Acknowledged
-   - Condition: Priority Urgent
-   - Action: Assign `agent.infra`, Send Notification
-   - Execution Order: 1, Active
-2. Buat tiket Urgent ke Infrastructure.
-3. Head of Division acknowledge.
-4. Workflow assign berjalan; assignee menjadi `agent.infra`.
-5. Buka Workflow → Test Workflow dengan kode tiket dan simulated status Acknowledged; hasil simulasi cocok, data tiket tidak berubah.
-6. Buat workflow kedua dengan order 2 yang assign agent lain; jalankan event yang sama. Assign terakhir menang dan kedua eksekusi tercatat.
+1. Login sebagai `admin`.
+2. Ubah satu user, satu role, dan satu tiket (misalnya priority atau assignment).
+3. Buka `/audit`.
+4. Filter berdasarkan aktor dan rentang tanggal.
+5. Pastikan baris untuk `user.updated`, `role.permissions_changed`, dan aksi tiket muncul dengan pelaku dan waktu yang benar.
+6. Pastikan metadata tidak memuat password, token, atau cookie.
 
-**Bukti:** execution log, notification, dan audit.
+**Bukti:** screenshot tabel audit, filter aktif, dan satu baris metadata.
+
+> US-19 Workflow is out of scope by `docs/decisions/2026-12-14-us19-workflow-out-of-scope.md`. The old Workflow scenario is removed; do not run it as UAT.
 
 ## 5. Scenario D — Search, Filter, and Dashboard
 

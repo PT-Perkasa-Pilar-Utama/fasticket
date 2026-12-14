@@ -1,5 +1,8 @@
 # Gate 0.5b — Module Boundaries
 
+> **Updated 2026-12-14:** the Workflow module is out of scope for the MVP. See `2026-12-14-us19-workflow-out-of-scope.md`. The module name remains reserved; the other seven modules are delivered.
+
+
 | Field | Content |
 | --- | --- |
 | **Decision** | Eight domain modules: **Identity & Access, Users & Roles, Organization, Tickets, Workflow, Notifications, Audit, Reporting**. |

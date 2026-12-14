@@ -10,13 +10,14 @@ Panduan ini membawa developer baru dari clone sampai siap mengambil card pertama
 
 ## 0. Current Implementation Status
 
-The scaffold is ready for development, but business features are still cards. After setup, verify:
+The in-scope MVP is implemented. After setup, verify:
 
 - `/healthz` and `/readyz`
-- the web shell at `http://localhost:5173`
+- login at `http://localhost:5173/login`
+- the ticket list, dashboard, audit screen, and password reset flow
 - Mailpit at `http://localhost:8025`
 
-Login, ticket screens, dashboards, and email reset are implemented by the US cards; do not expect them to work yet. The admin row exists in the seed, but the login endpoint and form arrive with US-06 and US-07.
+The seed creates the admin and master data. The live E2E fixtures create their own User, Agent, and Head of Division accounts in a disposable database, so a manual demo should create those users through the Admin screen or use the live suite.
 
 ## 1. Prerequisites
 
@@ -121,13 +122,13 @@ Baca `CLAUDE.md` untuk aturan proyek, `docs/GLOSSARY.md` untuk istilah, dan `doc
 - **User** membuat tiket dan mengonfirmasi Done.
 - **Agent** mengerjakan tiket yang di-assign, komentar, Pending, Fixed.
 - **Head of Division** acknowledge, priority, assign Agent di divisinya, Pending/Fixed.
-- **Admin** mengelola user, role, divisi, project, kategori, workflow, audit, dan semua tiket.
+- **Admin** mengelola user, role, divisi, project, kategori, audit, dan semua tiket.
 
 Lifecycle: Open → Acknowledged → In Progress → Pending → Fixed → Done.
 
 ## 8. Card Workflow
 
-1. Baca `docs/task-breakdown/sprint-1.md`; setiap US punya satu card BE dan satu card FE.
+1. Baca `docs/task-breakdown/sprint-1.md`; setiap US in-scope punya satu card BE dan satu card FE. Workflow (US-19) out of scope.
 2. Ambil card sesuai owner; jangan ambil card orang lain tanpa konfirmasi TL.
 3. Branch dari `dev`: `<type>/<CARD-ID>-<slug>`.
 4. Implementasi, tulis test, dan jalankan quality gate.
@@ -144,9 +145,11 @@ bun run lint
 bun run format:check
 bun run test
 bun run build
+bun run --cwd apps/api test:integration
+bun run --cwd apps/web test:e2e:live
 ```
 
-Atau sekaligus: `bun run check`.
+Atau sekaligus: `bun run check`. Pasang browser Playwright sekali dengan `bunx playwright install chromium`.
 
 ## 9. First-Day Checklist
 

@@ -1,11 +1,15 @@
 # Sprint 1: Full MVP
 
-Stories: US-01 to US-24  
-Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one FE card per US, in the BA document order.
+Stories: 23 in-scope stories (US-01 to US-24 except US-19)
+Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one FE card per in-scope US, in the BA document order.
 
-**Capacity:** 10 dev-days per engineer, 30 dev-days total. Planned: BE 45.5d, FE 45.5d. See `_index.md` and decision Q-30.
+**Scope:** US-19 Workflow Management is out of scope by `docs/decisions/2026-12-14-us19-workflow-out-of-scope.md`. This board has 23 BE cards and 24 FE cards.
 
-**Ownership:** one FE owner and one BE owner per US, exactly as the BA User Story sheet. Integration is part of the FE card: the FE owner replaces mocks with the real endpoint and proves the AC; the BE owner ships the contract and its tests.
+**Board status:** all 47 in-scope cards are merged to `dev`.
+
+**Capacity:** 10 dev-days per engineer, 30 dev-days total. Planned: BE 41.5d, FE 43.5d. See `_index.md` and decision Q-30.
+
+**Ownership:** one FE owner and one BE owner per in-scope US, exactly as the BA User Story sheet. Integration is part of the FE card: the FE owner replaces mocks with the real endpoint and proves the AC; the BE owner ships the contract and its tests.
 
 ### Backend
 
@@ -29,7 +33,6 @@ Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one F
 | BE-S1-16 | Implement ticket-code monitoring | Exact code lookup with row scope and the generic not-found message. | AC-16.01-05 | Mahes | 1d | ../api-specs/06-tickets.md |
 | BE-S1-17 | Implement logout and revocation | Logout clears the cookie and deletes the session; idempotent; audit. | AC-17.01 | Mahes | 0.5d | ../api-specs/02-authentication.md |
 | BE-S1-18 | Implement audit trail | Append-only audit service, event wiring for auth/ticket/role/master data, Admin query, 24-month cleanup. | AC-18.01-04 | Mahes | 3d | ../api-specs/10-audit.md |
-| BE-S1-19 | Implement workflow engine | Workflow CRUD, activation, ordered evaluation, conditions, assign/notify actions, execution log, dry run, no recursion. | AC-19.01-12 | Mahes | 4d | ../api-specs/08-workflows.md |
 | BE-S1-20 | Implement comments | Append-only comments on a visible ticket, audit; no edit or delete. | AC-20.01-02 | Mahes | 2d | ../api-specs/07-ticket-activity.md |
 | BE-S1-21 | Implement pending and resume | Pending with estimate/range/reason, resume, state guards, notifications, audit. | AC-21.01-04 | Mahes | 2d | ../api-specs/06-tickets.md |
 | BE-S1-22 | Implement fixed action | In Progress to Fixed, block when Pending, notify creator, audit. | AC-22.01-02 | Mahes | 1d | ../api-specs/06-tickets.md |
@@ -59,7 +62,6 @@ Goal: deliver the complete MVP scope in one 10-day sprint, one BE card and one F
 | FE-S1-16 | Build ticket-code search | Floating search bar, modal, code lookup, not-found and no-access messages; wire to BE-S1-16. | AC-16.01-05 | Darrel | 1.5d | ../api-specs/06-tickets.md |
 | FE-S1-17 | Build logout action | Logout control, session clear, redirect to login; wire to BE-S1-17. | AC-17.01 | Azis | 0.5d | ../api-specs/02-authentication.md |
 | FE-S1-18 | Build audit screen | Audit table, date and actor filters, pagination; wire to BE-S1-18. | AC-18.01-04 | Azis | 2d | ../api-specs/10-audit.md |
-| FE-S1-19 | Build workflow screens | Workflow cards, create/edit modal with trigger, conditions, actions, test modal; wire to BE-S1-19. | AC-19.01-12 | Azis | 4d | ../api-specs/08-workflows.md |
 | FE-S1-20 | Build comments | Comment list and submit form on ticket detail; wire to BE-S1-20. | AC-20.01-02 | Darrel | 2d | ../api-specs/07-ticket-activity.md |
 | FE-S1-21 | Build pending and resume UI | Pending modal with estimate/range/reason, resume action, disabled states; wire to BE-S1-21. | AC-21.01-04 | Azis | 1.5d | ../api-specs/06-tickets.md |
 | FE-S1-22 | Build fixed action | Fixed button with pending guard and confirmation; wire to BE-S1-22. | AC-22.01-02 | Darrel | 0.5d | ../api-specs/06-tickets.md |
