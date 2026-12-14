@@ -26,7 +26,7 @@
 
 ## Evidence rules
 
-1. A claim about an AC must point to a screenshot, a live test, an integration test, or a unit test. The AC-to-test matrix is `../review-design/AC-TEST-MATRIX.md`.
+1. A claim about an AC must point to a screenshot, a live test, an integration test, or a unit test. The AC-to-test matrix is kept in the review workspace outside this repository.
 2. A claim about security must point to a file in this folder and the control it cites.
 3. A claim about deployment must point to a command that ran on the target host, not to a local build.
 4. A residual risk must appear in `04-release-gates.md` with a reason and a revisit trigger.

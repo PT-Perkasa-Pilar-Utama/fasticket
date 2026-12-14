@@ -320,12 +320,13 @@ bun run check
 | [Coding Standard](docs/coding-standard/_index.md) | 11 section aturan + enforcement |
 | [Code Review Checklist](docs/code-review-checklist/_index.md) | 7 section, 43 item SEC |
 | [Security Standard](docs/security-standards/_index.md) | Mapping OWASP API Top 10, OWASP Web Top 10, ASVS, dan release gate |
-| [Review Evidence](docs/review-design/AC-TEST-MATRIX.md) | 139 AC -> screenshot + test, laporan re-run live |
 | [Troubleshooting Guide](docs/TROUBLESHOOTING_GUIDE.md) | Gejala dan perbaikan per seam |
 | [Glossary](docs/GLOSSARY.md) | Istilah domain, role, status, workflow, dan istilah teknis |
 | [Decision Log](docs/decisions/_index.md) | 26 keputusan bertanggal |
 | [CLAUDE.md](CLAUDE.md) | File kanonik proyek untuk agent dan kontributor |
 | [AGENTS.md](AGENTS.md) | Adapter yang menunjuk ke CLAUDE.md |
+
+AC screenshots dan AC-to-test matrix disimpan di workspace review di luar repositori. Folder itu tidak di-commit ke `dev` atau `main`.
 
 Dokumen berikut belum ditulis dan tidak diklaim ada: security standard. Dokumen itu masuk backlog dokumentasi setelah card pertama berjalan.
 
