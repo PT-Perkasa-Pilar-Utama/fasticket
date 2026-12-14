@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.3 AS deps
+FROM oven/bun:1.4.5 AS deps
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ WORKDIR /app/apps/api
 ENV NODE_ENV=production
 CMD ["bun", "run", "db:migrate"]
 
-FROM oven/bun:1.4.3 AS runtime
+FROM oven/bun:1.4.5 AS runtime
 
 WORKDIR /app
 
