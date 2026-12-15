@@ -82,7 +82,27 @@ export async function selectActiveDivisionOptions(
     .select({ id: divisions.id, name: divisions.name })
     .from(divisions)
     .where(isNull(divisions.deletedAt))
-    .orderBy(asc(divisions.name));
+    .orderBy(asc(divisions.name), asc(divisions.id));
+}
+
+export async function selectActiveDivisionOptionsPage(
+  page: number,
+  pageSize: number,
+  executor: DbExecutor = db,
+): Promise<{ items: ActiveDivisionRef[]; total: number }> {
+  const whereClause = isNull(divisions.deletedAt);
+  const offset = (page - 1) * pageSize;
+  const [items, totalRows] = await Promise.all([
+    executor
+      .select({ id: divisions.id, name: divisions.name })
+      .from(divisions)
+      .where(whereClause)
+      .orderBy(asc(divisions.name), asc(divisions.id))
+      .limit(pageSize)
+      .offset(offset),
+    executor.select({ total: count() }).from(divisions).where(whereClause),
+  ]);
+  return { items, total: Number(totalRows[0]?.total ?? 0) };
 }
 
 export async function selectDivisionsByIds(

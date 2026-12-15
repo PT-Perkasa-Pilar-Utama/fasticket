@@ -148,3 +148,14 @@ export const TicketAssigneeOptionSchema = Type.Object({
   name: Type.String(),
 });
 export type TicketAssigneeOption = Static<typeof TicketAssigneeOptionSchema>;
+
+export const TicketOptionItemSchema = Type.Object({
+  id: UuidStringSchema,
+  name: Type.String(),
+});
+export type TicketOptionItem = Static<typeof TicketOptionItemSchema>;
+
+export interface TicketOptionsQuery {
+  page?: number;
+  pageSize?: number;
+}

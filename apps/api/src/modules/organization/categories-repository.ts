@@ -85,6 +85,26 @@ export async function selectCategoriesByIds(
     .where(inArray(categories.id, [...ids]));
 }
 
+export async function selectActiveCategoryOptionsPage(
+  page: number,
+  pageSize: number,
+  executor: DbExecutor = db,
+): Promise<{ items: ActiveCategoryRef[]; total: number }> {
+  const whereClause = isNull(categories.deletedAt);
+  const offset = (page - 1) * pageSize;
+  const [items, totalRows] = await Promise.all([
+    executor
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .where(whereClause)
+      .orderBy(asc(categories.name), asc(categories.id))
+      .limit(pageSize)
+      .offset(offset),
+    executor.select({ total: count() }).from(categories).where(whereClause),
+  ]);
+  return { items, total: Number(totalRows[0]?.total ?? 0) };
+}
+
 export const drizzleCategoriesRepository: CategoriesRepository = {
   runInTransaction(fn) {
     return db.transaction((tx) => fn(tx));

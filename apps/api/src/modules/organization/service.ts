@@ -2,21 +2,32 @@ import type { DbExecutor } from "../../shared/db/client";
 import {
   type ActiveCategoryRef,
   selectActiveCategoryById,
+  selectActiveCategoryOptionsPage,
   selectCategoriesByIds,
 } from "./categories-repository";
 import {
   type ActiveDivisionRef,
   selectActiveDivisionById,
   selectActiveDivisionOptions,
+  selectActiveDivisionOptionsPage,
   selectDivisionsByIds,
 } from "./divisions-repository";
-import { selectActiveProjectById, selectProjectsByIds } from "./projects-repository";
+import {
+  selectActiveProjectById,
+  selectActiveProjectOptionsPage,
+  selectProjectsByIds,
+} from "./projects-repository";
 
 export type { ActiveCategoryRef, ActiveDivisionRef };
 
 export interface ActiveEntityRef {
   id: string;
   name: string;
+}
+
+export interface PaginatedActiveOptions {
+  items: ActiveEntityRef[];
+  total: number;
 }
 
 export async function findActiveDivisionById(
@@ -30,6 +41,14 @@ export async function listActiveDivisionOptions(
   executor?: DbExecutor,
 ): Promise<ActiveDivisionRef[]> {
   return selectActiveDivisionOptions(executor);
+}
+
+export async function listActiveDivisionOptionsPage(
+  page: number,
+  pageSize: number,
+  executor?: DbExecutor,
+): Promise<PaginatedActiveOptions> {
+  return selectActiveDivisionOptionsPage(page, pageSize, executor);
 }
 
 export async function findDivisionsByIds(
@@ -47,6 +66,14 @@ export async function findActiveCategoryById(
   return selectActiveCategoryById(id, executor);
 }
 
+export async function listActiveCategoryOptionsPage(
+  page: number,
+  pageSize: number,
+  executor?: DbExecutor,
+): Promise<PaginatedActiveOptions> {
+  return selectActiveCategoryOptionsPage(page, pageSize, executor);
+}
+
 export async function findCategoriesByIds(
   ids: readonly string[],
   executor?: DbExecutor,
@@ -60,6 +87,14 @@ export async function findActiveProjectById(
   executor?: DbExecutor,
 ): Promise<ActiveEntityRef | null> {
   return selectActiveProjectById(id, executor);
+}
+
+export async function listActiveProjectOptionsPage(
+  page: number,
+  pageSize: number,
+  executor?: DbExecutor,
+): Promise<PaginatedActiveOptions> {
+  return selectActiveProjectOptionsPage(page, pageSize, executor);
 }
 
 export async function findProjectsByIds(
