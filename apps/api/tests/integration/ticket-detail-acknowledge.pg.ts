@@ -10,7 +10,7 @@ import {
 } from "../../src/modules/tickets/detail-service";
 import type { Actor } from "../../src/shared/auth";
 import { db } from "../../src/shared/db/client";
-import { auditLogs, tickets } from "../../src/shared/db/schema";
+import { auditLogs, ticketAttachments, tickets } from "../../src/shared/db/schema";
 import { DomainError } from "../../src/shared/errors";
 import { createTicketPgFixtureTracker } from "./ticket-pg-fixtures";
 
@@ -88,6 +88,7 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     const detail = await ticketDetailService.getTicketDetail(fx.creatorActor, fx.ticketId);
     expect(detail.id).toBe(fx.ticketId);
     expect(detail.status).toBe("Open");
+    expect(detail.attachments).toEqual([]);
 
     await expect(
       ticketDetailService.getTicketDetail(fx.outOfScopeUser, fx.ticketId),
@@ -184,5 +185,39 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     expect(row?.status).toBe("Open");
     expect(row?.acknowledgedAt).toBeNull();
     expect(emitted).toHaveLength(0);
+  });
+
+  it("returns safe attachment metadata on detail without leaking storageKey or sha256 (AC-11.02, AC-11.10)", async () => {
+    const [inserted] = await db
+      .insert(ticketAttachments)
+      .values({
+        ticketId: fx.ticketId,
+        uploadedById: fx.creatorActor.userId,
+        originalName: "bukti-error.png",
+        mimeType: "image/png",
+        sizeBytes: 2048,
+        storageKey: `${fx.ticketId}/secret-storage-key.png`,
+        sha256: "a".repeat(64),
+      })
+      .returning({ id: ticketAttachments.id });
+
+    try {
+      const detail = await ticketDetailService.getTicketDetail(fx.creatorActor, fx.ticketId);
+      expect(detail.attachmentCount).toBe(1);
+      expect(detail.attachments).toEqual([
+        {
+          id: inserted?.id ?? "",
+          originalName: "bukti-error.png",
+          mimeType: "image/png",
+          sizeBytes: 2048,
+        },
+      ]);
+      const keys = Object.keys(detail.attachments?.[0] ?? {}).sort();
+      expect(keys).toEqual(["id", "mimeType", "originalName", "sizeBytes"]);
+    } finally {
+      if (inserted?.id) {
+        await db.delete(ticketAttachments).where(eq(ticketAttachments.id, inserted.id));
+      }
+    }
   });
 });

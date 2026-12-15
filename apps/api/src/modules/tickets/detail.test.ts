@@ -98,6 +98,17 @@ function createDetailRoutesHarness() {
     async findAttachmentById(id) {
       return id === ATTACHMENT_ID ? attachmentMeta : null;
     },
+    async findAttachmentsByTicketId(ticketId) {
+      if (ticketId !== PROJECT_TICKET_ID) return [];
+      return [
+        {
+          id: attachmentMeta.id,
+          originalName: attachmentMeta.originalName,
+          mimeType: attachmentMeta.mimeType,
+          sizeBytes: attachmentMeta.sizeBytes,
+        },
+      ];
+    },
   };
 
   const service = createTicketDetailService({
@@ -175,9 +186,10 @@ describe("US-11 Ticket Detail & Attachment Download API", () => {
     expect(body.data.code).toBe("TKT-20260205-0001");
     expect(body.data.project).toBeNull();
     expect(body.data.category.name).toBe("New Email Creation");
+    expect(body.data.attachments).toEqual([]);
   });
 
-  it("returns project-issue ticket detail with project metadata for creator User (AC-11.02)", async () => {
+  it("returns project-issue ticket detail with project and attachment metadata without internal fields (AC-11.02)", async () => {
     const { testApp } = createDetailRoutesHarness();
     const res = await testApp.handle(
       new Request(`http://localhost/api/v1/tickets/${PROJECT_TICKET_ID}`, {
@@ -189,6 +201,23 @@ describe("US-11 Ticket Detail & Attachment Download API", () => {
     expect(body.data.code).toBe("TKT-20260205-0002");
     expect(body.data.project?.name).toBe("New JFAST");
     expect(body.data.attachmentCount).toBe(1);
+    expect(body.data.attachments).toEqual([
+      {
+        id: ATTACHMENT_ID,
+        originalName: "Error Aplikasi X.png",
+        mimeType: "image/png",
+        sizeBytes: 4,
+      },
+    ]);
+    const firstAttachment = body.data.attachments?.[0] as Record<string, unknown>;
+    expect(Object.keys(firstAttachment).sort()).toEqual([
+      "id",
+      "mimeType",
+      "originalName",
+      "sizeBytes",
+    ]);
+    expect(firstAttachment.storageKey).toBeUndefined();
+    expect(firstAttachment.sha256).toBeUndefined();
     expect(body.data.commentCount).toBe(2);
   });
 

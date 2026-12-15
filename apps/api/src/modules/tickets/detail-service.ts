@@ -1,5 +1,10 @@
-import { ERROR_CODES, type TicketDto, type TicketStatus } from "@fasticket/shared";
-import { and, eq, isNull } from "drizzle-orm";
+import {
+  ERROR_CODES,
+  type TicketAttachmentDto,
+  type TicketDto,
+  type TicketStatus,
+} from "@fasticket/shared";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Actor } from "../../shared/auth";
 import { type DbExecutor, db } from "../../shared/db/client";
 import { ticketAttachments, tickets } from "../../shared/db/schema";
@@ -38,6 +43,10 @@ export interface TicketDetailRepository {
     executor?: DbExecutor,
   ): Promise<boolean>;
   findAttachmentById(id: string, executor?: DbExecutor): Promise<AttachmentRecord | null>;
+  findAttachmentsByTicketId(
+    ticketId: string,
+    executor?: DbExecutor,
+  ): Promise<TicketAttachmentDto[]>;
 }
 
 export interface TicketDetailServiceDeps {
@@ -91,6 +100,19 @@ export const drizzleTicketDetailRepository: TicketDetailRepository = {
       .limit(1);
     return rows[0] ?? null;
   },
+
+  async findAttachmentsByTicketId(ticketId, executor = db) {
+    return executor
+      .select({
+        id: ticketAttachments.id,
+        originalName: ticketAttachments.originalName,
+        mimeType: ticketAttachments.mimeType,
+        sizeBytes: ticketAttachments.sizeBytes,
+      })
+      .from(ticketAttachments)
+      .where(eq(ticketAttachments.ticketId, ticketId))
+      .orderBy(asc(ticketAttachments.createdAt), asc(ticketAttachments.id));
+  },
 };
 
 function assertTicketInScope(actor: Actor, ticket: TicketDto | null): TicketDto {
@@ -107,8 +129,9 @@ function assertTicketInScope(actor: Actor, ticket: TicketDto | null): TicketDto 
 export function createTicketDetailService(deps: TicketDetailServiceDeps): TicketDetailService {
   return {
     async getTicketDetail(actor, id) {
-      const ticket = await deps.repository.findTicketDtoById(id);
-      return assertTicketInScope(actor, ticket);
+      const ticket = assertTicketInScope(actor, await deps.repository.findTicketDtoById(id));
+      const attachments = await deps.repository.findAttachmentsByTicketId(ticket.id);
+      return { ...ticket, attachments };
     },
 
     async acknowledgeTicket(actor, id, meta) {
@@ -125,7 +148,8 @@ export function createTicketDetailService(deps: TicketDetailServiceDeps): Ticket
       );
 
       if (decision.isNoop) {
-        return ticket;
+        const attachments = await deps.repository.findAttachmentsByTicketId(ticket.id);
+        return { ...ticket, attachments };
       }
 
       const now = deps.now();
@@ -154,10 +178,13 @@ export function createTicketDetailService(deps: TicketDetailServiceDeps): Ticket
         );
       });
 
-      const refreshed = await deps.repository.findTicketDtoById(id);
+      const [refreshed, attachments] = await Promise.all([
+        deps.repository.findTicketDtoById(id),
+        deps.repository.findAttachmentsByTicketId(id),
+      ]);
       if (!refreshed) throw notFoundError("Tiket tidak ditemukan.");
       await deps.emitStatusChanged({ ticketId: id, from: decision.from, to: decision.to });
-      return refreshed;
+      return { ...refreshed, attachments };
     },
 
     async downloadAttachment(actor, attachmentId) {

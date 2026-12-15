@@ -69,6 +69,9 @@ function createAckHarness(options?: { forceConflict?: boolean }) {
     async findAttachmentById() {
       return null;
     },
+    async findAttachmentsByTicketId() {
+      return [];
+    },
   };
 
   const service = createTicketDetailService({
