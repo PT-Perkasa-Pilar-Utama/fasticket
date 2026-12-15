@@ -1,5 +1,5 @@
 import { TICKET_STATUSES } from "@fasticket/shared";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { DashboardData } from "./api";
 import { StatusIcon } from "./icons";
 export function Summary(props: { data: DashboardData }) {
@@ -59,7 +59,9 @@ export function Divisions(props: { data: DashboardData }) {
           {(row) => <DivisionRow name={row.division.name} count={row.count} max={max()} />}
         </For>
       </div>
-      <DivisionAxis max={max()} />
+      <Show when={props.data.byDivision.length > 0}>
+        <DivisionAxis max={max()} />
+      </Show>
     </section>
   );
 }
