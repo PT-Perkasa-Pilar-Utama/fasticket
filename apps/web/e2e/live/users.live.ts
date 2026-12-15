@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await login(page, (await state()).adminToken);
 });
 
-test("real API paginates 105 persisted users and reaches account 104 (AC-01.01)", async ({
+test("real API paginates at least 105 persisted users and reaches account 104 (AC-01.01)", async ({
   page,
 }) => {
   await page.goto("/users");
@@ -17,6 +17,7 @@ test("real API paginates 105 persisted users and reaches account 104 (AC-01.01)"
   await page.getByLabel("Order", { exact: true }).selectOption("asc");
   await page.getByRole("button", { name: "Apply Filter", exact: true }).click();
   const fixturePage = 15;
+  await page.getByRole("button", { name: `Page ${Math.ceil(total / 7)}`, exact: true }).click();
   await expect(
     page.getByRole("button", { name: `Page ${fixturePage}`, exact: true }),
   ).toBeVisible();
