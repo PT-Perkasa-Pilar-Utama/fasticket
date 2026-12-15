@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { stubAuthenticatedSession } from "./fixtures/session";
-import { createTicketForCopy, verifyCopyToast } from "./fixtures/ticket-copy";
+import { closeCreatedTicket, createTicketForCopy, verifyCopyToast } from "./fixtures/ticket-copy";
 import { stubTickets } from "./fixtures/tickets";
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await stubTickets(page);
 });
 
-test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-08.06-07)", async ({
+test("issue #83 closes created ticket without losing it or changing copy feedback (AC-08.01-04, AC-08.06-07)", async ({
   page,
   context,
 }) => {
@@ -39,7 +39,7 @@ test("create ticket, required destination, code and clipboard (AC-08.01-04, AC-0
   const code = await page.locator(".ticket-code").textContent();
   expect(code).toMatch(/^TKT-\d{8}-\d{4}$/);
   await verifyCopyToast(page, code);
-  await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
+  await closeCreatedTicket(page);
   await expect(
     page.getByRole("row").filter({ hasText: "Pembuatan Email PPU untuk Karyawan Baru" }),
   ).toBeVisible();
