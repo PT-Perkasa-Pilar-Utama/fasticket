@@ -39,7 +39,7 @@ const samples = {
 
 export async function stubPagination(page: Page, resource: keyof typeof samples, size: number) {
   await stubAuthenticatedSession(page);
-  for (const path of ["divisions", "categories", "permissions"]) {
+  for (const path of ["divisions", "categories", "permissions", "ticket-options/categories"]) {
     await page.route(`**/api/v1/${path}**`, (route) => route.fulfill({ json: { data: [] } }));
   }
   await page.route("**/api/v1/notifications/unread-count", (route) =>

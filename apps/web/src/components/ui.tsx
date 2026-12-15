@@ -128,13 +128,18 @@ export function Notice(props: { text: string; error?: boolean }) {
     </Show>
   );
 }
-export function FormFooter(props: { busy?: boolean; onCancel: () => void; submit: string }) {
+export function FormFooter(props: {
+  busy?: boolean;
+  disabled?: boolean;
+  onCancel: () => void;
+  submit: string;
+}) {
   return (
     <footer class="form-footer">
       <button type="button" class="secondary" disabled={props.busy} onClick={props.onCancel}>
         Cancel
       </button>
-      <button type="submit" class="primary" disabled={props.busy}>
+      <button type="submit" class="primary" disabled={props.busy || props.disabled}>
         {props.busy ? "Menyimpan..." : props.submit}
       </button>
     </footer>

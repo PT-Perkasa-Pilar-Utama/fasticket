@@ -61,3 +61,7 @@ See [the recorded owner decision](2026-12-10-us16-monitor-design.md) for the sin
 ## US-20 comments
 
 See [authorization and merge order](2026-12-10-us20-comment-access.md) for the current API gate and BE follow-up, and [Figma copy](2026-12-10-us20-comment-copy.md) for the owner-selected comment labels and timestamp presentation.
+
+## User-form and ticket-option audit fixes
+
+See [the owner decision](2026-12-15-user-form-ticket-options.md) for Figma validation copy, Select Role, the self-role UI guard and the issue #80 FE/BE merge dependency.

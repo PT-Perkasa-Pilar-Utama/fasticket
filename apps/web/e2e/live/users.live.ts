@@ -139,13 +139,13 @@ test("required fields and cancel paths avoid writes; real duplicate errors clear
   await page.getByRole("button", { name: "Add User", exact: true }).click();
   await fillUser(page, "fixture003", "fresh@example.test");
   await page.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("Username sudah terdaftar.");
+  await expect(page.getByRole("alert")).toHaveText("Username was already existed");
   await expect(page.getByLabel("Username", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("fresh@example.test");
   await page.getByLabel("Username", { exact: true }).fill("freshuser");
   await page.getByLabel("Email", { exact: true }).fill("fixture003@example.test");
   await page.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("Email sudah terdaftar.");
+  await expect(page.getByRole("alert")).toHaveText("Email was already existed");
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Username", { exact: true })).toHaveValue("freshuser");
 });

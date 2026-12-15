@@ -1,33 +1,23 @@
 import { Value } from "@sinclair/typebox/value";
 import { createForm } from "@tanstack/solid-form";
-import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For, Show } from "solid-js";
 import { Icon } from "../../components/icon";
 import { Options } from "../../components/options";
 import { Field, FormFooter, Notice } from "../../components/ui";
 import { message } from "../../lib/client";
-import { getOptions } from "../../lib/resources";
 import { responseFields } from "../../lib/response-errors";
-import { type CreatedTicket, createTicket, TicketInput } from "./api";
+import { type CreatedTicket, createTicket, type Input, TicketInput } from "./api";
 import { TicketDialog } from "./dialog";
 import { ticketErrors } from "./model";
+import { createTicketOptions, TicketOptionsNotice } from "./options-state";
 
 export function TicketForm(props: {
   onClose: () => void;
   onCreated: (ticket: CreatedTicket) => void;
 }) {
-  const divisions = createQuery(() => ({
-    queryKey: ["divisions"],
-    queryFn: () => getOptions("divisions"),
-  }));
-  const categories = createQuery(() => ({
-    queryKey: ["categories"],
-    queryFn: () => getOptions("categories"),
-  }));
-  const projects = createQuery(() => ({
-    queryKey: ["project-options"],
-    queryFn: () => getOptions("projects"),
-  }));
+  const divisions = createTicketOptions("divisions");
+  const categories = createTicketOptions("categories");
+  const projects = createTicketOptions("projects");
   const [files, setFiles] = createSignal<File[]>([]);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [error, setError] = createSignal("");
@@ -44,6 +34,7 @@ export function TicketForm(props: {
       projectId: string;
     };
   }) {
+    if (optionsBlocked()) return;
     const fields = await ticketErrors(value, files());
     setErrors(fields);
     setError("");
@@ -51,12 +42,15 @@ export function TicketForm(props: {
     const input = {
       ...value,
       title: value.title.trim(),
-      projectId: value.projectId || undefined,
+      projectId: projects.isError ? undefined : value.projectId || undefined,
     };
     if (!Value.Check(TicketInput, input)) {
       setError("Title: 3-200 characters. Description: maximum 10,000 characters.");
       return;
     }
+    await persist(input);
+  }
+  async function persist(input: Input) {
     setBusy(true);
     try {
       const ticket = await createTicket(input, files());
@@ -81,7 +75,8 @@ export function TicketForm(props: {
     },
     onSubmit: submit,
   }));
-  const optionsError = () => divisions.isError || categories.isError || projects.isError;
+  const optionsError = () => divisions.isError || categories.isError;
+  const optionsBlocked = () => optionsError() || divisions.isPending || categories.isPending;
   return (
     <TicketDialog
       title="Add Ticket"
@@ -97,20 +92,12 @@ export function TicketForm(props: {
       >
         <div class="modal-body">
           <Notice text={error()} error />
-          <Show when={optionsError()}>
-            <Notice text="Daftar pilihan gagal dimuat." error />
-            <button
-              class="secondary"
-              type="button"
-              onClick={() => {
-                void divisions.refetch();
-                void categories.refetch();
-                void projects.refetch();
-              }}
-            >
-              Coba lagi
-            </button>
-          </Show>
+          <TicketOptionsNotice
+            queries={[
+              { kind: "divisions", query: divisions },
+              { kind: "categories", query: categories },
+            ]}
+          />
           <form.Field name="title">
             {(field) => (
               <Field label="Ticket name" required error={errors().title}>
@@ -163,11 +150,19 @@ export function TicketForm(props: {
               {(field) => (
                 <Field label="Project">
                   <select
+                    disabled={projects.isError || projects.isPending}
                     value={field().state.value}
                     onChange={(e) => field().handleChange(e.currentTarget.value)}
                   >
                     <Options items={projects.data} placeholder="Select project" />
                   </select>
+                  <Show when={projects.isPending}>
+                    <small>Memuat project...</small>
+                  </Show>
+                  <TicketOptionsNotice queries={[{ kind: "projects", query: projects }]} />
+                  <Show when={projects.isError}>
+                    <small>Tiket dapat dibuat tanpa project.</small>
+                  </Show>
                 </Field>
               )}
             </form.Field>
@@ -222,13 +217,8 @@ export function TicketForm(props: {
           </div>
         </div>
         <FormFooter
-          busy={
-            busy() ||
-            optionsError() ||
-            divisions.isPending ||
-            categories.isPending ||
-            projects.isPending
-          }
+          busy={busy()}
+          disabled={optionsBlocked()}
           onCancel={props.onClose}
           submit="Create"
         />
