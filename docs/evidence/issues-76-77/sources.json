@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "e1d732e5cb8d77dbf4b7458f52a5b6d26873c97b",
+  "files": [
+    {
+      "path": "apps/web/e2e/fixtures/issue-pagination.ts",
+      "sha256": "15d1f71bdc156b5ce44dfd83da0c7d255dc310fa29a503e9e20700b76606981d"
+    },
+    {
+      "path": "apps/web/e2e/issues-76.spec.ts",
+      "sha256": "367e3b12c46848495fca9e2ace860433807b0a4a3a78b1da506dfdfe6e429b47"
+    },
+    {
+      "path": "apps/web/e2e/issues-77.spec.ts",
+      "sha256": "53606d7a937037abc9e051b09cea88ab7b1fbdba199feb73fee8ea25c98f5d09"
+    },
+    {
+      "path": "apps/web/src/components/pagination-pages.test.ts",
+      "sha256": "af7f55a4fc6134c2c255e82b87cd976348b4d5258e66d538a233abe452f6b77b"
+    },
+    {
+      "path": "apps/web/src/components/pagination-pages.ts",
+      "sha256": "0a2197d4d2bd37d9f1bb15ec7c04debe30ca446a35db9a18d47bbce671516264"
+    },
+    {
+      "path": "apps/web/src/components/pagination.tsx",
+      "sha256": "6de45a7641fa9d519a77a0c7cf095ebb5efafa63b642c24fd57a5409cf8f9204"
+    },
+    {
+      "path": "apps/web/src/components/shell.tsx",
+      "sha256": "bf9946dda356224c405c35c569ad7ac51f73c5ff5085da39c039d639a3edc0a5"
+    },
+    {
+      "path": "apps/web/src/components/ui.tsx",
+      "sha256": "c738affb525e8b0f3d38c96889c709a5c521eb2f4b812048a2b3e09903d1c9d9"
+    },
+    {
+      "path": "apps/web/src/features/dashboard/summary.tsx",
+      "sha256": "5148cdd47e9e9dac32c2b37d828414f7698ab03b11e744a5e04fd962f675c720"
+    },
+    {
+      "path": "apps/web/src/lib/initials.test.ts",
+      "sha256": "95377413987c95a5632247757b96899cf4ec1445b821d6ea9264ebe88af7c7f5"
+    },
+    {
+      "path": "apps/web/src/lib/initials.ts",
+      "sha256": "4e2d6005680a69448e45b496b0919a80ec5ff52683cb96348f82e4b0858e6a26"
+    },
+    {
+      "path": "apps/web/src/styles/controls.css",
+      "sha256": "94e3cb4d82d5df1fa961b4b3dc7c2a8e6214d40dde4ee92efbeda382f254fbe9"
+    }
+  ]
+}

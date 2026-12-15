@@ -4,6 +4,7 @@ import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import Notifications from "../features/notifications/panel";
 import { message } from "../lib/client";
 import { features } from "../lib/feature-routes";
+import { initials } from "../lib/initials";
 import { navigation, routeAllowed } from "../lib/navigation";
 import { queryClient, sessionEnded } from "../lib/query-client";
 import { getSession, logout } from "../lib/session";
@@ -58,7 +59,7 @@ export function Shell(props: RouteSectionProps) {
             onClick={() => setAccount(!account())}
             aria-expanded={account()}
           >
-            <span class="avatar">AP</span>
+            <span class="avatar">{initials(actor.data?.name)}</span>
             <span>
               {actor.data?.name}
               <small>{actor.data?.role.name}</small>

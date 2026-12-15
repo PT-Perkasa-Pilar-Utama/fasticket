@@ -1,0 +1,49 @@
+{
+  "sourceCommit": "44d12d489ee97e726115bfd5f43107d82a27c6a5",
+  "devBase": "bce9cedbb903659fcaab5f247a5961da9cbc121d",
+  "normalization": "CRLF to LF",
+  "scoped": {
+    "startTime": "2026-12-15T03:36:06.765Z",
+    "duration": 11612.157000000001,
+    "expected": 13,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "fullSuite": {
+    "startTime": "2026-12-15T03:30:32.800Z",
+    "duration": 142680.846,
+    "expected": 151,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  },
+  "baselineFE13": {
+    "startTime": "2026-12-15T03:34:11.696Z",
+    "duration": 15654.046,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  },
+  "live": {
+    "startTime": "2026-12-15T03:36:56.219Z",
+    "duration": 6174.964,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "liveCommand": "bun apps/web/e2e/live/run.ts issues-74.live.ts",
+  "hashes": {
+    "apps/web/src/components/options.tsx": "8a4bb67acc37feab9999a63a8bb048467d89160c7f10c5852b991fd8deef267d",
+    "apps/web/src/features/users/form.tsx": "f477fedde549c672e6dac005120fbc3095279c00c983d14436e21898b433b21f",
+    "apps/web/src/features/dashboard/dashboard.css": "cb5c8dd0a5c9c16c45c02bca982656507932e27d71181730ba88b32236d9c741",
+    "apps/web/src/features/dashboard/summary.tsx": "ba8c1115081187a2b6aad615dc49ab4c5903237b11cd598acb7edfdc97f76700",
+    "apps/web/e2e/fixtures/users.ts": "d964a4a33ddf2f32f9265add20e4c9f1d7bfccceaa582f862755f956f9ec34a4",
+    "apps/web/e2e/fixtures/issue-dashboard.ts": "a4125d8e1ce64db77995769e027d10cab8fd7ced4d44ac81444da8d71254239b",
+    "apps/web/e2e/fixtures/status-geometry.ts": "bc281f1625e35481aabb743163328c7f0b58e68ab98d0ca5d8490eb67bbd0361",
+    "apps/web/e2e/issues-73-74.spec.ts": "15892ab8101e2e5b19fe7b572a15feb29786fc35fa22ebb1dcf2133640347b78",
+    "apps/web/e2e/live/issues-74.live.ts": "71cf5cf7b9479aa726694f41c6e80c8334f1a16b6f01d3132426fea29e347df1"
+  }
+}

@@ -1,8 +1,8 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { Option } from "../lib/resources";
 export function Options(props: {
   items?: Option[];
-  placeholder: string;
+  placeholder?: string;
   value?: string;
   current?: Option;
 }) {
@@ -12,9 +12,11 @@ export function Options(props: {
       : props.items;
   return (
     <>
-      <option value="" selected={props.value === undefined ? undefined : props.value === ""}>
-        {props.placeholder}
-      </option>
+      <Show when={props.placeholder !== undefined}>
+        <option value="" selected={props.value === undefined ? undefined : props.value === ""}>
+          {props.placeholder}
+        </option>
+      </Show>
       <For each={items()}>
         {(item) => (
           <option
