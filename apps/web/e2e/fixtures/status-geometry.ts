@@ -1,28 +1,32 @@
 import { expect, type Page } from "@playwright/test";
 
+function measureStatusCards(items: Element[]) {
+  return items.map((card) => {
+    const title = card.querySelector("h3");
+    const label = title?.querySelector("span");
+    const icon = title?.querySelector("svg");
+    const output = card.querySelector("output");
+    if (!title || !label || !icon || !output) throw new Error("Incomplete status card");
+    const c = card.getBoundingClientRect(),
+      l = label.getBoundingClientRect();
+    const i = icon.getBoundingClientRect(),
+      o = output.getBoundingClientRect();
+    return {
+      text: label.textContent,
+      top: c.top,
+      height: c.height,
+      numberTop: o.top,
+      contained: l.left >= c.left && l.right <= c.right && l.top >= c.top && l.bottom <= o.top,
+      fits: label.scrollWidth <= label.clientWidth && title.scrollWidth <= title.clientWidth,
+      aligned: Math.abs(i.top + i.height / 2 - l.top - l.height / 2) < 1,
+    };
+  });
+}
+
 export async function expectStatusGeometry(page: Page) {
-  const cards = await page.locator(".dashboard-status-grid article").evaluateAll((items) =>
-    items.map((card) => {
-      const title = card.querySelector("h3");
-      const label = title?.querySelector("span");
-      const icon = title?.querySelector("svg");
-      const output = card.querySelector("output");
-      if (!title || !label || !icon || !output) throw new Error("Incomplete status card");
-      const c = card.getBoundingClientRect(),
-        l = label.getBoundingClientRect();
-      const i = icon.getBoundingClientRect(),
-        o = output.getBoundingClientRect();
-      return {
-        text: label.textContent,
-        top: c.top,
-        height: c.height,
-        numberTop: o.top,
-        contained: l.left >= c.left && l.right <= c.right && l.top >= c.top && l.bottom <= o.top,
-        fits: label.scrollWidth <= label.clientWidth && title.scrollWidth <= title.clientWidth,
-        aligned: Math.abs(i.top + i.height / 2 - l.top - l.height / 2) < 1,
-      };
-    }),
-  );
+  const cards = await page
+    .locator(".dashboard-status-grid article")
+    .evaluateAll(measureStatusCards);
   expect(cards.map((c) => c.text)).toEqual([
     "All Tickets",
     "Open",
