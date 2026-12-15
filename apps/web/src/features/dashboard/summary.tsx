@@ -10,7 +10,7 @@ export function Summary(props: { data: DashboardData }) {
         <article class="dashboard-total">
           <h3>
             <StatusIcon status="All Tickets" />
-            All Tickets
+            <span>All Tickets</span>
           </h3>
           <output aria-label="Total Tickets">{props.data.total}</output>
         </article>
@@ -19,7 +19,7 @@ export function Summary(props: { data: DashboardData }) {
             <article>
               <h3>
                 <StatusIcon status={status} />
-                {status}
+                <span>{status}</span>
               </h3>
               <output aria-label={status + " tickets"}>{props.data.byStatus[status] ?? 0}</output>
             </article>

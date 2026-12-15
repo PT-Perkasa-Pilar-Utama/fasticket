@@ -4,6 +4,8 @@ import type { Input, User } from "../../src/features/users/api";
 import { userCollection } from "./user-collection";
 
 const roles = [
+  { id: "head", name: "Head of Division" },
+  { id: "agent", name: "Agent" },
   { id: "admin", name: "Admin" },
   { id: "user", name: "User" },
 ];

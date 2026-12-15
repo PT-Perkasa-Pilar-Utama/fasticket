@@ -163,10 +163,10 @@ export function UserForm(props: {
                     onChange={(e) => field().handleChange(e.currentTarget.value)}
                   >
                     <Options
-                      items={roles.data}
+                      items={roles.data?.toSorted((a, b) => a.name.localeCompare(b.name, "en"))}
                       current={props.user?.role}
                       value={field().state.value}
-                      placeholder="User"
+                      placeholder={props.user ? undefined : "Default (User)"}
                     />
                   </select>
                 </Field>
