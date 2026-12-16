@@ -4,6 +4,7 @@ import { Confirm, Toast } from "../../components/feedback";
 import { Icon } from "../../components/icon";
 import { Actions, Field, Notice, PageHeading, Pagination } from "../../components/ui";
 import { message } from "../../lib/client";
+import { endSession } from "../../lib/query-client";
 import { getSession } from "../../lib/session";
 import { deleteRole, listRoles, type Role } from "./api";
 import { RoleForm } from "./form";
@@ -131,7 +132,11 @@ function Roles() {
             role={state().role}
             readonly={state().readonly}
             onClose={() => setForm(undefined)}
-            onSaved={(text) => {
+            onSaved={(text, permissionsChanged) => {
+              if (permissionsChanged && state().role?.id === actor.data?.role.id) {
+                void endSession("Role was Updated");
+                return;
+              }
               setForm(undefined);
               setNotice(text);
               void cache.invalidateQueries({ queryKey: ["roles"] });

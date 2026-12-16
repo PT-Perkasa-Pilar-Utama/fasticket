@@ -1,0 +1,8 @@
+{
+  "actualApiAndPostgres": true,
+  "adminUnchangedRetainsSession": true,
+  "descriptionOnlyRetainsSession": true,
+  "ownPermissionsRevokesSession": true,
+  "successOnLogin": true,
+  "toastExpires": true
+}
