@@ -1,18 +1,17 @@
-import { ERROR_CODES } from "@fasticket/shared";
 import { Value } from "@sinclair/typebox/value";
 import { createForm } from "@tanstack/solid-form";
 import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For, Show } from "solid-js";
 import { Options } from "../../components/options";
 import { Field, FormFooter, Modal, Notice } from "../../components/ui";
-import { message } from "../../lib/client";
 import { getOptions } from "../../lib/resources";
-import { RequestError, responseFields } from "../../lib/response-errors";
 import { type Input, InputSchema, saveUser, type User } from "./api";
 import { initialUser, userErrors, userInput, type Values } from "./model";
 import { PasswordInput } from "./password-input";
+import { userFailure } from "./response";
 export function UserForm(props: {
   user?: User;
+  actorId?: string;
   onClose: () => void;
   onSaved: (text: string) => void;
 }) {
@@ -27,12 +26,14 @@ export function UserForm(props: {
   const [error, setError] = createSignal("");
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [busy, setBusy] = createSignal(false);
+  const self = () => Boolean(props.user && props.user.id === props.actorId);
   async function submit({ value }: { value: Values }) {
     const fields = userErrors(value, Boolean(props.user));
     setErrors(fields);
     setError("");
     if (Object.keys(fields).length) return;
     const input = userInput(value, Boolean(props.user));
+    if (self()) delete input.roleId;
     if (!Value.Check(InputSchema, input)) {
       setError("Periksa format email dan panjang password (8-128 karakter).");
       return;
@@ -45,18 +46,13 @@ export function UserForm(props: {
       await saveUser(input, props.user?.id);
       props.onSaved(props.user ? "User was Updated" : "New User Added");
     } catch (e) {
-      setErrors(responseFields(e));
-      const text = message(e);
-      setError(text);
-      clearDuplicate(e);
+      const failure = userFailure(e);
+      setErrors(failure.fields);
+      setError(failure.summary);
+      if (failure.duplicate) form.setFieldValue(failure.duplicate, "");
     } finally {
       setBusy(false);
     }
-  }
-  function clearDuplicate(error: unknown) {
-    if (!(error instanceof RequestError)) return;
-    if (error.code === ERROR_CODES.DUPLICATE_USERNAME) form.setFieldValue("username", "");
-    if (error.code === ERROR_CODES.DUPLICATE_EMAIL) form.setFieldValue("email", "");
   }
   const form = createForm(() => ({
     defaultValues: initialUser(props.user),
@@ -73,6 +69,7 @@ export function UserForm(props: {
       onClose={props.onClose}
     >
       <form
+        class="user-form"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -159,6 +156,7 @@ export function UserForm(props: {
               {(field) => (
                 <Field label="Role">
                   <select
+                    disabled={self()}
                     value={field().state.value}
                     onChange={(e) => field().handleChange(e.currentTarget.value)}
                   >
@@ -166,9 +164,12 @@ export function UserForm(props: {
                       items={roles.data?.toSorted((a, b) => a.name.localeCompare(b.name, "en"))}
                       current={props.user?.role}
                       value={field().state.value}
-                      placeholder={props.user ? undefined : "Default (User)"}
+                      placeholder={props.user ? undefined : "Select Role"}
                     />
                   </select>
+                  <Show when={self()}>
+                    <small>Tidak dapat mengubah role akun sendiri</small>
+                  </Show>
                 </Field>
               )}
             </form.Field>

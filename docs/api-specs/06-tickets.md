@@ -6,7 +6,7 @@
 **Status:** Draft for review  
 **Phase:** Spec
 
-The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-conventions.md` and `../technical-specs/06-data-model.md` section 6.4 for the state machine.
+The ticket lifecycle and its reference data. Ticket operations use `/api/v1/tickets`; the proposed issue #80 reference operations use `/api/v1/ticket-options`. See `01-conventions.md` and `../technical-specs/06-data-model.md` section 6.4 for the state machine.
 
 ## 6.1 Ticket DTO
 
@@ -281,3 +281,20 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 **Errors:** `NOT_FOUND`, `FORBIDDEN`.
 
 **Traceability:** US-01 to US-05 permission matrix includes ticket Delete; no dedicated ticket-delete AC. `[ASSUMED Q-27]`
+## 6.14 Ticket reference options - issue #80 (BE TODO)
+
+Owner-approved FE contract, recorded in [the audit decision](../decisions/2026-12-15-user-form-ticket-options.md). These operations are not implemented on dev as of that decision. They are a merge/deployment dependency of the FE follow-up, not completed API work. Paths are outside /tickets so they cannot be confused with /tickets/:id.
+
+| GET operation | Access | Purpose |
+| --- | --- | --- |
+| /api/v1/ticket-options/categories | ticket.read OR ticket.create | All Tickets Category filter and New Ticket Category |
+| /api/v1/ticket-options/divisions | ticket.create | New Ticket Destination Division |
+| /api/v1/ticket-options/projects | ticket.create | New Ticket optional Project |
+
+All require an authenticated session. Follow the standard collection query/envelope: page >= 1, pageSize 1-100 (default 20), data containing only { id, name }, and meta { page, pageSize, total, totalPages }. Order by name ASC, id ASC for stable page traversal. Return non-deleted catalog rows; no user, permission, audit or management-only fields. No management read permission is granted or required by these operations.
+
+Use the existing error envelope: 401 UNAUTHENTICATED; 403 FORBIDDEN when the corresponding ticket permission is absent; 422 VALIDATION_ERROR for invalid query; normal service-unavailable behavior on dependency failure. Existing GET /divisions, /categories and /projects retain their management read authorization.
+
+The FE loads independent catalogs with dedicated ticket-options query keys, traverses all returned pages and never falls back to management endpoints. Categories/divisions are required to submit. A failed or pending projects request does not block Create; its select is disabled while unavailable and a failed query omits projectId. A 403 displays "Akses daftar <kategori|divisi tujuan|project> tiket ditolak."; other failures display "Daftar <label> tiket gagal dimuat. Silakan coba lagi.". Project failure also explains "Tiket dapat dibuat tanpa project.". Errors offer manual retry without repeatedly retrying a denied request automatically.
+
+BE deliverables still required: routes/service/repository, permission and pagination validation, only id/name in responses, archive filtering, success/403/401 tests and real FE-to-API/database verification. Do not mark these operations OK or close issue #80 based on FE fixtures.

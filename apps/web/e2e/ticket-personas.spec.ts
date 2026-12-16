@@ -41,7 +41,9 @@ test("Admin cannot create through the normal client even with ticket.create perm
   );
   let posted = false;
   await page.route("**/api/v1/tickets?*", (route) => route.fulfill({ json: { data: [] } }));
-  await page.route("**/api/v1/categories?*", (route) => route.fulfill({ json: { data: [] } }));
+  await page.route("**/api/v1/ticket-options/categories?*", (route) =>
+    route.fulfill({ json: { data: [] } }),
+  );
   await page.route("**/api/v1/tickets", (route) => {
     posted = true;
     return route.fulfill({ status: 500 });

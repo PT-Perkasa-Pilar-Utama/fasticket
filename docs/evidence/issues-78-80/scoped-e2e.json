@@ -1,0 +1,674 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\Darrel\\AppData\\Local\\Temp\\bun-node-c6da4a4d3\\node.exe",
+      "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7880\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "issues-78.spec.ts",
+      "issues-79.spec.ts",
+      "issues-80.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7880\\apps\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7880/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7880/apps/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7880/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7880\\apps\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7880\\apps\\web\\e2e",
+        "snapshotDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7880\\apps\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5174",
+          "viewport": {
+            "width": 1440,
+            "height": 939
+          },
+          "browserName": "chromium",
+          "channel": "chrome",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "issues-78.spec.ts",
+      "file": "issues-78.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Add User duplicate errors sit below the inputs at 1440px (AC-01.11, AC-01.16)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3066,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:53.131Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ef131253564464877051-61b7238a04106c1ba96f",
+          "file": "issues-78.spec.ts",
+          "line": 15,
+          "column": 3
+        },
+        {
+          "title": "Add User duplicate errors sit below the inputs at 390px (AC-01.11, AC-01.16)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1108,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:56.611Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ef131253564464877051-549180174f98e9a52f85",
+          "file": "issues-78.spec.ts",
+          "line": 15,
+          "column": 3
+        },
+        {
+          "title": "issue #78 disables self role but permits profile edits without submitting roleId (AC-01.05, AC-01.06)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 758,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:57.723Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ef131253564464877051-da6622183091fbdf7541",
+          "file": "issues-78.spec.ts",
+          "line": 43,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "issues-79.spec.ts",
+      "file": "issues-79.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "issue #79 tickets-only has no empty sidebar groups at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:58.491Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-d1c66d4a5dec85616848",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 tickets-only has no empty sidebar groups at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 668,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:59.079Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-32f8cdef059ad7299d47",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 projects-only has no empty sidebar groups at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 682,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:11:59.750Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-f596900e807520294f1f",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 projects-only has no empty sidebar groups at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 669,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:00.435Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-26ad76804735fecf208d",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 Admin has no empty sidebar groups at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 787,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:01.107Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-64af9a434fbe20ba65a5",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 Admin has no empty sidebar groups at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 887,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:01.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-075ab017f64452df4981",
+          "file": "issues-79.spec.ts",
+          "line": 28,
+          "column": 5
+        },
+        {
+          "title": "issue #79 loading session has no group heading flash and direct routes stay guarded",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 811,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:02.787Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab3c08014ef7f27ed89d-0d627d64f592f279f3d8",
+          "file": "issues-79.spec.ts",
+          "line": 46,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "issues-80.spec.ts",
+      "file": "issues-80.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "issue #80 tickets-only roles use reference options without management access (AC-08.01, AC-08.04)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:03.608Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-9b07eb26dc9f89fdebab",
+          "file": "issues-80.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "issue #80 project failure 403 permits creation without project (AC-08.04)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1011,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:04.608Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-812f86381186881459ca",
+          "file": "issues-80.spec.ts",
+          "line": 20,
+          "column": 3
+        },
+        {
+          "title": "issue #80 project failure 503 permits creation without project (AC-08.04)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1056,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:05.622Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-35fb66e6e176d8242650",
+          "file": "issues-80.spec.ts",
+          "line": 20,
+          "column": 3
+        },
+        {
+          "title": "issue #80 slow optional projects do not block submit (AC-08.04)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 894,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:06.681Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-da07ca63ec0da242959a",
+          "file": "issues-80.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "issue #80 required option denial blocks submit and recovers with retry (AC-08.07)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1038,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:07.578Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-e843c8b7c409fefd1fbd",
+          "file": "issues-80.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "issue #80 read-only ticket role loads every category option page and applies filter (AC-10.01)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 920,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T09:12:08.618Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "668e380825ad7d06afb8-529dac923fe66cd3d13e",
+          "file": "issues-80.spec.ts",
+          "line": 106,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-15T09:11:51.462Z",
+    "duration": 18599.757,
+    "expected": 16,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

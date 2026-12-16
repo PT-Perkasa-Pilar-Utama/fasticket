@@ -187,6 +187,7 @@ function Users() {
         {(state) => (
           <UserForm
             user={state().user}
+            actorId={actor.data?.id}
             onClose={() => setForm(undefined)}
             onSaved={(text) => {
               setForm(undefined);

@@ -54,7 +54,7 @@ test("issue #74 unique role options and default create (AC-01.02-03, AC-01.13)",
   await page.getByRole("button", { name: "Add User", exact: true }).click();
   const role = page.getByRole("dialog").getByLabel("Role", { exact: true });
   await expect(role.locator("option")).toHaveText([
-    "Default (User)",
+    "Select Role",
     "Admin",
     "Agent",
     "Head of Division",

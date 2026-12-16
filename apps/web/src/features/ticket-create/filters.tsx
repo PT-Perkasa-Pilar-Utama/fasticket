@@ -1,11 +1,10 @@
 import { TICKET_SEARCH_MAX_LENGTH, TICKET_STATUSES } from "@fasticket/shared";
-import { createQuery } from "@tanstack/solid-query";
 import { createSignal, For } from "solid-js";
 import { Icon } from "../../components/icon";
 import { Options } from "../../components/options";
-import { Field, Notice } from "../../components/ui";
-import { getOptions } from "../../lib/resources";
+import { Field } from "../../components/ui";
 import type { TicketFilters } from "./api";
+import { createTicketOptions, TicketOptionsNotice } from "./options-state";
 export function Filters(props: { onApply: (filters: TicketFilters) => void }) {
   const [draft, setDraft] = createSignal<TicketFilters>({
     q: "",
@@ -14,10 +13,7 @@ export function Filters(props: { onApply: (filters: TicketFilters) => void }) {
     sort: "",
     order: "desc",
   });
-  const categories = createQuery(() => ({
-    queryKey: ["categories"],
-    queryFn: () => getOptions("categories"),
-  }));
+  const categories = createTicketOptions("categories");
   return (
     <>
       <form
@@ -76,7 +72,7 @@ export function Filters(props: { onApply: (filters: TicketFilters) => void }) {
           Apply Filter
         </button>
       </form>
-      <Notice text={categories.isError ? "Daftar kategori gagal dimuat." : ""} error />
+      <TicketOptionsNotice queries={[{ kind: "categories", query: categories }]} />
     </>
   );
 }

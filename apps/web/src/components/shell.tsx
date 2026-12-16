@@ -5,7 +5,7 @@ import Notifications from "../features/notifications/panel";
 import { message } from "../lib/client";
 import { features } from "../lib/feature-routes";
 import { initials } from "../lib/initials";
-import { navigation, routeAllowed } from "../lib/navigation";
+import { routeAllowed, visibleNavigation } from "../lib/navigation";
 import { queryClient, sessionEnded } from "../lib/query-client";
 import { getSession, logout } from "../lib/session";
 import { Icon } from "./icon";
@@ -18,6 +18,11 @@ export function Shell(props: RouteSectionProps) {
   const [restoring, setRestoring] = createSignal(false);
   const location = useLocation();
   const allowed = () => routeAllowed(location.pathname, actor.data?.permissions ?? []);
+  const groups = () =>
+    visibleNavigation(
+      actor.data?.permissions ?? [],
+      features.map((feature) => feature.path),
+    );
   onMount(() => {
     const hide = () => setRestoring(true);
     const restore = (event: PageTransitionEvent) => {
@@ -84,23 +89,16 @@ export function Shell(props: RouteSectionProps) {
         </div>
       </header>
       <aside classList={{ sidebar: true, open: mobile() }}>
-        <For each={navigation}>
+        <For each={groups()}>
           {(group) => (
             <section>
               <h2>{group.title}</h2>
               <For each={group.links}>
                 {(link) => (
-                  <Show
-                    when={
-                      actor.data?.permissions.includes(link.permission) &&
-                      (link.path === "/" || features.some((feature) => feature.path === link.path))
-                    }
-                  >
-                    <A href={link.path} activeClass="selected" end onClick={() => setMobile(false)}>
-                      <Icon name={link.icon} />
-                      {link.title}
-                    </A>
-                  </Show>
+                  <A href={link.path} activeClass="selected" end onClick={() => setMobile(false)}>
+                    <Icon name={link.icon} />
+                    {link.title}
+                  </A>
                 )}
               </For>
             </section>

@@ -3,7 +3,7 @@ import { fillUser, login, repository, search, state } from "./helpers";
 
 async function expectDefaultRole(role: Locator) {
   await expect(role.locator("option")).toHaveText([
-    "Default (User)",
+    "Select Role",
     "Admin",
     "Agent",
     "Head of Division",
