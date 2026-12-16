@@ -86,7 +86,7 @@ test("AC-10.04: dropdown order berisi opsi urutan", async ({ page }) => {
     .getByLabel("Order", { exact: true })
     .locator("option")
     .allTextContents();
-  expect(options).toEqual(["Newest First", "Ascending"]);
+  expect(options).toEqual(["Newest First", "Oldest First"]);
 });
 
 test("AC-10.05: kata kunci mempersempit daftar dan q kosong tidak dikirim", async ({ page }) => {
