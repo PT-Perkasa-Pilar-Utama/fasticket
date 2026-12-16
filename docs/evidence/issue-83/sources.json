@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "a89578b77b97afc045a9affec19fa6f886eed525",
+  "files": [
+    {
+      "path": "apps/web/src/features/ticket-create/success.tsx",
+      "sha256": "7e06d3b48dff9eac3f1897335135d334ca1f4b5854efa13861636df0db48805c"
+    },
+    {
+      "path": "apps/web/e2e/ticket-create.spec.ts",
+      "sha256": "333f6dd8f9eb9e3ffa3c45e730ded58f75a214510467149d50efe9f44a2bd1cf"
+    },
+    {
+      "path": "apps/web/e2e/fixtures/ticket-copy.ts",
+      "sha256": "b2e99fb5b6b0589816e75143a6d6f708da25cfb8587eee266614232c21cf508a"
+    }
+  ]
+}

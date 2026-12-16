@@ -43,7 +43,7 @@ export function TicketSuccess(props: { ticket: CreatedTicket; onClose: () => voi
       </dl>
       <footer class="ticket-dialog-footer">
         <button type="button" class="secondary" onClick={props.onClose}>
-          Cancel
+          Close
         </button>
       </footer>
     </TicketDialog>
