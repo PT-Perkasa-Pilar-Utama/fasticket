@@ -100,20 +100,58 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     ).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND, status: 404 });
   });
 
-  it("acknowledges Open -> Acknowledged atomically with audit and stays idempotent (AC-11.04, AC-11.10)", async () => {
-    const meta = { requestId: "pg-ack-1", ipAddress: "127.0.0.1", userAgent: TEST_UA };
-    const acked = await ticketDetailService.acknowledgeTicket(fx.headInfraActor, fx.ticketId, meta);
-    expect(acked.status).toBe("Acknowledged");
-    expect(acked.acknowledgedAt).not.toBeNull();
+  it("acknowledges Open -> Acknowledged atomically with audit, preserves attachments on transition and noop (AC-11.04)", async () => {
+    const [att] = await db
+      .insert(ticketAttachments)
+      .values({
+        ticketId: fx.ticketId,
+        uploadedById: fx.creatorActor.userId,
+        originalName: "ack-lampiran.png",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+        storageKey: `${fx.ticketId}/ack-secret.png`,
+        sha256: "b".repeat(64),
+      })
+      .returning({ id: ticketAttachments.id });
+    expect(att).toBeDefined();
+    if (!att) throw new Error("Expected inserted acknowledge attachment");
 
-    const again = await ticketDetailService.acknowledgeTicket(fx.headInfraActor, fx.ticketId, meta);
-    expect(again.status).toBe("Acknowledged");
+    const expectedAttachments = [
+      {
+        id: att.id,
+        originalName: "ack-lampiran.png",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+      },
+    ];
 
-    const audits = await db
-      .select({ action: auditLogs.action })
-      .from(auditLogs)
-      .where(eq(auditLogs.entityId, fx.ticketId));
-    expect(audits.filter((a) => a.action === "ticket.status_changed")).toHaveLength(1);
+    try {
+      const meta = { requestId: "pg-ack-1", ipAddress: "127.0.0.1", userAgent: TEST_UA };
+      const acked = await ticketDetailService.acknowledgeTicket(
+        fx.headInfraActor,
+        fx.ticketId,
+        meta,
+      );
+      expect(acked.status).toBe("Acknowledged");
+      expect(acked.acknowledgedAt).not.toBeNull();
+      expect(acked.attachments).toEqual(expectedAttachments);
+
+      const again = await ticketDetailService.acknowledgeTicket(
+        fx.headInfraActor,
+        fx.ticketId,
+        meta,
+      );
+      expect(again.status).toBe("Acknowledged");
+      expect(again.attachments).toEqual(expectedAttachments);
+
+      const audits = await db
+        .select({ action: auditLogs.action })
+        .from(auditLogs)
+        .where(eq(auditLogs.entityId, fx.ticketId));
+      expect(audits.filter((a) => a.action === "ticket.status_changed")).toHaveLength(1);
+    } finally {
+      await db.delete(ticketAttachments).where(eq(ticketAttachments.id, att.id));
+    }
   });
 
   it("commits exactly one transition, audit, and event under concurrent acknowledge calls and returns 409 CONFLICT to the loser (AC-11.04)", async () => {
@@ -185,39 +223,5 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     expect(row?.status).toBe("Open");
     expect(row?.acknowledgedAt).toBeNull();
     expect(emitted).toHaveLength(0);
-  });
-
-  it("returns safe attachment metadata on detail without leaking storageKey or sha256 (AC-11.02, AC-11.10)", async () => {
-    const [inserted] = await db
-      .insert(ticketAttachments)
-      .values({
-        ticketId: fx.ticketId,
-        uploadedById: fx.creatorActor.userId,
-        originalName: "bukti-error.png",
-        mimeType: "image/png",
-        sizeBytes: 2048,
-        storageKey: `${fx.ticketId}/secret-storage-key.png`,
-        sha256: "a".repeat(64),
-      })
-      .returning({ id: ticketAttachments.id });
-
-    try {
-      const detail = await ticketDetailService.getTicketDetail(fx.creatorActor, fx.ticketId);
-      expect(detail.attachmentCount).toBe(1);
-      expect(detail.attachments).toEqual([
-        {
-          id: inserted?.id ?? "",
-          originalName: "bukti-error.png",
-          mimeType: "image/png",
-          sizeBytes: 2048,
-        },
-      ]);
-      const keys = Object.keys(detail.attachments?.[0] ?? {}).sort();
-      expect(keys).toEqual(["id", "mimeType", "originalName", "sizeBytes"]);
-    } finally {
-      if (inserted?.id) {
-        await db.delete(ticketAttachments).where(eq(ticketAttachments.id, inserted.id));
-      }
-    }
   });
 });

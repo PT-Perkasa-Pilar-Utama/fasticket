@@ -1,6 +1,6 @@
 import {
   ERROR_CODES,
-  type TicketAttachmentDto,
+  type TicketAttachmentSummary,
   type TicketDto,
   type TicketStatus,
 } from "@fasticket/shared";
@@ -46,7 +46,7 @@ export interface TicketDetailRepository {
   findAttachmentsByTicketId(
     ticketId: string,
     executor?: DbExecutor,
-  ): Promise<TicketAttachmentDto[]>;
+  ): Promise<TicketAttachmentSummary[]>;
 }
 
 export interface TicketDetailServiceDeps {

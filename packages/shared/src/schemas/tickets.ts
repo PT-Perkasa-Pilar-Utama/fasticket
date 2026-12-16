@@ -58,13 +58,13 @@ export const TicketPendingInfoSchema = Type.Object({
   pendingAt: Type.String(),
 });
 
-export const TicketAttachmentDtoSchema = Type.Object({
+export const TicketAttachmentSummarySchema = Type.Object({
   id: UuidStringSchema,
   originalName: Type.String(),
   mimeType: Type.String(),
   sizeBytes: Type.Integer(),
 });
-export type TicketAttachmentDto = Static<typeof TicketAttachmentDtoSchema>;
+export type TicketAttachmentSummary = Static<typeof TicketAttachmentSummarySchema>;
 
 export const TicketDtoSchema = Type.Object({
   id: UuidStringSchema,
@@ -80,7 +80,7 @@ export const TicketDtoSchema = Type.Object({
   assignee: Type.Union([TicketUserRefSchema, Type.Null()]),
   pending: Type.Union([TicketPendingInfoSchema, Type.Null()]),
   attachmentCount: Type.Integer(),
-  attachments: Type.Optional(Type.Array(TicketAttachmentDtoSchema)),
+  attachments: Type.Optional(Type.Array(TicketAttachmentSummarySchema)),
   commentCount: Type.Integer(),
   acknowledgedAt: Type.Union([Type.String(), Type.Null()]),
   fixedAt: Type.Union([Type.String(), Type.Null()]),
