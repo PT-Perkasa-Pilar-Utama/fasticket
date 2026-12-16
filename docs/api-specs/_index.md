@@ -63,6 +63,9 @@ Scope: 23 user stories and 139 acceptance criteria. US-19 Workflow is out of sco
 
 | Operation | Status |
 | --- | --- |
+| GET /api/v1/ticket-options/categories | OK |
+| GET /api/v1/ticket-options/divisions | OK |
+| GET /api/v1/ticket-options/projects | OK |
 | POST /api/v1/tickets | OK |
 | GET /api/v1/tickets | OK |
 | GET /api/v1/tickets/:id | OK |

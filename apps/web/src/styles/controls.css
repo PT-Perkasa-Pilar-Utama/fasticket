@@ -98,6 +98,9 @@ textarea {
   resize: vertical;
   min-height: 90px;
 }
+.user-form input[aria-invalid="true"] {
+  border-color: #dc2626;
+}
 .field-error {
   color: #dc2626;
 }
@@ -149,6 +152,8 @@ tr:last-child td {
 }
 .pagination nav {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   color: #0b0f19;

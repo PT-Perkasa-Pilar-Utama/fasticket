@@ -1,0 +1,154 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\Darrel\\.bun\\bin\\bun.exe",
+      "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.live.config.ts",
+      "issues-74.live.ts"
+    ],
+    "configFile": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\playwright.live.config.ts",
+    "rootDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/e2e/live",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/test-results/live",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/e2e/live",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.live.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\test-results\\live",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\e2e\\live",
+        "snapshotDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\e2e\\live",
+        "testIgnore": [],
+        "testMatch": "**/*.live.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:6174",
+          "viewport": {
+            "width": 1440,
+            "height": 939
+          },
+          "browserName": "chromium",
+          "channel": "chrome",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/live-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "issues-74.live.ts",
+      "file": "issues-74.live.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "issue #74 defaults User and persists explicit role edit through API/database (AC-01.02-03, AC-01.05-06, AC-01.13)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:36:58.052Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fda55b5af0c3c49796e0-0017c2b51f759fa733e5",
+          "file": "issues-74.live.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-15T03:36:56.219Z",
+    "duration": 6174.964,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

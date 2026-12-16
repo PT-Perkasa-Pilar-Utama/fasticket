@@ -19,6 +19,16 @@ export async function createTicketForCopy(page: Page) {
   await expect(page.getByRole("heading", { name: "Ticket created" })).toBeVisible();
 }
 
+export async function closeCreatedTicket(page: Page) {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Ticket created", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeVisible();
+  await page.screenshot({ path: "../../docs/evidence/issue-83/success-close.png", fullPage: true });
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 export async function verifyCopyToast(page: Page, code: string | null) {
   const dialogBeforeCopy = await page.getByRole("dialog").boundingBox();
   await page.getByRole("button", { name: "Copy", exact: true }).click();

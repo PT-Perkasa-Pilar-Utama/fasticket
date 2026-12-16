@@ -1,0 +1,60 @@
+{
+  "command": "bun run --cwd apps/web test:e2e:live issues-78.live.ts issues-74.live.ts users.live.ts",
+  "checkout": {
+    "head": "4af810394a3e4bb164f7a16a00da021716889521",
+    "workingTree": "M docs/evidence/FE-S1-01-live-edit.png\n M docs/evidence/FE-S1-01-live-pagination.png\n?? docs/evidence/issues-78-80/"
+  },
+  "database": "PostgreSQL 17, invocation-owned Compose project under exclusive Docker lock",
+  "authBoundary": "Real PostgreSQL cookie sessions and production auth/me, feature routes and authorization.",
+  "stats": {
+    "startTime": "2026-12-15T09:18:24.033Z",
+    "duration": 17512.628,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "tests": [
+    {
+      "title": "issue #74 defaults User and persists explicit role edit through API/database (AC-01.02-03, AC-01.05-06, AC-01.13)",
+      "status": "passed",
+      "durationMs": 3154
+    },
+    {
+      "title": "issue #78 real self profile edit omits roleId and retains the Admin session (AC-01.05, AC-01.06)",
+      "status": "passed",
+      "durationMs": 1508
+    },
+    {
+      "title": "issue #78 real role edit revokes only the other user's sessions and audits the update (AC-01.06)",
+      "status": "passed",
+      "durationMs": 1577
+    },
+    {
+      "title": "real API paginates at least 105 persisted users and reaches account 104 (AC-01.01)",
+      "status": "passed",
+      "durationMs": 936
+    },
+    {
+      "title": "create, reload, edit and delete persist through real Users routes with audit and revocation (AC-01.02-03, AC-01.05-06, AC-01.08-09, AC-01.13)",
+      "status": "passed",
+      "durationMs": 3949
+    },
+    {
+      "title": "required fields and cancel paths avoid writes; real duplicate errors clear only their field (AC-01.04, AC-01.07, AC-01.10-11, AC-01.15-16)",
+      "status": "passed",
+      "durationMs": 1683
+    },
+    {
+      "title": "real backend rejects self deletion and both ticket creator/assignee deletion links (AC-01.12, AC-01.14)",
+      "status": "passed",
+      "durationMs": 1314
+    },
+    {
+      "title": "persisted User session is denied by both UI and real Users permission middleware (AC-01.01)",
+      "status": "passed",
+      "durationMs": 504
+    }
+  ]
+}

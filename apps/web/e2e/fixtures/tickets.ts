@@ -55,13 +55,13 @@ export async function stubTickets(page: Page) {
       ...state.tickets.map((ticket) => ticket.category.name),
     ]),
   ].map((name) => ({ id: name, name }));
-  await page.route("**/api/v1/categories?*", (route) =>
+  await page.route("**/api/v1/ticket-options/categories?*", (route) =>
     route.fulfill({ json: { data: categories } }),
   );
-  await page.route("**/api/v1/divisions?*", (route) =>
+  await page.route("**/api/v1/ticket-options/divisions?*", (route) =>
     route.fulfill({ json: { data: [{ id: "it", name: "Infrastructure" }] } }),
   );
-  await page.route("**/api/v1/projects?*", (route) =>
+  await page.route("**/api/v1/ticket-options/projects?*", (route) =>
     route.fulfill({ json: { data: [{ id: "PRJ-001", name: "JFAST" }] } }),
   );
   await page.route("**/api/v1/tickets**", (route) =>

@@ -1,5 +1,5 @@
 import * as Dialog from "@kobalte/core/dialog";
-import { createEffect, createSignal, createUniqueId, For, type JSX, onMount, Show } from "solid-js";
+import { createEffect, createSignal, createUniqueId, type JSX, onMount, Show } from "solid-js";
 import { Icon } from "./icon";
 
 export function Modal(props: {
@@ -128,61 +128,21 @@ export function Notice(props: { text: string; error?: boolean }) {
     </Show>
   );
 }
-export function FormFooter(props: { busy?: boolean; onCancel: () => void; submit: string }) {
+export function FormFooter(props: {
+  busy?: boolean;
+  disabled?: boolean;
+  onCancel: () => void;
+  submit: string;
+}) {
   return (
     <footer class="form-footer">
       <button type="button" class="secondary" disabled={props.busy} onClick={props.onCancel}>
         Cancel
       </button>
-      <button type="submit" class="primary" disabled={props.busy}>
+      <button type="submit" class="primary" disabled={props.busy || props.disabled}>
         {props.busy ? "Menyimpan..." : props.submit}
       </button>
     </footer>
   );
 }
-export function Pagination(props: {
-  page: number;
-  total: number;
-  size: number;
-  onPage: (page: number) => void;
-}) {
-  const pages = () => Math.max(1, Math.ceil(props.total / props.size));
-  return (
-    <div class="pagination">
-      <span>
-        Showing {props.total ? (props.page - 1) * props.size + 1 : 0}-
-        {Math.min(props.page * props.size, props.total)} of {props.total} records
-      </span>
-      <nav aria-label="Pagination">
-        <button
-          type="button"
-          class="secondary"
-          disabled={props.page <= 1}
-          onClick={() => props.onPage(props.page - 1)}
-        >
-          Previous
-        </button>
-        <For each={Array.from({ length: pages() }, (_, i) => i + 1)}>
-          {(page) => (
-            <button
-              type="button"
-              aria-label={`Page ${page}`}
-              aria-current={page === props.page ? "page" : undefined}
-              onClick={() => props.onPage(page)}
-            >
-              {page}
-            </button>
-          )}
-        </For>
-        <button
-          type="button"
-          class="secondary"
-          disabled={props.page >= pages()}
-          onClick={() => props.onPage(props.page + 1)}
-        >
-          next
-        </button>
-      </nav>
-    </div>
-  );
-}
+export { Pagination } from "./pagination";

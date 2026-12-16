@@ -6,7 +6,7 @@
 **Status:** Draft for review  
 **Phase:** Spec
 
-The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-conventions.md` and `../technical-specs/06-data-model.md` section 6.4 for the state machine.
+The ticket lifecycle and its reference data. Ticket operations use `/api/v1/tickets`; ticket reference option operations use `/api/v1/ticket-options`. See `01-conventions.md` and `../technical-specs/06-data-model.md` section 6.4 for the state machine.
 
 ## 6.1 Ticket DTO
 
@@ -25,6 +25,7 @@ The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-convent
 | assignee | object or null | `{ id, name, username }` |
 | pending | object or null | `{ estimate, range, reason, pendingAt }` |
 | attachmentCount | integer | |
+| attachments | array (detail only) | `[{ id, originalName, mimeType, sizeBytes }]`; included on `GET /api/v1/tickets/:id` and `POST /api/v1/tickets/:id/acknowledge` (`[]` when empty), omitted on list responses; never exposes `storageKey` or `sha256` |
 | commentCount | integer | |
 | acknowledgedAt, fixedAt, doneAt | timestamp or null | |
 | createdAt, updatedAt | timestamp | |
@@ -104,7 +105,7 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Access:** `ticket.read`; row scope applies.
 
-**Behavior:** load ticket, category, project, divisions, creator, assignee, counts. Return 404 when the row is outside scope, to avoid revealing existence. No status change on read; the UI calls acknowledge when a Head of Division opens an Open ticket (AC-11.04).
+**Behavior:** load ticket, category, project, divisions, creator, assignee, counts, and attachment metadata (`id`, `originalName`, `mimeType`, `sizeBytes`, ordered by upload time; empty array when none; never exposes `storageKey` or `sha256`). Return 404 when the row is outside scope, to avoid revealing existence. No status change on read; the UI calls acknowledge when a Head of Division opens an Open ticket (AC-11.04).
 
 **Output:** `200` Ticket DTO.
 
@@ -280,3 +281,24 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 **Errors:** `NOT_FOUND`, `FORBIDDEN`.
 
 **Traceability:** US-01 to US-05 permission matrix includes ticket Delete; no dedicated ticket-delete AC. `[ASSUMED Q-27]`
+## 6.14 Ticket reference options (`GET /api/v1/ticket-options/{categories,divisions,projects}`)
+
+Owner-approved contract recorded in [the audit decision](../decisions/2026-12-15-user-form-ticket-options.md). Paths live under `/api/v1/ticket-options` so they cannot be confused with `/api/v1/tickets/:id`.
+
+| GET operation | Access | Purpose |
+| --- | --- | --- |
+| `/api/v1/ticket-options/categories` | `ticket.read` OR `ticket.create` | All Tickets Category filter and New Ticket Category |
+| `/api/v1/ticket-options/divisions` | `ticket.create` | New Ticket Destination Division |
+| `/api/v1/ticket-options/projects` | `ticket.create` | New Ticket optional Project |
+
+**Input (query):** standard integer collection pagination (`page >= 1` default `1`, `pageSize` `1` to `100` default `20`). Unknown query keys or fractional numbers return `422 VALIDATION_ERROR`.
+
+**Behavior:** require an authenticated session, verify the corresponding ticket permission(s), read active non-deleted catalog rows (`deleted_at IS NULL`) through the Organization module public service ordered deterministically by `name ASC, id ASC` for stable page traversal, and return only `{ id, name }` per row with standard collection `meta { page, pageSize, total, totalPages }`. No user, permission, audit, or management-only fields are returned, and no management read permission (`division.read`, `category.read`, `project.read`) is granted or required. Existing `GET /api/v1/divisions`, `GET /api/v1/categories`, and `GET /api/v1/projects` retain their management read authorization.
+
+**Client handling:** the FE loads independent catalogs with dedicated ticket-options query keys, traverses all returned pages, and never falls back to management endpoints. Categories and divisions are required to submit. A failed or pending projects request does not block Create; its select is disabled while unavailable and a failed query omits `projectId`. A `403` displays "Akses daftar `<kategori|divisi tujuan|project>` tiket ditolak."; other failures display "Daftar `<label>` tiket gagal dimuat. Silakan coba lagi.". Project failure also explains "Tiket dapat dibuat tanpa project.". Errors offer manual retry without repeatedly retrying a denied request automatically.
+
+**Output:** `200` with `{ data: [{ id, name }], meta: { page, pageSize, total, totalPages } }`.
+
+**Errors:** `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `422 VALIDATION_ERROR`, and normal service-unavailable behavior on dependency failure.
+
+**Traceability:** US-08, US-09, US-10; AC-08.01, AC-08.04, AC-09.01, AC-10.01; issue #80.

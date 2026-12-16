@@ -26,6 +26,7 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 12px;
+  grid-auto-rows: 1fr;
   margin-bottom: 20px;
 }
 .dashboard-status-grid article {
@@ -42,9 +43,14 @@
   gap: 32px;
 }
 .dashboard-status-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 16px;
   font-weight: 600;
+  line-height: 22px;
   margin: 0;
+  min-width: 0;
 }
 .dashboard-status-grid output {
   margin: 0;
@@ -86,6 +92,14 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.dashboard-status-grid h3 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-status-grid h3 svg {
+  flex-shrink: 0;
+}
+
 .dashboard-bar-track {
   border-left: 1px solid #cbd5e1;
   background: repeating-linear-gradient(
@@ -169,12 +183,15 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-@media (max-width: 1200px) {
+@media (max-width: 1679px) {
   .dashboard-status-grid {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   }
 }
 @media (max-width: 800px) {
+  .dashboard-status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
   .dashboard-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -185,12 +202,6 @@
   .dashboard-status-grid article {
     padding: 16px;
   }
-}
-
-.dashboard-status-grid h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .dashboard-bar-track meter {

@@ -1,0 +1,495 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\Darrel\\AppData\\Local\\Temp\\bun-node-c6da4a4d3\\node.exe",
+      "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "issues-76.spec.ts",
+      "issues-77.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\e2e",
+        "snapshotDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374\\apps\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5174",
+          "viewport": {
+            "width": 1440,
+            "height": 939
+          },
+          "browserName": "chromium",
+          "channel": "chrome",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "issues-76.spec.ts",
+      "file": "issues-76.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "issue #76 tickets bounds 84-page navigation at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:55.022Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-69483d3a40b4d091cf48",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 tickets bounds 84-page navigation at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 676,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:56.393Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-bfd9dbe9f294321408ce",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 users bounds 84-page navigation at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 655,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:57.071Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-b5b151b0944ec134ee17",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 users bounds 84-page navigation at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 676,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:57.728Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-99ccea08d47e435f8dbe",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 roles bounds 84-page navigation at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 638,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:58.406Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-3c9ea317e9d974d6b68e",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 roles bounds 84-page navigation at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 659,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:59.046Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-226eb732eaad2cc98c43",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 audit bounds 84-page navigation at 1440px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 665,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:30:59.707Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-d1e694d3d73aa9640c1a",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        },
+        {
+          "title": "issue #76 audit bounds 84-page navigation at 390px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 663,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:31:00.374Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0010a6058c57cac59f9f-65d4c232e8db6f5a77ad",
+          "file": "issues-76.spec.ts",
+          "line": 26,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "issues-77.spec.ts",
+      "file": "issues-77.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "issue #77 B1 topbar uses the signed-in name \"Budi Santoso\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 395,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:31:01.044Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "708abdc29b988d668142-a31b594ea8d88e64c36c",
+          "file": "issues-77.spec.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "issue #77 B1 topbar uses the signed-in name \"  \"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:31:01.442Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "708abdc29b988d668142-edbe8abebb0d9ce5de25",
+          "file": "issues-77.spec.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "issue #77 B2 empty divisions hide the axis; populated divisions keep their scale (AC-15.01)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 815,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T04:31:01.854Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "708abdc29b988d668142-0c730e5afe2cafe011ab",
+          "file": "issues-77.spec.ts",
+          "line": 30,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-15T04:30:54.298Z",
+    "duration": 8683.181999999999,
+    "expected": 11,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

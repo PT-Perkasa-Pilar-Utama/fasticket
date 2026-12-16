@@ -1,0 +1,127 @@
+{
+  "sourceCommit": "4af810394a3e4bb164f7a16a00da021716889521",
+  "base": "f9ca55e7e5a6e6b102a6af986f11ed4f9c9b2412",
+  "uiCommit": "0565702",
+  "files": [
+    {
+      "path": "apps/web/e2e/fixtures/issue-pagination.ts",
+      "sha256": "a4b3bbdb56d7e1205ca47cdb075e77f1a14bfc2f72d9d56c6b62dcaec4a8d6e1"
+    },
+    {
+      "path": "apps/web/e2e/fixtures/ticket-options.ts",
+      "sha256": "601482963a7beceb1029eef0fc6db862aba831835db4dc9ba11730a2087b6566"
+    },
+    {
+      "path": "apps/web/e2e/fixtures/tickets.ts",
+      "sha256": "8860ea166612c5b35ce133cda3ccf8bfed33e6bf9d87f33334dcd087d5dca3e4"
+    },
+    {
+      "path": "apps/web/e2e/fixtures/user-validation.ts",
+      "sha256": "a009be4eaa6fed97341f73d66652dc030c1b6368279c0f13ce7df257e8e9d017"
+    },
+    {
+      "path": "apps/web/e2e/issues-73-74.spec.ts",
+      "sha256": "1b0df2baf97e8089fc67c3a8dcb2566d88b494dcff3b62c750be69a979a943a9"
+    },
+    {
+      "path": "apps/web/e2e/issues-78.spec.ts",
+      "sha256": "7f3426d9280c856fef86be66ed13dc740e906c37804cce07e2435fbfc418604d"
+    },
+    {
+      "path": "apps/web/e2e/issues-79.spec.ts",
+      "sha256": "3253e5e13938f3162f1845a95456047b8d3c83ef6fdd1e500b6ae46c05402a76"
+    },
+    {
+      "path": "apps/web/e2e/issues-80.spec.ts",
+      "sha256": "bb85b9f2543483ecdbd522be20c2d3aa6c055ed6b903bc4a414c7a3756ca601f"
+    },
+    {
+      "path": "apps/web/e2e/live/issues-74.live.ts",
+      "sha256": "f605af8685882d53712ef8f5ae04b884f6ea23959f4386d5fd90a800208f8ef2"
+    },
+    {
+      "path": "apps/web/e2e/live/issues-78.live.ts",
+      "sha256": "ddd8e5084d9ea48af6e9abdb669ddb000f53495f05b9947e4c96117508b811f8"
+    },
+    {
+      "path": "apps/web/e2e/live/users.live.ts",
+      "sha256": "13bc880ff7829a78881e5d4e1817b31ae8de79e2cd55ae5c9121f6851c71e3ae"
+    },
+    {
+      "path": "apps/web/e2e/ticket-personas.spec.ts",
+      "sha256": "ff00c23cd952fea6490941b552e6b8043bb1801a557d09b25c381533297d8045"
+    },
+    {
+      "path": "apps/web/e2e/users.spec.ts",
+      "sha256": "ce16028905ede15dbede0a9225a0e00a1391901ea2f770c009df4dbeb8b45f9a"
+    },
+    {
+      "path": "apps/web/src/components/shell.tsx",
+      "sha256": "1e678e3ce0486dafbd9c8ff28f8ba972d4ff5f57ac564777f9c0668cf92f8c3a"
+    },
+    {
+      "path": "apps/web/src/components/ui.tsx",
+      "sha256": "1bc8ec9b3fd68f1984ceb20beb9d28d862da4e3d9363df25b6d2a2869ac43b4d"
+    },
+    {
+      "path": "apps/web/src/features/ticket-create/filters.tsx",
+      "sha256": "6142db8566e6f481d153b383222f8c76a18ae7e7af62c11dcb1221ade0463f6d"
+    },
+    {
+      "path": "apps/web/src/features/ticket-create/form.tsx",
+      "sha256": "d4d41ee86f8b14e9ef24c1325dfecc408db6e632bdf38c0c6075c4080241bbea"
+    },
+    {
+      "path": "apps/web/src/features/ticket-create/options-api.ts",
+      "sha256": "d19f01a86fe517629d119a9d8461f6df20b066832a591273e341159c8e9ececd"
+    },
+    {
+      "path": "apps/web/src/features/ticket-create/options-state.tsx",
+      "sha256": "fcd4b1d8959100c82d0fae3c6e9e835a7aa0393ad64d1d21ab19763d0bdbf7e7"
+    },
+    {
+      "path": "apps/web/src/features/users/form.tsx",
+      "sha256": "8908668e55542ec1e905c91d736884e81c8197804d628e1f134292c95bfeaaea"
+    },
+    {
+      "path": "apps/web/src/features/users/response.test.ts",
+      "sha256": "0dd0b415ed2b3d507556295b18325ed57865c8d13f3156a5e9c855ed914f027e"
+    },
+    {
+      "path": "apps/web/src/features/users/response.ts",
+      "sha256": "d5a9e727bb30030cde98665bc7e7afef10626765bb67225f8b616b5427b750d6"
+    },
+    {
+      "path": "apps/web/src/features/users/route.tsx",
+      "sha256": "119670456ad013e3cbec6a42595e9deef106561463ea304d59c985e0188e0e03"
+    },
+    {
+      "path": "apps/web/src/lib/navigation.test.ts",
+      "sha256": "a43cdbec73de3619b135483e4e1af8e00f7f4420b6cba821bf9072258f79a3b2"
+    },
+    {
+      "path": "apps/web/src/lib/navigation.ts",
+      "sha256": "71ce31ea50e60915fd2a69d681e4e602f8a815e21bcc01ff4b75fa796ee8d0a4"
+    },
+    {
+      "path": "apps/web/src/styles/controls.css",
+      "sha256": "6b238921ffb22b5281db4c317ce19baaea0ab70ad0186703745eb74cd1258100"
+    },
+    {
+      "path": "docs/api-specs/06-tickets.md",
+      "sha256": "429fb2667d395f2e2b03f262cc363a2e4f818b906732feae95975468235d426c"
+    },
+    {
+      "path": "docs/api-specs/_index.md",
+      "sha256": "719477d249f036d635d80f628a7dc231f8af2109d6d4916f66fb408be70f2235"
+    },
+    {
+      "path": "docs/decisions/2026-12-15-user-form-ticket-options.md",
+      "sha256": "3e70bd3f4d9cdf9a32dc8ebd1211d84b6eedea300bde99c8548527dd99e2f5bf"
+    },
+    {
+      "path": "docs/decisions/_index.md",
+      "sha256": "a26f9a633933c0f48335fb76040f11ef1768e4877945adb146a104069f59b0da"
+    }
+  ]
+}

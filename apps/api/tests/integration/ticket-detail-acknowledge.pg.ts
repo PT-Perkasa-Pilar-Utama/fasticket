@@ -10,7 +10,7 @@ import {
 } from "../../src/modules/tickets/detail-service";
 import type { Actor } from "../../src/shared/auth";
 import { db } from "../../src/shared/db/client";
-import { auditLogs, tickets } from "../../src/shared/db/schema";
+import { auditLogs, ticketAttachments, tickets } from "../../src/shared/db/schema";
 import { DomainError } from "../../src/shared/errors";
 import { createTicketPgFixtureTracker } from "./ticket-pg-fixtures";
 
@@ -88,6 +88,7 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     const detail = await ticketDetailService.getTicketDetail(fx.creatorActor, fx.ticketId);
     expect(detail.id).toBe(fx.ticketId);
     expect(detail.status).toBe("Open");
+    expect(detail.attachments).toEqual([]);
 
     await expect(
       ticketDetailService.getTicketDetail(fx.outOfScopeUser, fx.ticketId),
@@ -99,20 +100,58 @@ describe("PostgreSQL integration: ticket detail and acknowledge (BE-S1-11)", () 
     ).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND, status: 404 });
   });
 
-  it("acknowledges Open -> Acknowledged atomically with audit and stays idempotent (AC-11.04, AC-11.10)", async () => {
-    const meta = { requestId: "pg-ack-1", ipAddress: "127.0.0.1", userAgent: TEST_UA };
-    const acked = await ticketDetailService.acknowledgeTicket(fx.headInfraActor, fx.ticketId, meta);
-    expect(acked.status).toBe("Acknowledged");
-    expect(acked.acknowledgedAt).not.toBeNull();
+  it("acknowledges Open -> Acknowledged atomically with audit, preserves attachments on transition and noop (AC-11.04)", async () => {
+    const [att] = await db
+      .insert(ticketAttachments)
+      .values({
+        ticketId: fx.ticketId,
+        uploadedById: fx.creatorActor.userId,
+        originalName: "ack-lampiran.png",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+        storageKey: `${fx.ticketId}/ack-secret.png`,
+        sha256: "b".repeat(64),
+      })
+      .returning({ id: ticketAttachments.id });
+    expect(att).toBeDefined();
+    if (!att) throw new Error("Expected inserted acknowledge attachment");
 
-    const again = await ticketDetailService.acknowledgeTicket(fx.headInfraActor, fx.ticketId, meta);
-    expect(again.status).toBe("Acknowledged");
+    const expectedAttachments = [
+      {
+        id: att.id,
+        originalName: "ack-lampiran.png",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+      },
+    ];
 
-    const audits = await db
-      .select({ action: auditLogs.action })
-      .from(auditLogs)
-      .where(eq(auditLogs.entityId, fx.ticketId));
-    expect(audits.filter((a) => a.action === "ticket.status_changed")).toHaveLength(1);
+    try {
+      const meta = { requestId: "pg-ack-1", ipAddress: "127.0.0.1", userAgent: TEST_UA };
+      const acked = await ticketDetailService.acknowledgeTicket(
+        fx.headInfraActor,
+        fx.ticketId,
+        meta,
+      );
+      expect(acked.status).toBe("Acknowledged");
+      expect(acked.acknowledgedAt).not.toBeNull();
+      expect(acked.attachments).toEqual(expectedAttachments);
+
+      const again = await ticketDetailService.acknowledgeTicket(
+        fx.headInfraActor,
+        fx.ticketId,
+        meta,
+      );
+      expect(again.status).toBe("Acknowledged");
+      expect(again.attachments).toEqual(expectedAttachments);
+
+      const audits = await db
+        .select({ action: auditLogs.action })
+        .from(auditLogs)
+        .where(eq(auditLogs.entityId, fx.ticketId));
+      expect(audits.filter((a) => a.action === "ticket.status_changed")).toHaveLength(1);
+    } finally {
+      await db.delete(ticketAttachments).where(eq(ticketAttachments.id, att.id));
+    }
   });
 
   it("commits exactly one transition, audit, and event under concurrent acknowledge calls and returns 409 CONFLICT to the loser (AC-11.04)", async () => {

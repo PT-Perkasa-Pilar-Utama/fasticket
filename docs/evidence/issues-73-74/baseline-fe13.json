@@ -1,0 +1,558 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\Darrel\\AppData\\Local\\Temp\\bun-node-c6da4a4d3\\node.exe",
+      "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "fe-13.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374-base/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374-base/apps/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/Darrel/Documents/Magang PT Perkasa Pilar Utama/Project Internal Ticketing Support System/node_modules/.cache/q7374-base/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e",
+        "snapshotDir": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:5174",
+          "viewport": {
+            "width": 1440,
+            "height": 939
+          },
+          "browserName": "chromium",
+          "channel": "chrome",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "fe-13.spec.ts",
+      "file": "fe-13.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AC-13.01 the destination Head of Division picks an active Agent of the division without user.read",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1741,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:13.066Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-850d979d91ba7d4487da",
+          "file": "fe-13.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "AC-13.02 the ticket moves to In Progress after the assignment",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 769,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:15.248Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-fbfce85f1675c5a20f10",
+          "file": "fe-13.spec.ts",
+          "line": 135,
+          "column": 1
+        },
+        {
+          "title": "AC-13.01 Admin can assign a member",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 740,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:16.020Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-9f697e1361a30d641a8d",
+          "file": "fe-13.spec.ts",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "AC-13.01 Agent of Infrastructure does not get the assignment panel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 719,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:16.763Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-aaf9058cd1cd286f8801",
+          "file": "fe-13.spec.ts",
+          "line": 160,
+          "column": 3
+        },
+        {
+          "title": "AC-13.01 User of Infrastructure does not get the assignment panel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 598,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:17.485Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-89921a4021e0abaa4fc3",
+          "file": "fe-13.spec.ts",
+          "line": 160,
+          "column": 3
+        },
+        {
+          "title": "AC-13.01 Head of Division of HR does not get the assignment panel",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 610,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:18.086Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-7bb7ea0a62b7e1a9857a",
+          "file": "fe-13.spec.ts",
+          "line": 160,
+          "column": 3
+        },
+        {
+          "title": "AC-13.02 a Open ticket cannot be assigned",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 648,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:18.698Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-a8b7e753a5e63b264c49",
+          "file": "fe-13.spec.ts",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "AC-13.02 a Pending ticket cannot be assigned",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 662,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:19.348Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-b495dc14803be8bbd1a7",
+          "file": "fe-13.spec.ts",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "AC-13.02 a Fixed ticket cannot be assigned",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 693,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:20.012Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-3f717e77d6e788fe8f47",
+          "file": "fe-13.spec.ts",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "AC-13.02 a Done ticket cannot be assigned",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 648,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:20.708Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-a2fe2abcf783aaa7b269",
+          "file": "fe-13.spec.ts",
+          "line": 172,
+          "column": 3
+        },
+        {
+          "title": "AC-13.01 shows the server refusal and keeps the status",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3163,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Agent tidak ditemukan pada divisi tujuan.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Agent tidak ditemukan pada divisi tujuan.</div> aka getByText('Agent tidak ditemukan pada')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Agent tidak ditemukan pada divisi tujuan.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Agent tidak ditemukan pada divisi tujuan.</div> aka getByText('Agent tidak ditemukan pada')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n\n    at <anonymous> (C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e\\fe-13.spec.ts:185:41)"
+                  },
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Agent tidak ditemukan pada divisi tujuan.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Agent tidak ditemukan pada divisi tujuan.</div> aka getByText('Agent tidak ditemukan pada')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n\n    at <anonymous> (C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e\\fe-13.spec.ts:185:41)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:21.358Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\test-results\\fe-13-AC-13-01-shows-the-server-refusal-and-keeps-the-status\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\test-results\\fe-13-AC-13-01-shows-the-server-refusal-and-keeps-the-status\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-c79748110c5eaeb28ce6",
+          "file": "fe-13.spec.ts",
+          "line": 180,
+          "column": 1
+        },
+        {
+          "title": "AC-13.01 explains when the member list cannot be loaded",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 959,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Daftar member gagal dimuat.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Daftar member gagal dimuat.</div> aka getByText('Daftar member gagal dimuat.')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Daftar member gagal dimuat.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Daftar member gagal dimuat.</div> aka getByText('Daftar member gagal dimuat.')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n\n    at <anonymous> (C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e\\fe-13.spec.ts:192:41)"
+                  },
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert')\nExpected: \u001b[32m\"Daftar member gagal dimuat.\"\u001b[39m\nError: strict mode violation: getByRole('alert') resolved to 2 elements:\n    1) <div role=\"alert\" class=\"notice error\">Daftar member gagal dimuat.</div> aka getByText('Daftar member gagal dimuat.')\n    2) <div role=\"alert\" class=\"notice error\">Layanan belum tersedia. Silakan coba lagi.</div> aka getByText('Layanan belum tersedia.')\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByRole('alert') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert')\u001b[22m\n\n    at <anonymous> (C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\e2e\\fe-13.spec.ts:192:41)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-15T03:34:25.410Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\test-results\\fe-13-AC-13-01-explains-wh-324a3-ember-list-cannot-be-loaded\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\Darrel\\Documents\\Magang PT Perkasa Pilar Utama\\Project Internal Ticketing Support System\\node_modules\\.cache\\q7374-base\\apps\\web\\test-results\\fe-13-AC-13-01-explains-wh-324a3-ember-list-cannot-be-loaded\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ddb6dafc32b4809de26c-056b80775b11146028d4",
+          "file": "fe-13.spec.ts",
+          "line": 189,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-15T03:34:11.696Z",
+    "duration": 15654.046,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

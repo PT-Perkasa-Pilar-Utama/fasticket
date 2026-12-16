@@ -75,11 +75,11 @@ test("user validation and deletion guards (AC-01.11-12, AC-01.14-16)", async ({ 
   await page.getByLabel("Confirm Password", { exact: true }).fill("Password123");
   await page.getByLabel("Division", { exact: true }).last().selectOption({ label: "HR" });
   await page.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("Username sudah terdaftar.");
+  await expect(page.getByRole("alert")).toHaveText("Username was already existed");
   await expect(page.getByLabel("Username", { exact: true })).toHaveValue("");
   await page.getByLabel("Username", { exact: true }).fill("unique");
   await page.getByLabel("Email", { exact: true }).fill("xyz123@example.com");
   await page.getByRole("button", { name: "Create", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("Email sudah terdaftar.");
+  await expect(page.getByRole("alert")).toHaveText("Email was already existed");
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
 });

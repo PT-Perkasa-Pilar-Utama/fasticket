@@ -35,19 +35,26 @@ export async function listPermissions(): Promise<{ module: string; actions: stri
   if (!result) throw new Error("Permission tidak tersedia.");
   return result.data;
 }
-export async function saveRole(input: Input, role?: Role): Promise<void> {
+export async function saveRole(input: Input, role?: Role): Promise<boolean> {
   if (!role) {
     unwrap(await client.roles.post(input));
-    return;
+    return false;
   }
   unwrap(
     await client
       .roles({ id: role.id })
       .patch({ description: input.description, ...(!role.isSystem ? { name: input.name } : {}) }),
   );
-  unwrap(
-    await client.roles({ id: role.id }).permissions.put({ permissionKeys: input.permissionKeys }),
-  );
+  const selected = new Set(input.permissionKeys);
+  const permissionsChanged =
+    selected.size !== role.permissionKeys.length ||
+    role.permissionKeys.some((key) => !selected.has(key));
+  if (permissionsChanged) {
+    unwrap(
+      await client.roles({ id: role.id }).permissions.put({ permissionKeys: input.permissionKeys }),
+    );
+  }
+  return permissionsChanged;
 }
 export async function deleteRole(id: string): Promise<void> {
   const result = await client.roles({ id }).delete();

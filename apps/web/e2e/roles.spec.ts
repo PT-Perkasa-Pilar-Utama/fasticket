@@ -5,6 +5,9 @@ import { stubAuthenticatedSession } from "./fixtures/session";
 test.beforeEach(async ({ page }) => {
   await stubAuthenticatedSession(page);
   await stubRoles(page);
+  await page.route("**/api/v1/notifications/unread-count", (route) =>
+    route.fulfill({ json: { data: { count: 0 } } }),
+  );
 });
 
 test("role matrix, create, view, edit, cancel, delete (AC-02.01-12)", async ({ page }) => {
@@ -78,4 +81,67 @@ test("mobile permission dialog closes with Escape", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("Admin update keeps the session when permissions are unchanged", async ({ page }) => {
+  const permissionWrites: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PUT" && request.url().includes("/permissions")) {
+      permissionWrites.push(request.url());
+    }
+  });
+  await page.goto("/roles");
+  const card = page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: "Admin", exact: true }) });
+  for (const description of [undefined, "Updated admin description"]) {
+    await card.getByRole("button", { name: "Update", exact: true }).click();
+    if (description) await page.getByLabel("Description", { exact: true }).fill(description);
+    await page.getByRole("dialog").getByRole("button", { name: "Update", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Role was Updated");
+    await expect(page).toHaveURL(/\/roles$/);
+    if (description) await expect(card).toContainText(description);
+    await page.getByRole("button", { name: "Close notification", exact: true }).click();
+  }
+  expect(permissionWrites).toHaveLength(0);
+});
+
+test("own permission update shows success after required re-login", async ({ page }) => {
+  await page.goto("/roles");
+  const card = page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: "Admin", exact: true }) });
+  await card.getByRole("button", { name: "Update", exact: true }).click();
+  await page
+    .getByRole("group", { name: "Ticket", exact: true })
+    .getByLabel("Create", { exact: true })
+    .uncheck();
+  await page.getByRole("dialog").getByRole("button", { name: "Update", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("status")).toHaveText("Role was Updated");
+  await expect(page.getByRole("status")).toHaveCount(0, { timeout: 5000 });
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+test("failed permission update stays in the dialog without success", async ({ page }) => {
+  await page.route("**/api/v1/roles/admin/permissions", (route) =>
+    route.fulfill({
+      status: 403,
+      json: { error: { code: "FORBIDDEN", message: "Akses ditolak." } },
+    }),
+  );
+  await page.goto("/roles");
+  const card = page
+    .locator("article")
+    .filter({ has: page.getByRole("heading", { name: "Admin", exact: true }) });
+  await card.getByRole("button", { name: "Update", exact: true }).click();
+  await page
+    .getByRole("group", { name: "Ticket", exact: true })
+    .getByLabel("Create", { exact: true })
+    .uncheck();
+  await page.getByRole("dialog").getByRole("button", { name: "Update", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Akses ditolak.");
+  await expect(page).toHaveURL(/\/roles$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
 });

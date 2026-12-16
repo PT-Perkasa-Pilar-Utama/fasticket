@@ -58,6 +58,14 @@ export const TicketPendingInfoSchema = Type.Object({
   pendingAt: Type.String(),
 });
 
+export const TicketAttachmentSummarySchema = Type.Object({
+  id: UuidStringSchema,
+  originalName: Type.String(),
+  mimeType: Type.String(),
+  sizeBytes: Type.Integer(),
+});
+export type TicketAttachmentSummary = Static<typeof TicketAttachmentSummarySchema>;
+
 export const TicketDtoSchema = Type.Object({
   id: UuidStringSchema,
   code: Type.String(),
@@ -72,6 +80,7 @@ export const TicketDtoSchema = Type.Object({
   assignee: Type.Union([TicketUserRefSchema, Type.Null()]),
   pending: Type.Union([TicketPendingInfoSchema, Type.Null()]),
   attachmentCount: Type.Integer(),
+  attachments: Type.Optional(Type.Array(TicketAttachmentSummarySchema)),
   commentCount: Type.Integer(),
   acknowledgedAt: Type.Union([Type.String(), Type.Null()]),
   fixedAt: Type.Union([Type.String(), Type.Null()]),
@@ -139,3 +148,14 @@ export const TicketAssigneeOptionSchema = Type.Object({
   name: Type.String(),
 });
 export type TicketAssigneeOption = Static<typeof TicketAssigneeOptionSchema>;
+
+export const TicketOptionItemSchema = Type.Object({
+  id: UuidStringSchema,
+  name: Type.String(),
+});
+export type TicketOptionItem = Static<typeof TicketOptionItemSchema>;
+
+export interface TicketOptionsQuery {
+  page?: number;
+  pageSize?: number;
+}

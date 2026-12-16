@@ -46,6 +46,22 @@ export const navigation: { title: string; links: NavigationLink[] }[] = [
   },
 ];
 
+export function visibleNavigation(
+  permissions: readonly string[],
+  availablePaths: readonly string[],
+) {
+  return navigation
+    .map((group) => ({
+      title: group.title,
+      links: group.links.filter(
+        (link) =>
+          permissions.includes(link.permission) &&
+          (link.path === "/" || availablePaths.includes(link.path)),
+      ),
+    }))
+    .filter((group) => group.links.length > 0);
+}
+
 export function routeAllowed(path: string, permissions: readonly string[]): boolean {
   const link = navigation
     .flatMap((group) => group.links)

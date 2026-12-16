@@ -1,5 +1,5 @@
 import { TICKET_STATUSES } from "@fasticket/shared";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { DashboardData } from "./api";
 import { StatusIcon } from "./icons";
 export function Summary(props: { data: DashboardData }) {
@@ -10,7 +10,7 @@ export function Summary(props: { data: DashboardData }) {
         <article class="dashboard-total">
           <h3>
             <StatusIcon status="All Tickets" />
-            All Tickets
+            <span>All Tickets</span>
           </h3>
           <output aria-label="Total Tickets">{props.data.total}</output>
         </article>
@@ -19,7 +19,7 @@ export function Summary(props: { data: DashboardData }) {
             <article>
               <h3>
                 <StatusIcon status={status} />
-                {status}
+                <span>{status}</span>
               </h3>
               <output aria-label={status + " tickets"}>{props.data.byStatus[status] ?? 0}</output>
             </article>
@@ -59,7 +59,9 @@ export function Divisions(props: { data: DashboardData }) {
           {(row) => <DivisionRow name={row.division.name} count={row.count} max={max()} />}
         </For>
       </div>
-      <DivisionAxis max={max()} />
+      <Show when={props.data.byDivision.length > 0}>
+        <DivisionAxis max={max()} />
+      </Show>
     </section>
   );
 }
