@@ -10,6 +10,7 @@ import { createTicketDetailRoutes } from "./detail-routes";
 import { createTicketDetailService, type TicketDetailRepository } from "./detail-service";
 
 const TICKET_ID = "77777777-7777-4777-8777-000000000001";
+const TICKET_ATTACHMENT_ID = "88888888-8888-4888-8888-000000000011";
 const USER_HR_ID = "22222222-2222-4222-8222-222222222223";
 const HEAD_INFRA_ID = "22222222-2222-4222-8222-222222222221";
 const DIV_INFRA_ID = "44444444-4444-4444-8444-444444444441";
@@ -33,7 +34,7 @@ function createAckHarness(options?: { forceConflict?: boolean }) {
         createdBy: { id: USER_HR_ID, name: "User HR", username: "user.hr" },
         assignee: null,
         pending: null,
-        attachmentCount: 0,
+        attachmentCount: 1,
         commentCount: 0,
         acknowledgedAt: null,
         fixedAt: null,
@@ -68,6 +69,17 @@ function createAckHarness(options?: { forceConflict?: boolean }) {
     },
     async findAttachmentById() {
       return null;
+    },
+    async findAttachmentsByTicketId(ticketId) {
+      if (ticketId !== TICKET_ID) return [];
+      return [
+        {
+          id: TICKET_ATTACHMENT_ID,
+          originalName: "lampiran-awal.png",
+          mimeType: "image/png",
+          sizeBytes: 512,
+        },
+      ];
     },
   };
 
@@ -128,8 +140,17 @@ describe("US-11 Ticket Acknowledge API", () => {
     );
     expect(res.status).toBe(200);
     const body = (await res.json()) as { data: TicketDto };
+    const expectedAttachments = [
+      {
+        id: TICKET_ATTACHMENT_ID,
+        originalName: "lampiran-awal.png",
+        mimeType: "image/png",
+        sizeBytes: 512,
+      },
+    ];
     expect(body.data.status).toBe("Acknowledged");
     expect(body.data.acknowledgedAt).toBe("2026-02-05T04:00:00.000Z");
+    expect(body.data.attachments).toEqual(expectedAttachments);
     expect(auditEvents).toHaveLength(1);
     expect(emitted).toHaveLength(1);
 
@@ -140,6 +161,9 @@ describe("US-11 Ticket Acknowledge API", () => {
       }),
     );
     expect(repeat.status).toBe(200);
+    const repeatBody = (await repeat.json()) as { data: TicketDto };
+    expect(repeatBody.data.status).toBe("Acknowledged");
+    expect(repeatBody.data.attachments).toEqual(expectedAttachments);
     expect(auditEvents).toHaveLength(1);
     expect(emitted).toHaveLength(1);
   });

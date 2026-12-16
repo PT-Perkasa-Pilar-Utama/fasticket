@@ -25,6 +25,7 @@ The ticket lifecycle. All endpoints are under `/api/v1/tickets`. See `01-convent
 | assignee | object or null | `{ id, name, username }` |
 | pending | object or null | `{ estimate, range, reason, pendingAt }` |
 | attachmentCount | integer | |
+| attachments | array (detail only) | `[{ id, originalName, mimeType, sizeBytes }]`; included on `GET /api/v1/tickets/:id` and `POST /api/v1/tickets/:id/acknowledge` (`[]` when empty), omitted on list responses; never exposes `storageKey` or `sha256` |
 | commentCount | integer | |
 | acknowledgedAt, fixedAt, doneAt | timestamp or null | |
 | createdAt, updatedAt | timestamp | |
@@ -104,7 +105,7 @@ This create-only restriction follows the user-relayed Tech Lead revision for US-
 
 **Access:** `ticket.read`; row scope applies.
 
-**Behavior:** load ticket, category, project, divisions, creator, assignee, counts. Return 404 when the row is outside scope, to avoid revealing existence. No status change on read; the UI calls acknowledge when a Head of Division opens an Open ticket (AC-11.04).
+**Behavior:** load ticket, category, project, divisions, creator, assignee, counts, and attachment metadata (`id`, `originalName`, `mimeType`, `sizeBytes`, ordered by upload time; empty array when none; never exposes `storageKey` or `sha256`). Return 404 when the row is outside scope, to avoid revealing existence. No status change on read; the UI calls acknowledge when a Head of Division opens an Open ticket (AC-11.04).
 
 **Output:** `200` Ticket DTO.
 
