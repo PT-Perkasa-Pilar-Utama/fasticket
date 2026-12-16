@@ -68,7 +68,7 @@ export function Filters(props: { onApply: (filters: TicketFilters) => void }) {
             onChange={(e) => setDraft({ ...draft(), order: e.currentTarget.value })}
           >
             <option value="desc">Newest First</option>
-            <option value="asc">Ascending</option>
+            <option value="asc">Oldest First</option>
           </select>
         </Field>
         <button type="submit" class="primary">
