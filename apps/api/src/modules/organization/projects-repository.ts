@@ -100,6 +100,26 @@ export async function selectProjectsByIds(
     .where(inArray(projects.id, [...ids]));
 }
 
+export async function selectActiveProjectOptionsPage(
+  page: number,
+  pageSize: number,
+  executor: DbExecutor = db,
+): Promise<{ items: Array<{ id: string; name: string }>; total: number }> {
+  const whereClause = isNull(projects.deletedAt);
+  const offset = (page - 1) * pageSize;
+  const [items, totalRows] = await Promise.all([
+    executor
+      .select({ id: projects.id, name: projects.name })
+      .from(projects)
+      .where(whereClause)
+      .orderBy(asc(projects.name), asc(projects.id))
+      .limit(pageSize)
+      .offset(offset),
+    executor.select({ total: count() }).from(projects).where(whereClause),
+  ]);
+  return { items, total: Number(totalRows[0]?.total ?? 0) };
+}
+
 export const drizzleProjectsRepository: ProjectsRepository = {
   runInTransaction(fn) {
     return db.transaction((tx) => fn(tx));
