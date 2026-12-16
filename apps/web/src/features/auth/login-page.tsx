@@ -1,7 +1,8 @@
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { createForm } from "@tanstack/solid-form";
 import { createSignal } from "solid-js";
-import { queryClient } from "../../lib/query-client";
+import { Toast as SuccessToast } from "../../components/feedback";
+import { queryClient, takeSessionNotice } from "../../lib/query-client";
 import { login } from "./api";
 import {
   AuthLayout,
@@ -20,6 +21,7 @@ export function LoginPage() {
   const location = useLocation<{ registered?: boolean; passwordReset?: boolean }>();
   const [errors, setErrors] = createSignal<FieldErrors>({});
   const [failure, setFailure] = createSignal("");
+  const [sessionNotice, setSessionNotice] = createSignal(takeSessionNotice());
   const [busy, setBusy] = createSignal(false);
   const notice = () => {
     if (location.state?.passwordReset) return COPY.passwordReset;
@@ -49,6 +51,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout title="Login" subtitle="Sign in to your account">
+      <SuccessToast text={sessionNotice()} onDismiss={() => setSessionNotice("")} />
       <Toast kind="error" text={failure()} />
       <Toast kind="success" text={failure() ? "" : notice()} />
       <form

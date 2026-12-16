@@ -11,7 +11,7 @@ export function RoleForm(props: {
   role?: Role;
   readonly?: boolean;
   onClose: () => void;
-  onSaved: (text: string) => void;
+  onSaved: (text: string, permissionsChanged: boolean) => void;
 }) {
   const permissions = createQuery(() => ({ queryKey: ["permissions"], queryFn: listPermissions }));
   const [error, setError] = createSignal("");
@@ -30,8 +30,8 @@ export function RoleForm(props: {
       }
       setBusy(true);
       try {
-        await saveRole(value, props.role);
-        props.onSaved(props.role ? "Role was Updated" : "New Role Added");
+        const permissionsChanged = await saveRole(value, props.role);
+        props.onSaved(props.role ? "Role was Updated" : "New Role Added", permissionsChanged);
       } catch (e) {
         setError(message(e));
       } finally {
