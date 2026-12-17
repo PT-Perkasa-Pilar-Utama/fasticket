@@ -5,8 +5,10 @@ import type { TicketDetail } from "../ticket-detail/api";
 import { assignTicket, listAgents } from "./api";
 import { canAssign, isAssignable } from "./rules";
 
-// [COPY-TBD Q-NN] the BA text defines no success message for AC-13.01
-const ASSIGNED_NOTICE = "Member was Assigned";
+// AC-13.01: "<name> has been Assigned to <ticket code>"
+export function assignedNotice(name: string, code: string): string {
+  return `${name} has been Assigned to ${code}`;
+}
 
 export interface AssignProps {
   ticket: TicketDetail;
@@ -42,7 +44,7 @@ export function useAssign(props: AssignProps) {
         cache.invalidateQueries({ queryKey: ["tickets"] }),
         cache.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
-      setNotice(ASSIGNED_NOTICE);
+      setNotice(assignedNotice(ticket.assignee?.name ?? "Member", ticket.code));
       props.onChanged();
     },
   }));
