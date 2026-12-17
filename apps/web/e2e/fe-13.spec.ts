@@ -128,7 +128,7 @@ test("AC-13.01 the destination Head of Division picks an active Agent of the div
   await expect(submit(page)).toBeDisabled();
   await select(page).selectOption({ label: "Agent One" });
   await submit(page).click();
-  await expect(statusToast(page)).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText(/^Agent One has been Assigned to \S+$/);
   expect(calls.assign).toEqual([{ assigneeId: "agent-1" }]);
 });
 
@@ -148,7 +148,7 @@ test("AC-13.01 Admin can assign a member", async ({ page }) => {
   await page.goto(`/tickets/${TICKET_ID}`);
   await select(page).selectOption({ label: "Agent One" });
   await submit(page).click();
-  await expect(statusToast(page)).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText(/^Agent One has been Assigned to \S+$/);
   expect(calls.assign).toEqual([{ assigneeId: "agent-1" }]);
 });
 
