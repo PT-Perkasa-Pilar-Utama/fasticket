@@ -12,7 +12,7 @@ The member dropdown lists the active Agents of the destination division from `GE
 
 Endpoints under /api/v1: `GET /tickets/:id/assignees`, `POST /tickets/:id/assign`.
 
-The success message "Member was Assigned" is not in the BA text and is tagged `[COPY-TBD Q-NN]` in `state.ts`.
+The success toast follows AC-13.01: "<name> has been Assigned to <ticket code>".
 
 ## Tests
 

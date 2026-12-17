@@ -46,7 +46,7 @@ test("real assignment persists, moves the ticket to In Progress, notifies and au
   expect(options).not.toContain("Live User");
   await select(page).selectOption(state.accounts.agent.id);
   await page.getByRole("button", { name: "Assign Member", exact: true }).click();
-  await expect(statusToast(page)).toHaveText("Member was Assigned");
+  await expect(statusToast(page)).toHaveText(/^.+ has been Assigned to \S+$/);
   await expect(page.locator(".detail-status")).toHaveText("In Progress");
   const record = await repository("inspect", state.ticket.id);
   expect(record.ticket.status).toBe("In Progress");
