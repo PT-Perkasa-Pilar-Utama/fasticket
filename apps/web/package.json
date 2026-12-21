@@ -15,7 +15,7 @@
     "@elysiajs/eden": "^1.4.9",
     "@fasticket/api": "workspace:*",
     "@fasticket/shared": "workspace:*",
-    "@kobalte/core": "^0.13",
+    "@kobalte/core": "^2.1",
     "@sinclair/typebox": "0.34.52",
     "@solidjs/router": "^0.15",
     "@tanstack/solid-form": "^1.33.6",
